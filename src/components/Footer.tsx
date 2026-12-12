@@ -226,7 +226,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </div>
         </div>
 
-        <div className="border-t border-[#e4e8e8] pb-7 pt-5 text-xs leading-[1.7] text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+        <div className="border-t border-[#e4e8e8] pb-7 pt-5 text-xs leading-[1.7] text-[#526161] dark:border-[#2c2c2c] dark:text-[#b3b3b3]">
           <p className="font-bold text-[#333] dark:text-[#e5e5e5]">
             &copy; {currentYear} Hatsunemiku.me
           </p>
@@ -241,7 +241,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
               href="https://wiki.vocadb.net/docs/license"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-miku-600 hover:underline dark:text-miku-400"
+              className="text-[#0b6e66] hover:underline dark:text-[#39C5BB]"
             >
               Creative Commons Attribution license
             </a>{' '}
@@ -250,7 +250,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
               href="https://vocadb.net/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-miku-600 hover:underline dark:text-miku-400"
+              className="text-[#0b6e66] hover:underline dark:text-[#39C5BB]"
             >
               VocaDB
             </a>

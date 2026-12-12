@@ -36,7 +36,7 @@ export default async function Home() {
       </section>
 
       <div className="overflow-hidden py-3">
-        <Marquee tilt="-rotate-[0.5deg]" />
+        <Marquee variant="mint" tilt="-rotate-[0.7deg]" />
       </div>
 
       {/* 신곡 랭킹: 최근 90일 */}
@@ -69,7 +69,8 @@ export default async function Home() {
 
       <div className="overflow-hidden py-3">
         <Marquee
-          tilt="rotate-[0.5deg]"
+          variant="pink"
+          tilt="rotate-[0.45deg]"
           items={[
             'EVENT',
             '39AREA',
@@ -110,10 +111,13 @@ export default async function Home() {
       </section>
 
       {/* 소개: 타이틀 → 일러스트 → 콘텐츠 */}
-      <section className="border-t border-neutral-200 dark:border-[#2c2c2c]">
-        <div className="site-container py-12 md:py-16">
+      <section className="border-t border-[#e4e8e8] bg-[#f2f5f5] dark:border-[#2c2c2c] dark:bg-[#161616]">
+        <div className="site-container py-6 md:py-8">
           <Reveal>
-            <SectionHeader word="MIKU" title="하츠네 미쿠 소개" />
+            <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#0b6e66] dark:text-[#39C5BB]">
+              CV01<span className="mx-1.5 text-[#39C5BB]">/</span>VIRTUAL SINGER<span className="mx-1.5 text-[#39C5BB]">/</span>2007.08.31
+            </p>
+            <h2 className="text-[1.375rem] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-2xl">하츠네 미쿠 소개</h2>
             <MikuIntroduction />
           </Reveal>
         </div>

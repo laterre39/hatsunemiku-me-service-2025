@@ -38,7 +38,7 @@ export const BirthdayListItem = ({
           ? 'text-miku-pink'
           : vocaloid.sortKey <= 7
             ? 'text-miku-600 dark:text-miku-400'
-            : 'text-neutral-400 dark:text-neutral-500'
+            : 'text-[#526161] dark:text-[#b3b3b3]'
       }`}
     >
       {vocaloid.isHighlight ? `${vocaloid.anniversary}주년` : vocaloid.dDayText}

@@ -38,42 +38,44 @@ const NOTE_BLOCKS = [
  * 중앙 슬라이드는 그대로, 양옆 슬라이드는 기울기·축소·어둡게·블러 + 바깥 가장자리 페이드.
  */
 const COVERFLOW_CSS = `
-.pick-coverflow { overflow: visible; }
+.pick-coverflow { overflow: visible; perspective: 1200px; }
 .pick-coverflow .swiper-wrapper { align-items: center; }
 .pick-coverflow .swiper-slide-active { z-index: 2; }
 .pick-coverflow .swiper-slide-prev,
 .pick-coverflow .swiper-slide-next { z-index: 1; }
+.pick-coverflow .swiper-slide-prev { transform-origin: right center; }
+.pick-coverflow .swiper-slide-next { transform-origin: left center; }
 .pick-coverflow .swiper-slide {
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease, opacity 0.55s ease;
   will-change: transform, filter;
 }
 .pick-coverflow .swiper-slide-prev,
 .pick-coverflow .swiper-slide-next {
-  filter: brightness(0.65) blur(1px);
+  filter: brightness(0.55) saturate(0.85) blur(1.5px);
   cursor: pointer;
 }
 .pick-coverflow .swiper-slide-prev {
-  transform: rotate(-6deg) scale(0.9);
-  -webkit-mask-image: linear-gradient(to right, transparent 0, black 18%);
-  mask-image: linear-gradient(to right, transparent 0, black 18%);
+  transform: rotateY(6deg) scale(0.9);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 22%);
+  mask-image: linear-gradient(to right, transparent 0, black 22%);
 }
 .pick-coverflow .swiper-slide-next {
-  transform: rotate(6deg) scale(0.9);
-  -webkit-mask-image: linear-gradient(to left, transparent 0, black 18%);
-  mask-image: linear-gradient(to left, transparent 0, black 18%);
+  transform: rotateY(-6deg) scale(0.9);
+  -webkit-mask-image: linear-gradient(to left, transparent 0, black 22%);
+  mask-image: linear-gradient(to left, transparent 0, black 22%);
 }
 @media (min-width: 768px) {
-  .pick-coverflow .swiper-slide-prev { transform: rotate(-7deg) scale(0.88); }
-  .pick-coverflow .swiper-slide-next { transform: rotate(7deg) scale(0.88); }
+  .pick-coverflow .swiper-slide-prev { transform: rotateY(7deg) scale(0.88); }
+  .pick-coverflow .swiper-slide-next { transform: rotateY(-7deg) scale(0.88); }
 }
 @media (hover: hover) and (min-width: 768px) {
   .pick-coverflow .swiper-slide-prev:hover {
-    transform: rotate(-3deg) scale(0.94);
-    filter: brightness(0.9) blur(0);
+    transform: rotateY(4deg) scale(0.91);
+    filter: brightness(0.8) saturate(0.95) blur(0);
   }
   .pick-coverflow .swiper-slide-next:hover {
-    transform: rotate(3deg) scale(0.94);
-    filter: brightness(0.9) blur(0);
+    transform: rotateY(-4deg) scale(0.91);
+    filter: brightness(0.8) saturate(0.95) blur(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -82,12 +84,13 @@ const COVERFLOW_CSS = `
 `;
 
 export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
-  const progressRef = useRef<HTMLDivElement>(null);
+  const fillRefs = useRef<Array<HTMLDivElement | null>>([]);
   const swiperRef = useRef<SwiperType | null>(null);
   const isHoveringRef = useRef(false);
   const isFocusedRef = useRef(false);
   const isPlayingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [metaMap, setMetaMap] = useState<Record<string, VideoMeta>>({});
 
@@ -130,10 +133,21 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shuffledPicks]);
 
-  // 자동 전환은 Swiper Autoplay 대신 자체 타이머로 구동한다.
-  // 세그먼트 진행 바와 카운터가 같은 activeIndex/경과 시간을 공유해 어긋나지 않는다.
+  // 자동 전환: 마운트 즉시 시작하는 단일 rAF 클록.
+  // 이전 구현은 slideChangeTransitionEnd를 기다리는 게이트가 있었는데,
+  // 초기 slideChange(루프 초기화) 뒤에는 전환 종료 이벤트가 오지 않아
+  // 타이머가 영원히 멈추는 버그가 있었다. 그래서 어떤 이벤트도 기다리지 않는다.
   const elapsedRef = useRef(0);
-  const transitioningRef = useRef(false);
+  const advancingRef = useRef(0); // slideNext 호출 시각 (중복 호출 방지용, 폴백으로 해제)
+  const paintProgress = useCallback(() => {
+    const active = activeIndexRef.current;
+    fillRefs.current.forEach((el, i) => {
+      if (!el) return;
+      const v = i < active ? 1 : i > active ? 0 : Math.min(elapsedRef.current / 5000, 1);
+      el.style.transform = `scaleX(${v})`;
+    });
+  }, []);
+  useEffect(() => { paintProgress(); }, [activeIndex, paintProgress]);
   useEffect(() => {
     if (reducedMotion || shuffledPicks.length <= 1) return;
     let raf = 0;
@@ -141,24 +155,33 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     const tick = (now: number) => {
       const delta = Math.min(now - last, 100);
       last = now;
+      // 전환 이벤트가 유실돼도 900ms 뒤에는 반드시 게이트를 푼다.
+      if (advancingRef.current && now - advancingRef.current > 900) advancingRef.current = 0;
       const paused =
-        isHoveringRef.current || isFocusedRef.current || isPlayingRef.current;
-      // 전환 애니메이션 중에는 타이머를 멈춰 바가 버벅이며 다시 시작하지 않게 한다.
-      if (!paused && !transitioningRef.current) {
+        isHoveringRef.current || isFocusedRef.current || isPlayingRef.current || document.hidden;
+      if (!paused && !advancingRef.current) {
         elapsedRef.current += delta;
         if (elapsedRef.current >= 5000) {
-          elapsedRef.current = 5000;
-          transitioningRef.current = true;
+          elapsedRef.current = 0;
+          advancingRef.current = now;
+          paintProgress();
           swiperRef.current?.slideNext();
-        } else if (progressRef.current) {
-          progressRef.current.style.transform = `scaleX(${elapsedRef.current / 5000})`;
+        } else {
+          paintProgress();
         }
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [reducedMotion, shuffledPicks.length]);
+  }, [reducedMotion, shuffledPicks.length, paintProgress]);
+
+  const goTo = useCallback((dir: 1 | -1) => {
+    elapsedRef.current = 0;
+    advancingRef.current = performance.now();
+    if (dir === 1) swiperRef.current?.slideNext();
+    else swiperRef.current?.slidePrev();
+  }, []);
 
   const opts = {
     playerVars: {
@@ -180,24 +203,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   );
 
   const onSlideChange = useCallback((swiper: SwiperType) => {
-    // 루프 복제 슬라이드에서도 realIndex가 실제 곡 인덱스다.
+    activeIndexRef.current = swiper.realIndex;
     setActiveIndex(swiper.realIndex);
-    // 중앙이 아닌 슬라이드는 썸네일로 교체되므로 재생은 자동으로 중단된다.
     isPlayingRef.current = false;
-    transitioningRef.current = true;
     elapsedRef.current = 0;
-    if (progressRef.current) {
-      progressRef.current.style.transform = 'scaleX(0)';
-    }
-  }, []);
-
-  const onTransitionEnd = useCallback(() => {
-    // 전환이 끝난 뒤에야 5초 타이머를 한 번만 시작한다.
-    transitioningRef.current = false;
-    elapsedRef.current = 0;
-    if (progressRef.current) {
-      progressRef.current.style.transform = 'scaleX(0)';
-    }
+    advancingRef.current = 0;
   }, []);
 
   if (shuffledPicks.length === 0) {
@@ -210,7 +220,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
   return (
     <div
-      className="relative select-none"
+      className="relative isolate select-none"
       onMouseEnter={() => {
         isHoveringRef.current = true;
       }}
@@ -220,11 +230,13 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       onFocus={() => {
         isFocusedRef.current = true;
       }}
-      onBlur={() => {
-        isFocusedRef.current = false;
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) isFocusedRef.current = false;
       }}
     >
       <style>{COVERFLOW_CSS}</style>
+      {/* PICK 아웃라인 워터마크: 플레이어 뒤, 세그먼트 바·제목 아래 영역에만 */}
+      <span aria-hidden className="outline-word pointer-events-none absolute -right-2 top-24 -z-10 hidden select-none text-[7rem] font-black uppercase tracking-[-0.05em] opacity-70 sm:block lg:text-[9.5rem]">PICK</span>
 
       {/* 피아노롤 노트 블록 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
@@ -261,7 +273,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           </span>
           <button
             type="button"
-            onClick={() => swiperRef.current?.slidePrev()}
+            onClick={() => goTo(-1)}
             aria-label="이전 추천곡"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
           >
@@ -269,7 +281,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           </button>
           <button
             type="button"
-            onClick={() => swiperRef.current?.slideNext()}
+            onClick={() => goTo(1)}
             aria-label="다음 추천곡"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
           >
@@ -278,52 +290,46 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         </div>
       </div>
 
-      {/* 스토리식 세그먼트 진행 바 */}
+      {/* 스토리식 세그먼트 진행 바 (목업: 최대 44rem 중앙, 클릭 이동) */}
       {shuffledPicks.length > 1 && (
-        <div aria-hidden className="relative mb-4 flex gap-1.5">
+        <div className="relative z-10 mx-auto mb-3.5 flex max-w-[44rem] gap-1.5" role="group" aria-label="추천 영상 선택">
           {shuffledPicks.map((pick, i) => (
-            <div
-              key={pick.id}
-              className="h-[3px] flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-[#2c2c2c]"
-            >
-              {i < activeIndex && <div className="h-full w-full bg-[#39C5BB]" />}
-              {i === activeIndex &&
-                (reducedMotion ? (
-                  <div className="h-full w-full bg-[#39C5BB]" />
-                ) : (
-                  <div
-                    ref={progressRef}
-                    className="h-full w-full origin-left bg-[#39C5BB] will-change-transform"
-                    style={{ transform: 'scaleX(0)' }}
-                  />
-                ))}
-            </div>
+            <button key={pick.id} type="button" aria-label={`${i + 1}번째 추천곡으로 이동`}
+              onClick={() => { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); }}
+              className="group flex-1 py-2.5 -my-2.5">
+              <span className="block h-1 overflow-hidden rounded-full bg-neutral-300/70 transition-colors group-hover:bg-neutral-300 dark:bg-[#2c2c2c] dark:group-hover:bg-[#3a3a3a]">
+                <span ref={(el) => { fillRefs.current[i] = el; }}
+                  className="block h-full w-full origin-left rounded-full bg-[#39C5BB] will-change-transform"
+                  style={{ transform: reducedMotion && i <= activeIndex ? 'scaleX(1)' : 'scaleX(0)' }} />
+              </span>
+            </button>
           ))}
         </div>
       )}
 
       {/* 커버플로우 플레이어: 중앙 영상 + 양옆 peek 썸네일 */}
-      <div className="relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_1%,black_99%,transparent)]">
+      <div className="relative z-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] md:[mask-image:linear-gradient(to_right,transparent,black_8.5%,black_91.5%,transparent)]">
         <Swiper
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
           }}
           centeredSlides
           slidesPerView="auto"
-          spaceBetween={12}
-          breakpoints={{ 768: { spaceBetween: 24 } }}
+          spaceBetween={14}
+          breakpoints={{ 768: { spaceBetween: 28 } }}
+          loopAdditionalSlides={2}
+          watchSlidesProgress
           speed={reducedMotion ? 0 : 550}
           slideToClickedSlide
           loop={shuffledPicks.length > 1}
           onSlideChange={onSlideChange}
-          onSlideChangeTransitionEnd={onTransitionEnd}
           className="pick-coverflow"
         >
           {shuffledPicks.map((pick) => (
-            <SwiperSlide key={pick.id} className="!w-[82%] sm:!w-[86%] md:!w-[72%]">
+            <SwiperSlide key={pick.id} className="!w-[80%] sm:!w-[84%] md:!w-[68%]">
               {({ isActive }) =>
                 isActive ? (
-                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]">
                     <YouTube
                       videoId={pick.videoId}
                       opts={opts}
@@ -333,12 +339,13 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                   </div>
                 ) : (
                   <div
-                    className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black"
+                    className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]"
                     aria-hidden
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`https://i.ytimg.com/vi/${pick.videoId}/hqdefault.jpg`}
+                      src={`https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`}
+                      onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${pick.videoId}/hqdefault.jpg`; }}
                       alt=""
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover"
@@ -357,17 +364,17 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       </div>
 
       {/* 곡 정보: 중앙 정렬 */}
-      <div className="relative mt-4 text-center">
-        <h3 className="text-lg font-bold leading-snug text-neutral-900 dark:text-neutral-50 sm:text-xl">
+      <div className="relative z-10 mx-auto mt-[1.375rem] max-w-[44rem] text-center">
+        <h3 className="text-[1.3125rem] font-extrabold leading-[1.4] tracking-[-0.025em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 md:text-2xl">
           {currentMeta?.title ?? '추천곡'}
         </h3>
         {currentMeta?.author && (
-          <p className="mt-0.5 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1.5 text-[13.5px] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">
             {currentMeta.author}
           </p>
         )}
         {currentPick?.comment && (
-          <p className="mx-auto mt-2 max-w-3xl text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+          <p className="mx-auto mt-3 max-w-[46rem] text-[15px] leading-[1.75] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
             {currentPick.comment}
           </p>
         )}
