@@ -230,7 +230,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       <style>{COVERFLOW_CSS}</style>
       {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터/이전·다음 */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-4">
-        <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오" className="mb-5 min-w-0 sm:mb-6" />
+        <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티에서 고른 추천 보카로 곡을 만나보세요" className="mb-5 min-w-0 sm:mb-6" />
         <div className="mb-5 flex items-center gap-2 sm:mb-6">
           <span className="mr-1 text-sm font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
             {activeIndex + 1} / {shuffledPicks.length}

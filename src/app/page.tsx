@@ -51,8 +51,8 @@ export default async function Home() {
           <Reveal>
             <SectionHeader
               word="NEW"
-              title="신곡 랭킹"
-              description="최근 3개월 안에 발표된 보컬로이드 곡 · VocaDB 제공"
+              title="요즘 신곡"
+              description="최근 3개월 안에 발표된 인기곡을 확인하세요"
             />
             <RankingComponent period="recent" showMoreLink />
           </Reveal>
@@ -65,8 +65,8 @@ export default async function Home() {
           <Reveal>
             <SectionHeader
               word="RANKING"
-              title="보카로곡 랭킹"
-              description="전체 기간 보컬로이드 인기곡 · VocaDB 제공"
+              title="명곡 랭킹"
+              description="오래도록 사랑받는 보카로 명곡을 들어보세요"
             />
             <RankingComponent period="all" />
           </Reveal>
@@ -94,8 +94,8 @@ export default async function Home() {
           <Reveal>
             <SectionHeader
               word="EVENT"
-              title="이벤트 일정"
-              description="보컬로이드 관련 이벤트를 안내합니다"
+              title="다가오는 이벤트"
+              description="보컬로이드 관련 이벤트 일정을 안내합니다"
             />
             <EventSchedule events={events} />
           </Reveal>
@@ -109,7 +109,7 @@ export default async function Home() {
             <SectionHeader
               word="COMMUNITY"
               title="커뮤니티"
-              description="국내 보컬로이드 커뮤니티 모음"
+              description="보컬로이드 커뮤니티를 확인하세요"
             />
             <VocaloidCommunity communities={communities} />
           </Reveal>
@@ -123,7 +123,7 @@ export default async function Home() {
             <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#0b6e66] dark:text-[#39C5BB]">
               CV01<span className="mx-1.5 text-[#39C5BB]">/</span>VIRTUAL SINGER<span className="mx-1.5 text-[#39C5BB]">/</span>2007.08.31
             </p>
-            <h2 className="text-[1.375rem] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-2xl">하츠네 미쿠 소개</h2>
+            <h2 className="text-[1.375rem] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-2xl">미쿠를 소개합니다</h2>
             <MikuIntroduction />
           </Reveal>
         </div>
