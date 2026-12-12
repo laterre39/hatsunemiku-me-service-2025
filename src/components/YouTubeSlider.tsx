@@ -84,7 +84,7 @@ const COVERFLOW_CSS = `
 `;
 
 export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
-  const fillRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const fillRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const swiperRef = useRef<SwiperType | null>(null);
   const isHoveringRef = useRef(false);
   const isFocusedRef = useRef(false);
