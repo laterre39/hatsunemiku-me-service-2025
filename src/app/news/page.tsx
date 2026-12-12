@@ -1,89 +1,127 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Newspaper, Wrench, Home, Music2, ListMusic, Sparkles, AlertCircle } from 'lucide-react';
+import { Newspaper, Wrench, Home, Music2, ListMusic, AlertCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '뉴스 서비스 점검 안내',
   description: '보컬로이드 뉴스 서비스 점검 및 시스템 최적화 작업 중입니다.',
 };
 
-export default function NewsPage() {
+/** 작은 네기(파) 마크 */
+function NegiMark({ className }: { className?: string }) {
   return (
-    <main className="mx-auto max-w-3xl py-16 px-4">
-      {/* 점검 컨테이너 카드 */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-8 sm:p-12 text-center backdrop-blur-md shadow-2xl shadow-black/40">
-        
-        {/* 상단 미쿠 시안 테마 블러 글로우 */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-[#39C5BB]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-10 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl" />
-
-        {/* 배지 */}
-        <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[#39C5BB]/30 bg-[#39C5BB]/10 px-4 py-1.5 text-xs font-semibold text-[#39C5BB] mb-8">
-          <Wrench size={14} className="animate-spin" style={{ animationDuration: '8s' }} />
-          <span>SYSTEM MAINTENANCE</span>
-        </div>
-
-        {/* 중앙 아이콘 영역 */}
-        <div className="relative z-10 mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-inner">
-          <Newspaper className="h-12 w-12 text-[#39C5BB]" />
-          <div className="absolute -top-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">
-            <Sparkles size={14} />
-          </div>
-        </div>
-
-        {/* 헤딩 및 본문 */}
-        <h1 className="relative z-10 text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
-          뉴스 서비스 점검 안내
-        </h1>
-        <p className="relative z-10 text-base sm:text-lg text-gray-300 leading-relaxed max-w-xl mx-auto mb-8">
-          더욱 안정적이고 빠른 뉴스 제공을 위해 <br className="hidden sm:inline" />
-          <strong className="text-white font-semibold">데이터베이스 최적화 및 시스템 개편 작업</strong>을 진행하고 있습니다.
-        </p>
-
-        {/* 안내 디테일 박스 */}
-        <div className="relative z-10 mx-auto max-w-lg rounded-2xl border border-white/5 bg-black/30 p-5 text-left mb-10 text-sm">
-          <div className="flex items-start gap-3">
-            <AlertCircle size={18} className="text-[#39C5BB] flex-shrink-0 mt-0.5" />
-            <div className="space-y-1.5 text-gray-400">
-              <p>
-                <span className="font-semibold text-gray-200">점검 사유:</span> 뉴스 수집 파이프라인 및 데이터베이스 페이지네이션 개선
-              </p>
-              <p>
-                <span className="font-semibold text-gray-200">이용 안내:</span> 점검 중에는 뉴스 목록 조회가 일시 중단됩니다. 조속히 더 쾌적한 환경으로 복구하도록 하겠습니다.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 다른 페이지 바로가기 액션 버튼 */}
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#39C5BB] px-5 py-3 text-sm font-bold text-gray-950 transition-all hover:bg-[#34b2a8] hover:shadow-lg hover:shadow-[#39C5BB]/20"
-          >
-            <Home size={16} />
-            홈으로 돌아가기
-          </Link>
-          <Link
-            href="/music"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-gray-200 transition-all hover:bg-white/10 hover:text-white"
-          >
-            <Music2 size={16} />
-            보컬로이드 랭킹
-          </Link>
-          <Link
-            href="/playlists"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-gray-200 transition-all hover:bg-white/10 hover:text-white"
-          >
-            <ListMusic size={16} />
-            플레이리스트
-          </Link>
-        </div>
-      </div>
-    </main>
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M12 21v-8" stroke="#e8f3e4" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M12 13C12 8 9 4.5 4.5 3c.3 5 3 8.5 7.5 10Z" fill="#57a773" />
+      <path d="M12 13c0-5.5 2.6-9.4 7-11-.2 5.4-2.8 9.4-7 11Z" fill="#39c5bb" />
+    </svg>
   );
 }
 
+/** 멈춘 플레이헤드와 노트 블록이 있는 피아노롤 스트립 */
+function PianoRollStrip() {
+  const notes = [
+    { left: '6%', top: '18%', width: '14%', color: '#39C5BB' },
+    { left: '24%', top: '52%', width: '10%', color: '#F5C518' },
+    { left: '38%', top: '30%', width: '16%', color: '#FF7BAC' },
+    { left: '58%', top: '64%', width: '11%', color: '#3B6FD4' },
+    { left: '73%', top: '22%', width: '15%', color: '#39C5BB' },
+    { left: '90%', top: '48%', width: '8%', color: '#D64541' },
+  ];
+  return (
+    <div className="piano-roll relative h-24 overflow-hidden border-b border-neutral-200 dark:border-neutral-800" aria-hidden>
+      {notes.map((note) => (
+        <span
+          key={`${note.left}-${note.top}`}
+          className="absolute h-3.5 rounded-[4px]"
+          style={{ left: note.left, top: note.top, width: note.width, backgroundColor: note.color }}
+        />
+      ))}
+      {/* 멈춘 플레이헤드 */}
+      <span className="absolute inset-y-0 left-[46%] w-0.5 bg-[#39C5BB]" />
+      <span className="absolute left-[46%] top-0 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-[#39C5BB]" />
+    </div>
+  );
+}
+
+export default function NewsPage() {
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <PianoRollStrip />
+
+        <span
+          aria-hidden
+          className="outline-word pointer-events-none absolute -right-2 top-20 text-[9rem] font-black leading-none"
+        >
+          39
+        </span>
+
+        <div className="relative px-6 py-10 text-center sm:px-12 sm:py-12">
+          {/* 배지 */}
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#39C5BB]/40 bg-[#39C5BB]/10 px-4 py-1.5 text-xs font-semibold tracking-wider text-miku-600 dark:text-miku-400">
+            <Wrench size={14} className="animate-spin" style={{ animationDuration: '8s' }} aria-hidden />
+            <span>SYSTEM MAINTENANCE</span>
+          </div>
+
+          {/* 중앙 아이콘 영역 */}
+          <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-800/60">
+            <Newspaper className="h-12 w-12 text-[#39C5BB]" aria-hidden />
+            <NegiMark className="absolute -right-3 -top-3 h-8 w-8 rotate-12" />
+          </div>
+
+          <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">
+            뉴스 서비스 점검 안내
+          </h1>
+          <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-neutral-400">
+            더욱 안정적이고 빠른 뉴스 제공을 위해 <br className="hidden sm:inline" />
+            <strong className="font-semibold text-neutral-900 dark:text-neutral-50">데이터베이스 최적화 및 시스템 개편 작업</strong>을 진행하고 있습니다.
+          </p>
+
+          {/* 안내 디테일 박스 */}
+          <div className="mx-auto mb-10 max-w-lg rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-left text-sm dark:border-neutral-800 dark:bg-neutral-800/50">
+            <div className="flex items-start gap-3">
+              <AlertCircle size={18} className="mt-0.5 shrink-0 text-[#39C5BB]" aria-hidden />
+              <div className="space-y-1.5 text-neutral-600 dark:text-neutral-400">
+                <p>
+                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">점검 사유:</span> 뉴스 수집 파이프라인 및 데이터베이스 페이지네이션 개선
+                </p>
+                <p>
+                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">이용 안내:</span> 점검 중에는 뉴스 목록 조회가 일시 중단됩니다. 조속히 더 쾌적한 환경으로 복구하도록 하겠습니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 다른 페이지 바로가기 */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-full bg-[#39C5BB] px-5 py-3 text-sm font-bold text-[#04211e] transition-colors hover:bg-miku-300"
+            >
+              <Home size={16} aria-hidden />
+              홈으로 돌아가기
+            </Link>
+            <Link
+              href="/music"
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-3 text-sm font-medium text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-miku-600 dark:border-neutral-700 dark:text-neutral-200 dark:hover:text-miku-400"
+            >
+              <Music2 size={16} aria-hidden />
+              보컬로이드 랭킹
+            </Link>
+            <Link
+              href="/playlists"
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-3 text-sm font-medium text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-miku-600 dark:border-neutral-700 dark:text-neutral-200 dark:hover:text-miku-400"
+            >
+              <ListMusic size={16} aria-hidden />
+              플레이리스트
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 /* ==========================================================================
  * [기존 뉴스 목록 컴포넌트 코드 보존]
  * 추후 DB 레벨 페이지네이션(take/skip) 개발 시 복구하여 사용합니다.

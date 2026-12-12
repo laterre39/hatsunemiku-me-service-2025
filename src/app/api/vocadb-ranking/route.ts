@@ -27,11 +27,19 @@ interface VocaDbSong {
     }>;
 }
 
-export async function GET() {
+/**
+ * period 파라미터:
+ * - (기본값) / "recent": 최근 90일(2160시간) 신곡 랭킹 — 기존 호출 호환
+ * - "all": 기간 제한 없는 전체 보카로곡 랭킹
+ */
+export async function GET(request: Request) {
+    const period = new URL(request.url).searchParams.get('period');
     const apiUrl = new URL('https://vocadb.net/api/songs');
-    
+
     apiUrl.searchParams.append('sort', 'RatingScore');
-    apiUrl.searchParams.append('since', "2160");
+    if (period !== 'all') {
+        apiUrl.searchParams.append('since', "2160");
+    }
     apiUrl.searchParams.append('songTypes', 'Original, Remix, Remaster');
     apiUrl.searchParams.append('pvServices', 'Youtube, NicoNicoDouga');
     apiUrl.searchParams.append('fields', 'Artists, PVs, WebLinks');
@@ -42,6 +50,7 @@ export async function GET() {
             headers: {
                 'Accept': 'application/json',
             },
+            next: { revalidate: 21600 },
         });
 
         if (!response.ok) {

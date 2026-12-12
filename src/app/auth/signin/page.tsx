@@ -7,8 +7,20 @@ import { FaGoogle } from "react-icons/fa";
 import { SiNaver } from "react-icons/si";
 import { LockKeyhole } from "lucide-react";
 
+function Spinner() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center px-4">
+      <div
+        className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-200 border-t-[#39C5BB] dark:border-neutral-800 dark:border-t-[#39C5BB]"
+        role="status"
+        aria-label="로딩 중"
+      />
+    </div>
+  );
+}
+
 function SignInContent() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/admin";
@@ -20,52 +32,46 @@ function SignInContent() {
   }, [status, router, callbackUrl]);
 
   if (status === "loading") {
-    return (
-      <div className="flex h-screen items-center justify-center bg-[url('/main_bg.png')] bg-repeat">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-[#39C5BB]"></div>
-      </div>
-    );
+    return <Spinner />;
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[url('/main_bg.png')] bg-repeat px-4">
-      {/* Aurora Background */}
-      <div className="absolute -top-1/2 left-1/2 -z-10 h-[150%] w-[150%] -translate-x-1/2 animate-[spin_20s_linear_infinite] bg-[radial-gradient(circle_at_center,_rgba(57,197,187,0.2)_0,_rgba(57,197,187,0)_50%)]"></div>
-
-      <div className="w-full max-w-md animate-[fade-in-up_0.8s_ease-out] rounded-2xl border border-white/10 bg-black/40 p-8 shadow-2xl backdrop-blur-lg">
+    <div className="site-container flex min-h-[70vh] items-center justify-center py-16">
+      <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mb-8 flex flex-col items-center text-center">
+          <p className="mb-6 text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+            Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span>
+          </p>
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#39C5BB]/10 ring-1 ring-[#39C5BB]/30">
-            <LockKeyhole className="h-8 w-8 text-[#39C5BB]" />
+            <LockKeyhole className="h-8 w-8 text-[#39C5BB]" aria-hidden />
           </div>
-          <h1 className="text-2xl font-bold text-white">관리자 로그인</h1>
-          <p className="mt-2 text-sm text-gray-400">
+          <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">관리자 로그인</h1>
+          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
             서비스 관리를 위해 로그인이 필요합니다.
           </p>
         </div>
-        
-        <div className="space-y-4">
+
+        <div className="space-y-3">
           <button
             onClick={() => signIn("google", { callbackUrl })}
-            className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-white px-4 py-3.5 font-semibold text-gray-800 transition-all duration-300 hover:shadow-lg active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-3 rounded-full border border-neutral-300 bg-white px-4 py-3.5 font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 active:scale-[0.99]"
           >
-            <span className="absolute inset-0 bg-gradient-to-r from-white to-gray-200 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
-            <FaGoogle className="relative z-10 text-xl text-red-500 transition-transform group-hover:scale-110" />
-            <span className="relative z-10">Google 계정으로 계속하기</span>
+            <FaGoogle className="text-xl text-red-500" aria-hidden />
+            <span>Google 계정으로 계속하기</span>
           </button>
 
           <button
             onClick={() => signIn("naver", { callbackUrl })}
-            className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#03C75A] px-4 py-3.5 font-semibold text-white transition-all duration-300 hover:shadow-lg active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-3 rounded-full bg-[#03C75A] px-4 py-3.5 font-semibold text-white transition-colors hover:bg-[#02b351] active:scale-[0.99]"
           >
-            <span className="absolute inset-0 bg-gradient-to-r from-[#03C75A] to-[#02b351] opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
-            <SiNaver className="relative z-10 text-xl transition-transform group-hover:scale-110" />
-            <span className="relative z-10">네이버 계정으로 계속하기</span>
+            <SiNaver className="text-xl" aria-hidden />
+            <span>네이버 계정으로 계속하기</span>
           </button>
         </div>
 
-        <div className="mt-8 border-t border-white/10 pt-6 text-center">
-          <p className="text-xs text-gray-500">
-            &copy; {new Date().getFullYear()} HatsuneMiku.me Admin
+        <div className="mt-8 border-t border-neutral-200 pt-6 text-center dark:border-neutral-800">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            &copy; {new Date().getFullYear()} Hatsunemiku.me Admin
           </p>
         </div>
       </div>
@@ -75,11 +81,7 @@ function SignInContent() {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={
-      <div className="flex h-screen items-center justify-center bg-[url('/main_bg.png')] bg-repeat">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-[#39C5BB]"></div>
-      </div>
-    }>
+    <Suspense fallback={<Spinner />}>
       <SignInContent />
     </Suspense>
   );

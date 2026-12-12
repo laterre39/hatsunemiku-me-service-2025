@@ -1,131 +1,142 @@
 'use client';
 
 import Link from 'next/link';
-import {useEffect, useState} from 'react';
-import {Menu, Music2, X} from "lucide-react";
-import {Poppins} from "next/font/google";
-
-const poppins = Poppins({
-    subsets: ['latin'],
-    weight: ['300', '700']
-});
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
+import { LanguageToggle, useSiteLanguage } from './LanguageToggle';
 
 const navItems = [
-    {href: '/about', label: 'About'},
-    {href: '/music', label: 'Music'},
-    {href: '/playlists', label: 'Playlist'},
-    {href: '/event', label: 'Event'},
-    {href: '/news', label: 'News'},
+  { href: '/about', ko: '소개', en: 'About' },
+  { href: '/music', ko: '음악', en: 'Music' },
+  { href: '/playlists', ko: '플레이리스트', en: 'Playlist' },
+  { href: '/event', ko: '이벤트', en: 'Event' },
+  { href: '/news', ko: '뉴스', en: 'News' },
+  { href: '/gallery', ko: '갤러리', en: 'Gallery' },
 ];
 
-const NavigationLinks = ({linkClassName, liClassName, onItemClick}: {
-    linkClassName: string;
-    liClassName?: string;
-    onItemClick?: () => void;
-}) => (
-    <>
-        {navItems.map(item => (
-            <li key={item.href} className={liClassName}>
-                <Link href={item.href} className={linkClassName} onClick={onItemClick}>
-                    {item.label}
-                </Link>
-            </li>
-        ))}
-    </>
-);
-
-const DesktopNav = ({isScrolled}: { isScrolled: boolean }) => (
-    <nav className="hidden md:flex">
-        <ul className="flex items-center space-x-8 text-base">
-            <NavigationLinks
-                linkClassName={`font-medium transition-colors ${isScrolled ? 'text-black' : 'text-white'}`}
-            />
-        </ul>
-    </nav>
-);
-
-const MenuToggleButton = ({isMenuOpen, toggleMenu, isScrolled}: {
-    isMenuOpen: boolean;
-    toggleMenu: () => void;
-    isScrolled: boolean;
-}) => (
-    <div className="md:hidden">
-        <button onClick={toggleMenu} className={`transition-colors ${isScrolled ? 'text-black' : 'text-white'}`}>
-            {isMenuOpen ? <X className="h-6 w-6"/> : <Menu className="h-6 w-6"/>}
-        </button>
-    </div>
-);
-
-const MobileMenuPanel = ({isMenuOpen, isScrolled, closeMenu}: {
-    isMenuOpen: boolean;
-    isScrolled: boolean;
-    closeMenu: () => void;
-}) => {
-    if (!isMenuOpen) return null;
-
-    const navClasses = `absolute w-full md:hidden ${isScrolled ? 'bg-white/80 backdrop-blur-sm' : 'bg-black/50 backdrop-blur-sm'}`;
-    const listClasses = `flex flex-col items-center divide-y ${isScrolled ? 'divide-gray-200/50' : 'divide-white/20'}`;
-    const linkClassName = `block py-4 font-medium transition-colors ${isScrolled ? 'text-dark' : 'text-white'}`;
-
-    return (
-        <nav className={navClasses}>
-            <ul className={listClasses}>
-                <NavigationLinks
-                    liClassName="w-full text-center"
-                    linkClassName={linkClassName}
-                    onItemClick={closeMenu}
-                />
-            </ul>
-        </nav>
-    );
-};
-
 export function Header() {
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [language, setLanguage] = useSiteLanguage();
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 10);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    const headerClassName = `sticky top-0 z-50 w-full transition-all duration-300 mb-12 ${
-        isScrolled
-            ? 'border-b border-gray-200/50 bg-white/80 shadow-md backdrop-blur-sm'
-            : 'bg-transparent'
-    } relative`;
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
 
-    return (
-        <header className={headerClassName}>
-            <div className="container mx-auto flex h-20 max-w-5xl items-center justify-between">
-                <Link href="/" className="flex items-center gap-2">
-                    <Music2 className="h-8 w-8 text-[#39C5BB]"/>
-                    <div className={`${poppins.className} flex items-baseline`}>
-                        <span
-                            className={`text-2xl font-bold transition-colors ${isScrolled ? 'text-black' : 'text-white'}`}>
-                            HatsuneMiku
-                        </span>
-                        <span
-                            className={`text-2xl font-light transition-colors ${isScrolled ? 'text-gray-700' : 'text-gray-300'}`}>
-                            .me
-                        </span>
-                    </div>
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+
+  const label = (item: (typeof navItems)[number]) =>
+    language === 'en' ? item.en : item.ko;
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/90">
+      <div
+        className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
+          isScrolled ? 'h-14' : 'h-16'
+        }`}
+      >
+        {/* 로고 */}
+        <Link
+          href="/"
+          className="justify-self-start whitespace-nowrap text-base tracking-tight text-neutral-900 dark:text-white sm:text-xl"
+          aria-label="Hatsunemiku.me 홈"
+        >
+          <span className="font-extrabold">Hatsune</span>
+          <span className="font-light">miku</span>
+          <span className="font-extrabold text-[#39C5BB]">.me</span>
+          <span aria-hidden className="ml-0.5 align-super text-[10px] font-bold text-[#39C5BB]">
+            ♪
+          </span>
+        </Link>
+
+        {/* 데스크톱 메뉴: 화면 정중앙 */}
+        <nav aria-label="주 메뉴" className="hidden justify-self-center md:block">
+          <ul className="flex items-center gap-5 lg:gap-7">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  className={`group relative whitespace-nowrap py-2 text-[15px] font-semibold transition-colors ${
+                    isActive(item.href)
+                      ? 'text-neutral-900 dark:text-white'
+                      : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                  }`}
+                >
+                  {label(item)}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-[#39C5BB] transition-transform duration-300 ${
+                      isActive(item.href)
+                        ? 'scale-x-100'
+                        : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                  />
                 </Link>
-                <DesktopNav isScrolled={isScrolled}/>
-                <MenuToggleButton
-                    isMenuOpen={isMenuOpen}
-                    toggleMenu={() => setIsMenuOpen(prev => !prev)}
-                    isScrolled={isScrolled}
-                />
-            </div>
-            <MobileMenuPanel
-                isMenuOpen={isMenuOpen}
-                isScrolled={isScrolled}
-                closeMenu={() => setIsMenuOpen(false)}
-            />
-        </header>
-    );
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* 우측: 언어 + 다크 토글 (+ 모바일 햄버거) */}
+        <div className="flex items-center gap-1 justify-self-end sm:gap-2">
+          <LanguageToggle language={language} onChange={setLanguage} />
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+            aria-expanded={isMenuOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 md:hidden"
+          >
+            {isMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* 모바일 메뉴 패널 (사이트 타이틀 중복 없음) */}
+      {isMenuOpen && (
+        <nav
+          aria-label="모바일 메뉴"
+          className="border-t border-neutral-100 dark:border-[#2c2c2c] md:hidden"
+        >
+          <ul className="divide-y divide-neutral-100 dark:divide-[#2c2c2c]">
+            {[{ href: '/', ko: '홈', en: 'Home' }, ...navItems].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  className={`flex items-center gap-2 px-4 py-3.5 text-[15px] font-semibold ${
+                    isActive(item.href)
+                      ? 'text-[#1f7a73] dark:text-[#39C5BB]'
+                      : 'text-neutral-700 dark:text-neutral-200'
+                  }`}
+                >
+                  {isActive(item.href) && (
+                    <span className="h-2 w-2 rounded-full bg-[#39C5BB]" aria-hidden />
+                  )}
+                  {label(item)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
 }

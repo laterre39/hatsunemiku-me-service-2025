@@ -1,44 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Music, ListMusic, ImageOff, Star, MessageSquareQuote, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import { FaYoutube, FaSpotify } from 'react-icons/fa';
+import { useState } from 'react';
 import Image from 'next/image';
-
-// --- 스켈레톤 UI ---
-const PlaylistCardSkeleton = () => (
-  <div className="bg-white/5 border border-white/10 rounded-2xl shadow-lg overflow-hidden backdrop-blur-sm flex flex-col animate-pulse">
-    <div className="p-6 pb-4">
-      <div className="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
-        <div className="w-3/4 h-8 bg-neutral-700/50 rounded-md"></div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-24 h-8 bg-neutral-700/50 rounded-full"></div>
-          <div className="w-20 h-8 bg-neutral-700/50 rounded-full"></div>
-        </div>
-      </div>
-      <div className="w-full h-24 bg-neutral-700/50 rounded-xl"></div>
-    </div>
-    <div className="px-6 mb-3 mt-2">
-      <div className="w-1/3 h-6 bg-neutral-700/50 rounded-md"></div>
-    </div>
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 px-6 mb-6">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className={`w-full aspect-video bg-neutral-700/50 rounded-lg ${i === 4 ? 'hidden md:block' : ''}`}></div>
-      ))}
-    </div>
-    <div className="px-6 pb-6">
-      <div className="w-full h-12 bg-neutral-700/50 rounded-lg"></div>
-    </div>
-  </div>
-);
-
-interface VideoItem {
-  id: string;
-  title: string;
-  artist: string;
-  thumbnail: string;
-  url: string;
-}
+import {
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  ImageOff,
+  ListMusic,
+  MessageSquareQuote,
+  Music,
+  Star,
+  TriangleAlert,
+} from 'lucide-react';
+import { FaSpotify, FaYoutube } from 'react-icons/fa';
+import { characterColor } from './characterColors';
+import {
+  PLAYLIST_BADGE,
+  PLAYLIST_CARD_SHELL,
+  PLAYLIST_PILL_OUTLINE,
+  PLAYLIST_PILL_PRIMARY,
+  PLAYLIST_SKELETON_BLOCK,
+  usePlaylistTracks,
+} from './playlistShared';
 
 interface PlaylistCardProps {
   playlistId: string;
@@ -47,142 +31,238 @@ interface PlaylistCardProps {
   description?: string;
   creator?: string;
   featuredTrackIndices?: number[];
+  /** 목록 순서 (캐릭터 컬러 점) */
+  index?: number;
 }
 
-export default function PlaylistCard({ playlistId, platform, playlistTitle, description, creator, featuredTrackIndices }: PlaylistCardProps) {
-  const [playlistData, setPlaylistData] = useState<{ items: VideoItem[], totalResults: number } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+function PlaylistCardSkeleton({ id }: { id: string }) {
+  return (
+    <div
+      id={id}
+      className={`${PLAYLIST_CARD_SHELL} scroll-mt-24 p-4 sm:p-6`}
+      role="status"
+      aria-label="플레이리스트를 불러오는 중"
+    >
+      <div className="flex items-start justify-between gap-4" aria-hidden>
+        <div className={`${PLAYLIST_SKELETON_BLOCK} h-7 w-3/5`} />
+        <div className={`${PLAYLIST_SKELETON_BLOCK} h-8 w-24 shrink-0 rounded-full`} />
+      </div>
+      <div className={`${PLAYLIST_SKELETON_BLOCK} mt-3 h-4 w-1/4`} aria-hidden />
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5" aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div
+            key={i}
+            className={`aspect-video w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800 ${i === 4 ? 'hidden md:block' : ''}`}
+          />
+        ))}
+      </div>
+      <div className={`${PLAYLIST_SKELETON_BLOCK} mt-6 h-24 w-full rounded-2xl`} aria-hidden />
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row" aria-hidden>
+        <div className={`${PLAYLIST_SKELETON_BLOCK} h-11 flex-1 rounded-full`} />
+        <div className={`${PLAYLIST_SKELETON_BLOCK} h-11 flex-1 rounded-full`} />
+      </div>
+    </div>
+  );
+}
+
+export default function PlaylistCard({
+  playlistId,
+  platform,
+  playlistTitle,
+  description,
+  creator,
+  featuredTrackIndices,
+  index = 0,
+}: PlaylistCardProps) {
+  const { data, loading, error, retry, allTracks, featuredTracks, totalResults } =
+    usePlaylistTracks(platform, playlistId, featuredTrackIndices);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  useEffect(() => {
-    async function fetchPlaylist() {
-      try {
-        const response = await fetch(`/api/playlist?platform=${platform}&playlistId=${playlistId}`);
-        if (!response.ok) throw new Error('Failed to fetch playlist');
-        const data = await response.json();
-        setPlaylistData(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'An unknown error occurred');
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchPlaylist();
-  }, [platform, playlistId]);
-
   if (loading) {
-    return <PlaylistCardSkeleton />;
+    return <PlaylistCardSkeleton id={`playlist-${platform}-${playlistId}`} />;
   }
 
-  if (error || !playlistData) {
-    return <div className="bg-red-900/50 text-white p-4 rounded-lg">Error: {error || 'Playlist not found'}</div>;
+  if (error || !data) {
+    return (
+      <div
+        id={`playlist-${platform}-${playlistId}`}
+        className={`${PLAYLIST_CARD_SHELL} scroll-mt-24 px-5 py-10 text-center`}
+      >
+        <TriangleAlert className="mx-auto mb-2 h-7 w-7 text-miku-pink" aria-hidden />
+        <p className="font-bold text-[var(--ink)]">{playlistTitle}</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          플레이리스트를 불러오지 못했습니다.
+        </p>
+        <button
+          type="button"
+          onClick={retry}
+          className={`${PLAYLIST_PILL_OUTLINE} mx-auto mt-4`}
+        >
+          다시 시도
+        </button>
+      </div>
+    );
   }
-
-  const featuredTracks = featuredTrackIndices && featuredTrackIndices.length > 0
-    ? featuredTrackIndices.map(index => playlistData.items[index]).filter(Boolean)
-    : playlistData.items.slice(0, 5);
-
-  const allTracks = playlistData.items;
 
   const PlatformIcon = platform === 'youtube' ? FaYoutube : FaSpotify;
   const platformName = platform === 'youtube' ? 'YouTube' : 'Spotify';
-  const iconColor = platform === 'youtube' ? 'text-red-500' : 'text-green-500';
-  
-  const playlistUrl = platform === 'youtube' 
-    ? `https://www.youtube.com/playlist?list=${playlistId}`
-    : `https://open.spotify.com/playlist/${playlistId}`;
+  const iconColor = platform === 'youtube' ? 'text-[#ff0033]' : 'text-[#1db954]';
+  const playlistUrl =
+    platform === 'youtube'
+      ? `https://www.youtube.com/playlist?list=${playlistId}`
+      : `https://open.spotify.com/playlist/${playlistId}`;
+  const trackListId = `playlist-tracks-${platform}-${playlistId}`;
 
   return (
-    <div 
-      id={`playlist-${platform}-${playlistId}`} 
-      className="bg-white/5 border border-white/10 rounded-2xl shadow-lg overflow-hidden backdrop-blur-sm flex flex-col transition-all duration-300 scroll-mt-24 hover:border-white/20 hover:bg-white/10 group"
+    <article
+      id={`playlist-${platform}-${playlistId}`}
+      className={`${PLAYLIST_CARD_SHELL} scroll-mt-24 p-4 transition-shadow duration-300 sm:p-6`}
     >
-      <div className="p-6 pb-4">
-        <div className="flex flex-col md:flex-row md:items-start justify-between mb-6 gap-4">
-          <h2 className="text-xl font-bold text-white pr-4 group-hover:text-teal-400 transition-colors">{playlistTitle}</h2>
-          
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-neutral-900/50 border border-white/10 backdrop-blur-md">
-              <div className="w-6 h-6 rounded-full bg-teal-500/20 flex items-center justify-center">
-                <Music size={12} className="text-teal-400" />
-              </div>
-              <span className="text-xs font-medium text-neutral-300">{playlistData.totalResults} Tracks</span>
-            </div>
-          </div>
-        </div>
-        
-        {description && (
-          <div className="flex gap-4 p-4 bg-gradient-to-r from-neutral-800/50 to-neutral-800/30 rounded-xl border border-neutral-700/50">
-            <div className="flex-shrink-0"><div className="w-10 h-10 rounded-full bg-teal-500/10 flex items-center justify-center"><MessageSquareQuote className="w-5 h-5 text-teal-400" /></div></div>
-            <div className="flex flex-col justify-center">
-              <div className="flex items-baseline gap-2"><h4 className="text-xs font-bold text-teal-500 uppercase tracking-wider">Curator&#39;s Note</h4>{creator && (<span className="text-xs text-neutral-500">by <span className="font-semibold text-neutral-400">{creator}</span></span>)}</div>
-              <p className="text-neutral-300 text-sm leading-relaxed mt-1">{description}</p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="px-6 mb-3 mt-2">
-        <div className="flex items-center gap-2">
-          <Star className="w-5 h-5 text-yellow-400 fill-yellow-400/20" />
-          <h3 className="text-lg font-semibold text-white">Curator&#39;s Pick</h3>
-        </div>
-        <p className="text-sm text-neutral-400 ml-7">큐레이터가 엄선한 트랙</p>
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 px-6 mb-6">
-        {featuredTracks.map((item, index) => (
-          <a 
-            key={item.id} 
-            href={item.url} 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className={`group/item relative rounded-lg overflow-hidden bg-white/5 border border-white/10 transition-all duration-300 hover:bg-white/10 hover:border-white/10 hover:-translate-y-1 shadow-lg ${index === 4 ? 'hidden md:block' : ''}`}
-          >
-            <div className="relative w-full aspect-video">
-              {item.thumbnail ? (
-                <Image src={item.thumbnail} alt={item.title} fill className="object-cover transition-transform duration-300 group-hover/item:scale-105" />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-800/50"><ImageOff className="h-10 w-10 text-slate-500" /></div>
-              )}
-              <div className="absolute inset-0 bg-black/20 group-hover/item:bg-black/40 transition-colors" />
-              <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-                <h3 className="font-semibold text-sm text-white truncate" title={item.title}>{item.title}</h3>
-                <p className="text-xs text-gray-300 truncate" title={item.artist}>{item.artist}</p>
-              </div>
-            </div>
-          </a>
-        ))}
-      </div>
-
-      <div className="px-6 pb-6">
-        <a 
-          href={playlistUrl} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="w-full flex items-center justify-center gap-2 py-3.5 mb-3 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-sm transition-all duration-300 group/platform-btn shadow-lg hover:bg-teal-500/20 hover:border-teal-500/50 hover:shadow-[0_0_20px_rgba(20,184,166,0.15)] hover:-translate-y-0.5"
+      {/* 제목 · Tracks 배지 */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <h3
+          className="min-w-0 flex-1 break-words text-xl font-bold leading-snug text-[var(--ink)]"
+          title={playlistTitle}
         >
-          <PlatformIcon className={`text-lg ${iconColor} group-hover/platform-btn:text-white transition-colors`} />
-          <span className="font-medium text-sm">{platformName}에서 보기</span>
-          <ExternalLink size={16} className="opacity-70 group-hover/platform-btn:opacity-100 transition-opacity" />
-        </a>
+          {playlistTitle}
+        </h3>
+        <span className={PLAYLIST_BADGE}>
+          <Music className="h-3.5 w-3.5" aria-hidden />
+          {totalResults} Tracks
+        </span>
+      </div>
+      {creator && (
+        <p className="mt-2 flex items-center gap-2 text-sm text-[var(--muted)]">
+          <span
+            aria-hidden
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: characterColor(index) }}
+          />
+          <span className="min-w-0 break-words">
+            Curated by <span className="font-semibold text-[var(--ink)]">{creator}</span>
+          </span>
+        </p>
+      )}
 
-        <button onClick={() => setIsExpanded(!isExpanded)} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-sm transition-all duration-300 group/btn shadow-lg hover:bg-teal-500/20 hover:border-teal-500/50 hover:shadow-[0_0_20px_rgba(20,184,166,0.15)] hover:-translate-y-0.5">
-          <ListMusic className="w-5 h-5 text-teal-400 group-hover/btn:text-white transition-colors" />
-          <span className="font-medium text-sm">{isExpanded ? '트랙 리스트 숨기기' : '모든 트랙 보기'}</span>
-          {isExpanded ? <ChevronUp className="w-4 h-4 text-neutral-500 group-hover/btn:text-white" /> : <ChevronDown className="w-4 h-4 text-neutral-500 group-hover/btn:text-white" />}
+      {/* 대표 트랙 썸네일 (상단) */}
+      <div className="mt-6 flex items-center gap-2">
+        <Star className="h-5 w-5 shrink-0 text-miku-500 dark:text-miku-400" aria-hidden />
+        <h4 className="text-base font-bold text-[var(--ink)]">Curator&#39;s Pick</h4>
+      </div>
+      <p className="ml-7 mt-0.5 text-sm text-[var(--muted)]">큐레이터가 엄선한 트랙</p>
+
+      {featuredTracks.length > 0 ? (
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+          {featuredTracks.map((item, trackIndex) => (
+            <a
+              key={`${item.id}-${trackIndex}`}
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group/item relative block aspect-video overflow-hidden rounded-xl bg-neutral-200 dark:bg-neutral-800 ${trackIndex === 4 ? 'hidden md:block' : ''}`}
+              aria-label={`${item.title} - ${item.artist} (새 창)`}
+            >
+              {item.thumbnail ? (
+                <Image
+                  src={item.thumbnail}
+                  alt=""
+                  fill
+                  sizes="(max-width: 767px) 50vw, 20vw"
+                  className="object-cover transition-transform duration-300 group-hover/item:scale-105"
+                />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <ImageOff className="h-8 w-8 text-neutral-400" aria-hidden />
+                </span>
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-2.5 pb-2 pt-8 text-white">
+                <span className="block truncate text-[13px] font-semibold" title={item.title}>
+                  {item.title}
+                </span>
+                <span className="block truncate text-[11px] text-white/80" title={item.artist}>
+                  {item.artist}
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-4 rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+          표시할 트랙이 없습니다.
+        </p>
+      )}
+
+      {/* Curator's Note (썸네일 아래) */}
+      {description && (
+        <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 sm:p-5">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-miku-600 dark:text-miku-400">
+            <MessageSquareQuote className="h-4 w-4" aria-hidden />
+            Curator&#39;s Note
+          </p>
+          <p className="mt-2 break-words text-sm leading-relaxed text-[var(--ink)]">
+            {description}
+          </p>
+        </div>
+      )}
+
+      {/* 플랫폼 이동 · 모든 트랙 보기 */}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <a
+          href={playlistUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${PLAYLIST_PILL_PRIMARY} flex-1`}
+        >
+          <PlatformIcon className={`h-5 w-5 ${iconColor}`} aria-hidden />
+          {platformName}에서 보기
+          <ExternalLink className="h-4 w-4 opacity-70" aria-hidden />
+        </a>
+        <button
+          type="button"
+          onClick={() => setIsExpanded((value) => !value)}
+          aria-expanded={isExpanded}
+          aria-controls={trackListId}
+          className={`${PLAYLIST_PILL_OUTLINE} flex-1`}
+        >
+          <ListMusic className="h-5 w-5 text-miku-600 dark:text-miku-400" aria-hidden />
+          {isExpanded ? '트랙 리스트 숨기기' : '모든 트랙 보기'}
+          {isExpanded ? (
+            <ChevronUp className="h-4 w-4 text-[var(--muted)]" aria-hidden />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[var(--muted)]" aria-hidden />
+          )}
         </button>
       </div>
-      <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
-        <div className="px-6 pb-6 min-h-0 border-t border-white/10 pt-4">
-          <div className="max-h-[600px] overflow-y-auto pr-2 pb-4 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-neutral-800/30 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-600 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-neutral-500 transition-colors">
-            <ul className="space-y-1 pb-4">
-              {allTracks.map((item, index) => (
-                <li key={item.id} className="flex items-center p-2 rounded-lg transition-all duration-200 group/item border border-transparent hover:bg-white/10 hover:border-white/10">
-                  <span className="flex-shrink-0 text-neutral-500 w-8 text-center text-sm font-bold mr-2 group-hover/item:text-teal-400 transition-colors">{index + 1}</span>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0">
-                    <p className="text-sm text-neutral-200 truncate group-hover/item:text-white transition-colors">{item.title}</p>
-                    <p className="text-xs text-neutral-500 truncate group-hover/item:text-neutral-400 transition-colors">{item.artist}</p>
+
+      {/* 전체 트랙 목록 펼침 */}
+      <div
+        id={trackListId}
+        className={`grid transition-[grid-template-rows] duration-500 ease-in-out motion-reduce:transition-none ${
+          isExpanded ? '[grid-template-rows:1fr]' : '[grid-template-rows:0fr]'
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="mt-5 max-h-[600px] overflow-y-auto border-t border-[var(--line)] pt-3 pr-1">
+            <ul className="space-y-1 pb-2">
+              {allTracks.map((item, trackIndex) => (
+                <li key={`${item.id}-${trackIndex}`}>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/track flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg)]"
+                  >
+                    <span className="w-8 shrink-0 text-center text-sm font-bold tabular-nums text-[var(--muted)] group-hover/track:text-miku-600 dark:group-hover/track:text-miku-400">
+                      {trackIndex + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-[var(--ink)]" title={item.title}>
+                        {item.title}
+                      </span>
+                      <span className="block truncate text-xs text-[var(--muted)]" title={item.artist}>
+                        {item.artist}
+                      </span>
+                    </span>
                   </a>
                 </li>
               ))}
@@ -190,6 +270,6 @@ export default function PlaylistCard({ playlistId, platform, playlistTitle, desc
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

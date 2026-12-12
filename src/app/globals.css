@@ -1,45 +1,215 @@
 @import "flowbite";
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-miku-300: #7fe3da;
+  --color-miku-400: #39c5bb;
+  --color-miku-500: #2fa098;
+  --color-miku-600: #1f7a73;
+  --color-miku-pink: #ff7bac;
+  --color-rin: #f5c518;
+  --color-luka: #ff7bac;
+  --color-kaito: #3b6fd4;
+  --color-meiko: #d64541;
+  --font-sans: var(--font-pretendard), "Pretendard Variable", Pretendard,
+    -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue",
+    "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+}
+
 @layer base {
-  html {
-    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #f6f7f7;
+    --line: #e4e7e7;
+    --ink: #14181a;
+    --muted: #5f6a6e;
+    --mint-band: #e9f7f5;
+    --dark-band: #0d2b29;
+    --outline-stroke: rgb(20 24 26 / 0.16);
+    --piano-line: rgb(31 122 115 / 0.1);
+    --piano-line-strong: rgb(31 122 115 / 0.16);
   }
+
+  .dark {
+    color-scheme: dark;
+    --bg: #0f0f0f;
+    --surface: #1c1c1c;
+    --line: #2c2c2c;
+    --ink: #f2f4f4;
+    --muted: #a7b0b3;
+    --mint-band: #0d2422;
+    --dark-band: #081a19;
+    --outline-stroke: rgb(242 244 244 / 0.18);
+    --piano-line: rgb(57 197 187 / 0.09);
+    --piano-line-strong: rgb(57 197 187 / 0.15);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 5rem;
+  }
+
   body {
-    @apply min-w-[360px] bg-gray-100 text-gray-800;
+    @apply min-w-[320px] antialiased;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background: rgb(57 197 187 / 0.85);
+    color: #04211e;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-miku-400);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  .container {
-    @apply px-4;
+  .site-container {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
 
-  /* Swiper Custom Styles */
-  .custom-swiper {
-    --swiper-theme-color: #ffffff;
-    --swiper-navigation-color: #ffffff;
-    --swiper-pagination-color: #ffffff;
+  /* 대형 아웃라인 영문 타이포 (섹션 배경 레이어) */
+  .outline-word {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--outline-stroke);
+    user-select: none;
+    pointer-events: none;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
   }
 
-  .custom-swiper .swiper-pagination-bullet {
-    @apply bg-white/50 opacity-100;
+  /* DAW 피아노롤 격자 */
+  .piano-roll {
+    background-image:
+      linear-gradient(var(--piano-line-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--piano-line) 1px, transparent 1px),
+      linear-gradient(var(--piano-line) 1px, transparent 1px);
+    background-size: 100% 96px, 48px 100%, 100% 24px;
   }
-  .custom-swiper .swiper-pagination-bullet-active {
-    @apply bg-white;
+
+  /* 마퀴 스트립 */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 36s linear infinite;
   }
-  .custom-swiper .swiper-button-next,
-  .custom-swiper .swiper-button-prev {
-    transform: scale(0.5);
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* 파형 바 */
+  .waveform-bar {
+    transform-origin: center;
+    animation: waveform-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes waveform-pulse {
+    0%, 100% { transform: scaleY(0.45); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* 스크롤 진입 모션 */
+  .reveal {
     opacity: 0;
-    transition: opacity 0.3s ease-in-out;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
   }
-  .custom-swiper:hover .swiper-button-next,
-  .custom-swiper:hover .swiper-button-prev {
-    opacity: 0.7;
-  }
-  .custom-swiper .swiper-button-next:hover,
-  .custom-swiper .swiper-button-prev:hover {
+
+  .reveal.is-visible {
     opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .marquee-track,
+    .waveform-bar {
+      animation: none;
+    }
+  }
+
+  /* 티켓 절취선 */
+  .ticket-perforation {
+    background-image: linear-gradient(
+      to bottom,
+      var(--line) 55%,
+      transparent 45%
+    );
+    background-size: 1px 10px;
+    background-repeat: repeat-y;
+    width: 1px;
+  }
+
+  @media (max-width: 639px) {
+    .ticket-perforation {
+      background-image: linear-gradient(
+        to right,
+        var(--line) 55%,
+        transparent 45%
+      );
+      background-size: 10px 1px;
+      background-repeat: repeat-x;
+      width: auto;
+      height: 1px;
+    }
+  }
+
+  /* Swiper 기본 내비게이션/페이지네이션은 커스텀 컨트롤로 대체 */
+  .custom-swiper {
+    --swiper-theme-color: #39c5bb;
+  }
+
+  /* 섹션 간격 스케일: 모바일 3rem / 데스크톱 4rem */
+  .section-spacing {
+    padding-block: 3rem;
+  }
+
+  .section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-spacing {
+      padding-block: 4rem;
+    }
+
+    .section-stack {
+      gap: 4rem;
+    }
   }
 }

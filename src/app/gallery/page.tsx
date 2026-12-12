@@ -1,208 +1,355 @@
 'use client';
 
-import {useCallback, useEffect, useRef, useState} from "react";
-import {GalleryItem, galleryItems} from "@/data/galleryItems";
-import Image from "next/image";
-import Link from "next/link";
-import {ExternalLink, User, X, ChevronLeft, ChevronRight} from "lucide-react";
-import Pagination from "@/components/Pagination";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GalleryItem, galleryItems } from '@/data/galleryItems';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ExternalLink, User, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
-const ITEMS_PER_PAGE = 12;
+const PAGE_SIZE = 12;
+
+/**
+ * 갤러리 데이터는 정적 배열(galleryItems) 전체 로드 방식이며 치수 필드가 없다.
+ * 그래서 표시 전에 naturalWidth/naturalHeight를 미리 읽어 비율을 확보한 뒤
+ * 가장 짧은 열에 배치한다. append 시 기존 항목 위치가 바뀌지 않는다.
+ */
+function preloadRatios(items: GalleryItem[]): Promise<Record<number, number>> {
+  return Promise.all(
+    items.map(
+      (item) =>
+        new Promise<[number, number]>((resolve) => {
+          const img = new window.Image();
+          img.onload = () =>
+            resolve([item.id, img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1]);
+          img.onerror = () => resolve([item.id, 1]);
+          img.src = item.imageUrl;
+        }),
+    ),
+  ).then((entries) => Object.fromEntries(entries));
+}
+
+function useColumnCount() {
+  const [columnCount, setColumnCount] = useState(4);
+
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth < 768) setColumnCount(2);
+      else if (window.innerWidth < 1024) setColumnCount(3);
+      else setColumnCount(4);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  return columnCount;
+}
 
 export default function GalleryPage() {
-    const [currentPage, setCurrentPage] = useState(1);
-    const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
-    const mainRef = useRef<HTMLElement>(null);
-    const isInitialMount = useRef(true);
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const modalContentRef = useRef<HTMLDivElement>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [ratios, setRatios] = useState<Record<number, number>>({});
+  const [ready, setReady] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const modalContentRef = useRef<HTMLDivElement>(null);
+  const columnCount = useColumnCount();
 
-    const handleNext = useCallback(() => {
-        setSelectedItem(prev => {
-            if (!prev) return null;
-            const currentIndex = galleryItems.findIndex(item => item.id === prev.id);
-            const nextIndex = (currentIndex + 1) % galleryItems.length;
-            return galleryItems[nextIndex];
-        });
-    }, []);
+  const total = galleryItems.length;
+  const displayedItems = useMemo(
+    () => galleryItems.slice(0, visibleCount),
+    [visibleCount],
+  );
+  const hasMore = visibleCount < total;
 
-    const handlePrevious = useCallback(() => {
-        setSelectedItem(prev => {
-            if (!prev) return null;
-            const currentIndex = galleryItems.findIndex(item => item.id === prev.id);
-            const prevIndex = (currentIndex - 1 + galleryItems.length) % galleryItems.length;
-            return galleryItems[prevIndex];
-        });
-    }, []);
+  const handleNext = useCallback(() => {
+    setSelectedItem((prev) => {
+      if (!prev) return null;
+      const currentIndex = galleryItems.findIndex((item) => item.id === prev.id);
+      return galleryItems[(currentIndex + 1) % galleryItems.length];
+    });
+  }, []);
 
-    useEffect(() => {
-        if (isInitialMount.current) {
-            isInitialMount.current = false;
-        } else if (mainRef.current) {
-            mainRef.current.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const handlePrevious = useCallback(() => {
+    setSelectedItem((prev) => {
+      if (!prev) return null;
+      const currentIndex = galleryItems.findIndex((item) => item.id === prev.id);
+      return galleryItems[(currentIndex - 1 + galleryItems.length) % galleryItems.length];
+    });
+  }, []);
+
+  // 첫 배치 비율 확보 후 렌더링해 레이아웃 점프를 막는다.
+  useEffect(() => {
+    let cancelled = false;
+    preloadRatios(galleryItems.slice(0, PAGE_SIZE)).then((loaded) => {
+      if (cancelled) return;
+      setRatios((prev) => ({ ...prev, ...loaded }));
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadMore = useCallback(async () => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    setLoadingMore(true);
+    const nextItems = galleryItems.slice(visibleCount, visibleCount + PAGE_SIZE);
+    const loaded = await preloadRatios(nextItems);
+    setRatios((prev) => ({ ...prev, ...loaded }));
+    setVisibleCount((count) => Math.min(count + PAGE_SIZE, total));
+    setLoadingMore(false);
+    loadingRef.current = false;
+  }, [visibleCount, total]);
+
+  // 무한 스크롤 센티넬
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore || !ready) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadMore();
         }
-    }, [currentPage]);
-
-    // Effect to programmatically open/close the dialog
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (selectedItem && dialog && !dialog.open) {
-            dialog.showModal();
-        } else if (!selectedItem && dialog?.open) {
-            dialog.close();
-        }
-    }, [selectedItem]);
-
-    // Effect for keyboard navigation (arrows)
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (!selectedItem) return;
-
-            if (event.key === 'ArrowRight') {
-                handleNext();
-            } else if (event.key === 'ArrowLeft') {
-                handlePrevious();
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [selectedItem, handleNext, handlePrevious]);
-
-    // Effect to manage focus within the modal on navigation
-    useEffect(() => {
-        if (selectedItem && modalContentRef.current) {
-            // Use a timeout to ensure focus is set after the re-render is complete
-            const timer = setTimeout(() => {
-                modalContentRef.current?.focus();
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [selectedItem]);
-
-
-    const totalPages = Math.ceil(galleryItems.length / ITEMS_PER_PAGE);
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    const displayedItems = galleryItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-
-    return (
-        <main ref={mainRef} className="mx-auto max-w-7xl py-12 px-4 scroll-mt-20">
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold text-white mb-4">보컬로이드 갤러리</h1>
-                <p className="text-lg text-gray-300">보컬로이드 팬 아트를 감상하고, 멋진 아티스트들을 만나보세요.</p>
-            </div>
-
-            <div
-                className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-                {displayedItems.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => setSelectedItem(item)}
-                        aria-label={`${item.title} 이미지 보기`}
-                        className="bg-transparent border-none p-0 text-left w-full break-inside-avoid relative group overflow-hidden rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 focus:ring-offset-gray-900"
-                    >
-                        <Image
-                            src={item.imageUrl}
-                            alt={item.title}
-                            width={500}
-                            height={500}
-                            className="h-auto w-full transition-transform duration-300 group-hover:scale-110"
-                        />
-                        <div
-                            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                            aria-hidden="true"
-                        >
-                            <div className="absolute bottom-0 left-0 p-4 text-white">
-                                <h3 className="font-bold text-lg">{item.title}</h3>
-                                <div className="flex items-center gap-1.5 text-sm text-gray-300 mt-1">
-                                    <User size={14}/>
-                                    <span>{item.artist}</span>
-                                </div>
-                            </div>
-                            <div
-                                className="absolute top-3 right-3 p-2 rounded-full bg-white/30">
-                                <ExternalLink size={18}/>
-                            </div>
-                        </div>
-                    </button>
-                ))}
-            </div>
-
-            {totalPages > 1 && (
-                <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                />
-            )}
-
-            <dialog
-                ref={dialogRef}
-                onClose={() => setSelectedItem(null)}
-                className="p-0 m-auto bg-transparent backdrop:bg-black/80 backdrop:backdrop-blur-lg"
-            >
-                {selectedItem && (
-                    <div ref={modalContentRef} tabIndex={-1} className="relative outline-none">
-                        <button
-                            onClick={handlePrevious}
-                            aria-label="이전 이미지"
-                            className="fixed left-4 top-1/2 -translate-y-1/2 z-50 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors">
-                            <ChevronLeft size={32}/>
-                        </button>
-
-                        <button
-                            onClick={handleNext}
-                            aria-label="다음 이미지"
-                            className="fixed right-4 top-1/2 -translate-y-1/2 z-50 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors">
-                            <ChevronRight size={32}/>
-                        </button>
-
-                        <div
-                            className="bg-gray-800/90 backdrop-blur-xl rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-slide-up"
-                        >
-                            <div className="p-6 pb-0 flex-shrink-0">
-                                <Image
-                                    src={selectedItem.imageUrl}
-                                    alt={selectedItem.title}
-                                    width={1000}
-                                    height={1000}
-                                    className="w-full h-auto max-h-[60vh] object-contain rounded-xl"
-                                />
-                            </div>
-
-                            <div
-                                className="overflow-y-auto p-6 flex-grow scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800/50">
-                                <div className="space-y-4">
-                                    <div className="space-y-2">
-                                        <h2 id="modal-title" className="text-3xl font-bold text-white tracking-wide">{selectedItem.title}</h2>
-                                        <Link href={selectedItem.artistUrl} target="_blank" rel="noopener noreferrer"
-                                              className="inline-flex items-center gap-2 text-gray-200 hover:text-cyan-400 transition-colors bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full text-sm font-semibold">
-                                            <User size={16}/>
-                                            <span>{selectedItem.artist}</span>
-                                        </Link>
-                                    </div>
-                                    <p className="text-gray-300 text-base leading-relaxed">
-                                        {selectedItem.content || '이 이미지에 대한 설명이 아직 없습니다. 원본 게시물에서 자세한 내용을 확인해보세요.'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="p-6 pt-0 flex-shrink-0 grid grid-cols-2 gap-4">
-                                <Link href={selectedItem.sourceUrl} target="_blank" rel="noopener noreferrer"
-                                      className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors">
-                                    <ExternalLink size={18}/>
-                                    <span>원본 보기</span>
-                                </Link>
-                                <button
-                                    onClick={() => setSelectedItem(null)}
-                                    className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gray-600 text-white font-bold hover:bg-gray-700 transition-colors">
-                                    <X size={18}/>
-                                    <span>닫기</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </dialog>
-        </main>
+      },
+      { rootMargin: '400px 0px' },
     );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, ready, loadMore]);
+
+  // 다이얼로그 열기/닫기
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selectedItem && dialog && !dialog.open) {
+      dialog.showModal();
+    } else if (!selectedItem && dialog?.open) {
+      dialog.close();
+    }
+  }, [selectedItem]);
+
+  // 키보드 이전/다음
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!selectedItem) return;
+      if (event.key === 'ArrowRight') handleNext();
+      else if (event.key === 'ArrowLeft') handlePrevious();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedItem, handleNext, handlePrevious]);
+
+  useEffect(() => {
+    if (selectedItem && modalContentRef.current) {
+      const timer = setTimeout(() => modalContentRef.current?.focus(), 100);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedItem]);
+
+  // 가장 짧은 열에 순서대로 배치 (열 너비를 1로 정규화한 높이 기준)
+  const columns = useMemo(() => {
+    const cols: GalleryItem[][] = Array.from({ length: columnCount }, () => []);
+    const heights = new Array<number>(columnCount).fill(0);
+    for (const item of displayedItems) {
+      const ratio = ratios[item.id] ?? 1;
+      let shortest = 0;
+      for (let i = 1; i < columnCount; i += 1) {
+        if (heights[i] < heights[shortest]) shortest = i;
+      }
+      cols[shortest].push(item);
+      heights[shortest] += 1 / ratio + 0.06;
+    }
+    return cols;
+  }, [displayedItems, ratios, columnCount]);
+
+  const skeletonColumns = useMemo(
+    () =>
+      Array.from({ length: columnCount }, (_, col) =>
+        [0.9, 1.3, 0.75].map((ratio, i) => ({ key: `${col}-${i}`, ratio })),
+      ),
+    [columnCount],
+  );
+
+  return (
+    <div className="w-full">
+      <header className="mb-10">
+        <span aria-hidden className="outline-word block text-[17vw] font-black uppercase sm:text-7xl lg:text-8xl">
+          Gallery
+        </span>
+        <div className="relative -mt-[7vw] flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:-mt-9">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-neutral-50">
+              <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
+              보컬로이드 갤러리
+            </h1>
+            <p className="mt-2 text-sm text-neutral-500 sm:text-base dark:text-neutral-400">
+              보컬로이드 팬 아트를 감상하고, 멋진 아티스트들을 만나보세요.
+            </p>
+          </div>
+          <p className="text-sm tabular-nums text-neutral-500 dark:text-neutral-400" aria-live="polite">
+            전체 {total}개 중 {ready ? displayedItems.length : 0}개
+          </p>
+        </div>
+      </header>
+
+      {!ready ? (
+        <div className="flex gap-4" aria-hidden>
+          {skeletonColumns.map((col, colIndex) => (
+            <div key={colIndex} className="flex flex-1 flex-col gap-4">
+              {col.map(({ key, ratio }) => (
+                <div
+                  key={key}
+                  className="w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800"
+                  style={{ aspectRatio: String(ratio) }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex items-start gap-4">
+          {columns.map((col, colIndex) => (
+            <div key={colIndex} className="flex min-w-0 flex-1 flex-col gap-4">
+              {col.map((item) => {
+                const ratio = ratios[item.id] ?? 1;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedItem(item)}
+                    aria-label={`${item.title} 이미지 보기`}
+                    className="group relative w-full cursor-pointer overflow-hidden rounded-xl border-none bg-neutral-100 p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-miku-400 dark:bg-neutral-900"
+                  >
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.title}
+                      width={600}
+                      height={Math.round(600 / ratio)}
+                      sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                      className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <span
+                      className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden
+                    >
+                      <span className="absolute bottom-0 left-0 block p-4 text-white">
+                        <span className="block text-base font-bold">{item.title}</span>
+                        <span className="mt-1 flex items-center gap-1.5 text-sm text-neutral-200">
+                          <User size={14} aria-hidden />
+                          {item.artist}
+                        </span>
+                      </span>
+                      <span className="absolute right-3 top-3 rounded-full bg-white/30 p-2 text-white">
+                        <ExternalLink size={16} aria-hidden />
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {loadingMore && (
+        <div className="mt-4 flex gap-4" aria-hidden>
+          {skeletonColumns.map((col, colIndex) => (
+            <div key={colIndex} className="flex-1">
+              <div
+                className="w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800"
+                style={{ aspectRatio: String(col[0].ratio) }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {hasMore ? (
+        <div ref={sentinelRef} className="h-1" aria-hidden />
+      ) : (
+        ready && (
+          <p className="mt-10 text-center text-sm text-neutral-500 dark:text-neutral-400">
+            모든 작품을 불러왔어요. 전체 {total}개 중 {displayedItems.length}개
+          </p>
+        )
+      )}
+
+      <dialog
+        ref={dialogRef}
+        onClose={() => setSelectedItem(null)}
+        aria-label={selectedItem ? `${selectedItem.title} 상세 보기` : undefined}
+        className="m-auto bg-transparent p-0 backdrop:bg-black/80"
+      >
+        {selectedItem && (
+          <div ref={modalContentRef} tabIndex={-1} className="relative outline-none">
+            <button
+              onClick={handlePrevious}
+              aria-label="이전 이미지"
+              className="fixed left-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
+            >
+              <ChevronLeft size={32} aria-hidden />
+            </button>
+            <button
+              onClick={handleNext}
+              aria-label="다음 이미지"
+              className="fixed right-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
+            >
+              <ChevronRight size={32} aria-hidden />
+            </button>
+
+            <div className="flex max-h-[90vh] w-[min(42rem,92vw)] flex-col overflow-hidden rounded-2xl bg-white dark:bg-neutral-900">
+              <div className="shrink-0 p-4 pb-0 sm:p-6 sm:pb-0">
+                <Image
+                  src={selectedItem.imageUrl}
+                  alt={selectedItem.title}
+                  width={1000}
+                  height={1000}
+                  className="h-auto max-h-[60vh] w-full rounded-xl object-contain"
+                />
+              </div>
+
+              <div className="grow overflow-y-auto p-4 sm:p-6">
+                <h2 className="text-2xl font-bold tracking-wide text-neutral-900 sm:text-3xl dark:text-neutral-50">
+                  {selectedItem.title}
+                </h2>
+                <Link
+                  href={selectedItem.artistUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-neutral-100 px-3 py-1.5 text-sm font-semibold text-neutral-700 transition-colors hover:text-miku-600 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:text-miku-400"
+                >
+                  <User size={16} aria-hidden />
+                  <span>{selectedItem.artist}</span>
+                </Link>
+                <p className="mt-4 leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  {selectedItem.content || '이 이미지에 대한 설명이 아직 없습니다. 원본 게시물에서 자세한 내용을 확인해보세요.'}
+                </p>
+              </div>
+
+              <div className="grid shrink-0 grid-cols-2 gap-3 p-4 pt-0 sm:p-6 sm:pt-0">
+                <Link
+                  href={selectedItem.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#39C5BB] px-4 py-3 font-bold text-[#04211e] transition-colors hover:bg-miku-300"
+                >
+                  <ExternalLink size={18} aria-hidden />
+                  <span>원본 보기</span>
+                </Link>
+                <button
+                  onClick={() => setSelectedItem(null)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-300 px-4 py-3 font-bold text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                >
+                  <X size={18} aria-hidden />
+                  <span>닫기</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </div>
+  );
 }

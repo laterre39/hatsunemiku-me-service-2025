@@ -20,4 +20,5 @@ export interface Song {
     mainUrl: string;
     pvs: Pv[];
     webLinks: WebLink[];
+    publishDate?: string;
 }

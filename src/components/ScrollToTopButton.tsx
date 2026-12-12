@@ -1,47 +1,36 @@
 "use client";
 
-import {useEffect, useState} from 'react';
-import {ChevronUp} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronUp } from 'lucide-react';
 
 export function ScrollToTopButton() {
   const [isVisible, setIsVisible] = useState(false);
 
-  // Show button when page is scrolled down
-  const toggleVisibility = () => {
-    if (window.scrollY > 300) { // Show button after scrolling 300px
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
-  // Set up scroll event listener
   useEffect(() => {
-    window.addEventListener('scroll', toggleVisibility);
-    return () => {
-      window.removeEventListener('scroll', toggleVisibility);
-    };
+    const handleScroll = () => setIsVisible(window.scrollY > 600);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Scroll to top when button is clicked
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
-      {isVisible && (
-        <button
-          onClick={scrollToTop}
-          className="text-white p-1 rounded-lg bg-[#39C5BB] transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-opacity-75"
-          aria-label="Scroll to top"
-        >
-          <ChevronUp size={30} />
-        </button>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={scrollToTop}
+      aria-label="맨 위로 이동"
+      aria-hidden={!isVisible}
+      tabIndex={isVisible ? undefined : -1}
+      className={`fixed right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-neutral-300 bg-white/90 text-miku-600 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-miku-400 dark:border-[#2c2c2c] dark:bg-[#1c1c1c]/90 dark:text-miku-400 sm:right-5 ${
+        isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+      }`}
+      style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+    >
+      <ChevronUp className="h-6 w-6" aria-hidden />
+    </button>
   );
 }

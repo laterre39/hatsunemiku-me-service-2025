@@ -9,6 +9,10 @@ import { BuyMeACoffee } from "@/components/BuyMeACoffee";
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
+import { PageShell } from "@/components/PageShell";
+
+// FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('hatsunemiku-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
 const siteConfig = {
   title: "HATSUNEMIKU.ME",
@@ -79,13 +83,18 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="ko" className={`${pretendard.variable} scroll-smooth`}>
-      <body className="bg-[url('/main_bg.png')] bg-repeat">
+    <html
+      lang="ko"
+      className={`${pretendard.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <AuthProvider>
           <div className="relative flex min-h-screen flex-col">
             <Header />
-            <main className="flex-1 container mx-auto px-4 max-w-5xl">
-              {children}
+            <main className="flex-1">
+              <PageShell>{children}</PageShell>
             </main>
             <Footer birthdays={birthdays} sites={sites} />
             <FlowbiteClient />

@@ -1,65 +1,74 @@
 "use client";
 
 import { useState } from "react";
-import { Music, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
-import { VocaCommunity } from "@/services/communityService";
+import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
+import type { VocaCommunity } from "@/services/communityService";
 
 const INITIAL_VISIBLE_COUNT = 6;
 
-interface VocaloidCommunityProps {
+/** 커뮤니티: 타입 강조 없이 이름·설명·화살표만 있는 구분선 리스트 */
+export function VocaloidCommunity({
+  communities,
+}: {
   communities: VocaCommunity[];
-}
-
-export function VocaloidCommunity({ communities }: VocaloidCommunityProps) {
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
-
-  const toggleExpansion = () => {
-    setIsExpanded(!isExpanded);
-  };
-
   const visibleCount = isExpanded ? communities.length : INITIAL_VISIBLE_COUNT;
   const canToggle = communities.length > INITIAL_VISIBLE_COUNT;
 
+  if (communities.length === 0) {
+    return (
+      <p className="rounded-2xl border border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+        등록된 커뮤니티가 없습니다.
+      </p>
+    );
+  }
+
   return (
-    <div className="text-white">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <div>
+      <ul className="grid grid-cols-1 gap-x-10 border-t border-neutral-200 dark:border-[#2c2c2c] md:grid-cols-2">
         {communities.slice(0, visibleCount).map((community) => (
-          <div
+          <li
             key={community.id}
-            className="group relative flex h-full flex-col rounded-xl border border-white/10 bg-white/5 p-6 shadow-lg transition-all duration-300 ease-in-out hover:border-cyan-400/30 hover:bg-white/10"
+            className="border-b border-neutral-200 dark:border-[#2c2c2c]"
           >
-            <div className="flex-grow">
-              <div className="flex items-center gap-4">
-                <div className="rounded-lg bg-cyan-400/10 p-2 ring-1 ring-cyan-400/20">
-                  <Music className="h-6 w-6 text-cyan-400" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-100">{community.name}</h3>
-              </div>
-              <p className="mt-4 text-sm text-slate-400">{community.description}</p>
-            </div>
-            <div className="mt-6">
-              <a
-                href={community.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-300 ring-1 ring-cyan-400/30 transition-colors hover:bg-cyan-400/20 hover:text-white"
-              >
-                <ExternalLink size={16} />
-                <span>바로가기</span>
-              </a>
-            </div>
-          </div>
+            <a
+              href={community.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 py-4"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block break-words font-bold text-neutral-900 transition-colors group-hover:text-[#1f7a73] dark:text-neutral-50 dark:group-hover:text-[#39C5BB]">
+                  {community.name}
+                </span>
+                <span className="mt-0.5 line-clamp-2 block break-words text-sm text-neutral-500 dark:text-neutral-400">
+                  {community.description}
+                </span>
+              </span>
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-neutral-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#39C5BB] dark:text-neutral-600"
+                aria-hidden
+              />
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {canToggle && (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-6 flex justify-center">
           <button
-            onClick={toggleExpansion}
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/20"
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            aria-expanded={isExpanded}
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
           >
-            <span>{isExpanded ? '닫기' : '더보기'}</span>
-            {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+            {isExpanded ? '닫기' : '더보기'}
+            {isExpanded ? (
+              <ChevronUp className="h-4 w-4" aria-hidden />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden />
+            )}
           </button>
         </div>
       )}
