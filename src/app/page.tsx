@@ -51,7 +51,7 @@ export default async function Home() {
           <Reveal>
             <SectionHeader
               word="NEW"
-              title="요즘 신곡"
+              title="신곡 랭킹"
               description="최근 3개월 안에 발표된 인기곡을 확인하세요"
             />
             <RankingComponent period="recent" showMoreLink />

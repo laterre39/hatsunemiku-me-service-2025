@@ -146,7 +146,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
   return (
     <footer className="border-t-2 border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]">
       <div className="site-container">
-        <div className="grid grid-cols-1 gap-8 py-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-8">
+        <div className="grid grid-cols-1 items-start gap-8 py-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-8">
           {/* 소개 */}
           <div>
             <h3 className="text-lg leading-none tracking-tight text-[#111] dark:text-[#f1f1f1]">
@@ -186,7 +186,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h4 className={columnTitleClass}>Vocaloid Birthdays</h4>
             {/* 이름이 많아도 푸터 높이가 늘지 않도록 고정 높이 스크롤 영역 */}
-            <ul className="mt-1.5 max-h-[13.75rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
+            <ul className="mt-1.5 h-[11.5rem] max-h-[11.5rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
               {sortedBirthdays.map((vocaloid) => (
                 <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
               ))}
@@ -207,7 +207,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
             {/* 목업 .site-list: margin-top .375rem, 2열, column-gap 1rem */}
-            <ul className="mt-1.5 grid grid-cols-2 gap-x-4">
+            <ul className="mt-1.5 grid h-[11.5rem] max-h-[11.5rem] grid-cols-2 content-start gap-x-4 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
               {sitesForFooter.map((site) => (
                 <li key={site.name}>
                   <LinkedSiteCard site={site} />

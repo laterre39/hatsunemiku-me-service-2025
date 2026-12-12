@@ -28,7 +28,7 @@ export function RankingComponent({
                 : 'border-neutral-300 text-neutral-800 hover:border-miku-400 hover:text-miku-600 dark:border-[#2c2c2c] dark:text-neutral-100 dark:hover:text-miku-400'
             }`}
           >
-            랭킹 보기
+            신곡 랭킹 보기
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

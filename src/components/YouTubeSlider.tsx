@@ -39,12 +39,15 @@ const COVERFLOW_CSS = `
 .pick-coverflow .swiper-slide-prev { transform-origin: right center; }
 .pick-coverflow .swiper-slide-next { transform-origin: left center; }
 .pick-coverflow .swiper-slide {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease, opacity 0.55s ease;
-  will-change: transform, filter;
+  /* filter/mask까지 전환하면 전환 중 매 프레임 리페인트가 겹쳐 버벅인다.
+     전환은 transform만, 어둡게는 정적 filter로 둔다. */
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .pick-coverflow .swiper-slide-prev,
 .pick-coverflow .swiper-slide-next {
-  filter: brightness(0.55) saturate(0.85) blur(1.5px);
+  filter: brightness(0.55) saturate(0.85);
   cursor: pointer;
 }
 .pick-coverflow .swiper-slide-prev {
@@ -64,11 +67,11 @@ const COVERFLOW_CSS = `
 @media (hover: hover) and (min-width: 768px) {
   .pick-coverflow .swiper-slide-prev:hover {
     transform: rotateY(4deg) scale(0.91);
-    filter: brightness(0.8) saturate(0.95) blur(0);
+    filter: brightness(0.8) saturate(0.95);
   }
   .pick-coverflow .swiper-slide-next:hover {
     transform: rotateY(-4deg) scale(0.91);
-    filter: brightness(0.8) saturate(0.95) blur(0);
+    filter: brightness(0.8) saturate(0.95);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -86,6 +89,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   const activeIndexRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [metaMap, setMetaMap] = useState<Record<string, VideoMeta>>({});
+  // 파사드: 중앙도 썸네일로 두고 클릭 시에만 iframe을 마운트한다.
+  // 기존에는 전환 시작 순간 썸네일↔iframe이 교체되며 플레이어 로드가
+  // 550ms 슬라이드 전환과 겹쳐 버벅였다.
+  const [playingId, setPlayingId] = useState<number | null>(null);
 
   const shuffledPicks = useMemo(() => shuffleArray(picks).slice(0, 10), [picks]);
   const currentPick = shuffledPicks[activeIndex];
@@ -98,6 +105,14 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // 썸네일 프리로드: 전환 중 이미지 디코딩이 겹치지 않게 미리 받아 둔다.
+  useEffect(() => {
+    shuffledPicks.forEach((pick) => {
+      const img = new Image();
+      img.src = `https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`;
+    });
+  }, [shuffledPicks]);
 
   // 곡 제목·아티스트는 YouTube oEmbed로 조회한다 (실패 시 코멘트만 표시).
   useEffect(() => {
@@ -133,12 +148,9 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   const elapsedRef = useRef(0);
   const advancingRef = useRef(0); // slideNext 호출 시각 (중복 호출 방지용, 폴백으로 해제)
   const paintProgress = useCallback(() => {
-    const active = activeIndexRef.current;
-    fillRefs.current.forEach((el, i) => {
-      if (!el) return;
-      const v = i < active ? 1 : i > active ? 0 : Math.min(elapsedRef.current / 5000, 1);
-      el.style.transform = `scaleX(${v})`;
-    });
+    // 매 프레임 활성 세그먼트 하나만 갱신한다 (나머지는 slideChange 때 정리).
+    const el = fillRefs.current[activeIndexRef.current];
+    if (el) el.style.transform = `scaleX(${Math.min(elapsedRef.current / 5000, 1)})`;
   }, []);
   useEffect(() => { paintProgress(); }, [activeIndex, paintProgress]);
   useEffect(() => {
@@ -178,7 +190,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
   const opts = {
     playerVars: {
-      autoplay: 0,
+      autoplay: 1,
       controls: 1,
       modestbranding: 1,
       rel: 0,
@@ -199,7 +211,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     activeIndexRef.current = swiper.realIndex;
     setActiveIndex(swiper.realIndex);
     isPlayingRef.current = false;
+    setPlayingId(null);
     elapsedRef.current = 0;
+    fillRefs.current.forEach((el, i) => {
+      if (el) el.style.transform = `scaleX(${i < swiper.realIndex ? 1 : 0})`;
+    });
     advancingRef.current = 0;
   }, []);
 
@@ -274,7 +290,6 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           spaceBetween={14}
           breakpoints={{ 768: { spaceBetween: 28 } }}
           loopAdditionalSlides={2}
-          watchSlidesProgress
           speed={reducedMotion ? 0 : 550}
           slideToClickedSlide
           loop={shuffledPicks.length > 1}
@@ -284,7 +299,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           {shuffledPicks.map((pick) => (
             <SwiperSlide key={pick.id} className="!w-[80%] sm:!w-[84%] md:!w-[68%]">
               {({ isActive }) =>
-                isActive ? (
+                isActive && playingId === pick.id ? (
                   <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]">
                     <YouTube
                       videoId={pick.videoId}
@@ -294,24 +309,29 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                     />
                   </div>
                 ) : (
-                  <div
-                    className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]"
-                    aria-hidden
+                  <button
+                    type="button"
+                    onClick={() => { if (!isActive) return; isPlayingRef.current = true; setPlayingId(pick.id); }}
+                    aria-label={isActive ? '추천 영상 재생' : undefined}
+                    tabIndex={isActive ? undefined : -1}
+                    className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${isActive ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`}
                       onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${pick.videoId}/hqdefault.jpg`; }}
                       alt=""
-                      loading="lazy"
+                      loading="eager"
+                      decoding="async"
+                      draggable={false}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white">
-                        <Play className="ml-0.5 h-5 w-5 fill-current" />
+                      <span className={`flex items-center justify-center rounded-full text-white transition-transform ${isActive ? 'h-16 w-16 border-[1.5px] border-[#111] bg-[#39C5BB] text-[#04211e] shadow-[4px_4px_0_rgba(17,17,17,.9)] group-hover:scale-105' : 'h-11 w-11 bg-black/55'}`}>
+                        <Play className={`${isActive ? 'h-7 w-7' : 'h-5 w-5'} ml-0.5 fill-current`} />
                       </span>
                     </span>
-                  </div>
+                  </button>
                 )
               }
             </SwiperSlide>
