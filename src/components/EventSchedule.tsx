@@ -77,17 +77,17 @@ export function EventTicket({
   const stampClass = isPast
     ? 'border-dashed border-neutral-400 bg-transparent text-neutral-500 dark:border-neutral-500'
     : isOngoing || status === 'D-DAY'
-      ? 'border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
-      : 'border-[#e7548c] bg-[#fff0f5] text-[#c2255c] shadow-[0_2px_8px_-2px_rgba(255,123,172,.55)] dark:border-[#ff8fb5] dark:bg-[#33202a] dark:text-[#ffb3cc]';
+      ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
+      : 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]';
   return (
     <li onClick={() => onOpen(event)}
-      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.22),10px_10px_0_rgba(255,123,172,.14)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.26),13px_14px_0_rgba(255,123,172,.16)]'}`}>
-      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#bfe6e1] px-2 dark:border-[#2c4a46] py-5 dark:border-[#2c2c2c] min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[linear-gradient(160deg,#e6f7f4,#fdf0f5)] dark:bg-[linear-gradient(160deg,#122b28,#2e1e28)]'}`}>
+      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_#39C5BB] hover:-translate-y-0.5 hover:shadow-[8px_9px_0_#FF7BAC] dark:shadow-[6px_6px_0_#177e75] dark:hover:shadow-[8px_9px_0_#a83a63]'}`}>
+      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#04211e]/40 px-2 py-5 dark:border-white/40 min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] text-neutral-500 dark:bg-[#232323] dark:text-neutral-400' : 'bg-[#39C5BB] text-[#04211e] dark:bg-[#177e75] dark:text-[#eafffb]'}`}>
         <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
         <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
-        <span className="block text-[11px] font-extrabold tracking-[.08em] text-[#0b6e66] tabular-nums dark:text-[#39C5BB]">{format(event.startDate,'yyyy')}</span>
+        <span className="block text-[11px] font-extrabold tracking-[.08em] tabular-nums opacity-70">{format(event.startDate,'yyyy')}</span>
         <span className="mt-0.5 block whitespace-nowrap text-xl font-black leading-[1.15] tracking-tight tabular-nums min-[480px]:text-[1.625rem]">{format(event.startDate,'MM.dd')}</span>
-        <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{eventWeekday(event.startDate)} 시작</span>
+        <span className="mt-1 block text-xs font-semibold opacity-75">{eventWeekday(event.startDate)} 시작</span>
       </p>
       <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-5 min-[480px]:px-5 min-[480px]:py-6">
         <p className={`flex flex-wrap items-center gap-2 text-base font-bold min-[480px]:text-[17px] leading-snug [word-break:keep-all] ${isPast?'text-neutral-500':''}`}>
@@ -126,22 +126,21 @@ export function EventModal({
   const stampClass = isPast
     ? '-rotate-8 border-neutral-400 text-neutral-500 outline outline-[1.5px] outline-offset-2 outline-neutral-400'
     : isOngoing || status==='D-DAY'
-      ? '-rotate-6 border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
-      : '-rotate-6 border-[#e7548c] bg-[#fff0f5] text-[#c2255c] dark:border-[#ff8fb5] dark:bg-[#33202a] dark:text-[#ffb3cc]';
+      ? '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]'
+      : '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]';
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={event.name}
-        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_rgba(57,197,187,.28)] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
+        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_#39C5BB] dark:drop-shadow-[10px_12px_0_#177e75] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
         onClick={(e)=>e.stopPropagation()}>
         <div className="grid grid-cols-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] dark:bg-[#232323]':'bg-[linear-gradient(160deg,#e6f7f4,#fdf0f5)] dark:bg-[linear-gradient(160deg,#122b28,#2e1e28)]'}`}
-            style={{backgroundImage:'repeating-linear-gradient(135deg,rgba(127,127,127,.08) 0 8px,transparent 8px 16px)'}}>
-            <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] [grid-area:eyebrow] dark:text-[#39C5BB]">EVENT TICKET</p>
+          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] text-neutral-500 dark:bg-[#232323] dark:text-neutral-400':'bg-[#39C5BB] text-[#04211e] dark:bg-[#177e75] dark:text-[#eafffb]'}`}>
+            <p className="text-[11px] font-black tracking-[.22em] opacity-70 [grid-area:eyebrow]">EVENT TICKET</p>
             <p className="whitespace-nowrap [grid-area:bigdate] text-[clamp(2rem,10vw,2.625rem)] sm:text-[clamp(2.25rem,8vw,3rem)] font-black leading-none tracking-tight tabular-nums">
-              {format(event.startDate,'MM')}<span className="text-[#39C5BB]">.</span>{format(event.startDate,'dd')}
+              {format(event.startDate,'MM')}<span className="text-[#FF7BAC]">.</span>{format(event.startDate,'dd')}
             </p>
-            <p className="whitespace-nowrap text-sm font-extrabold tabular-nums [grid-area:year] text-[#333] dark:text-[#e5e5e5]">{format(event.startDate,'yyyy')} · {eventWeekday(event.startDate)}</p>
-            <p className="flex flex-col items-end gap-[0.125rem] text-right text-[clamp(11.5px,3.4vw,12.5px)] leading-[1.55] tabular-nums text-[#526161] [grid-area:period] dark:text-[#b3b3b3] sm:items-start sm:text-left sm:text-[13px]">
+            <p className="whitespace-nowrap text-sm font-extrabold tabular-nums [grid-area:year] opacity-80">{format(event.startDate,'yyyy')} · {eventWeekday(event.startDate)}</p>
+            <p className="flex flex-col items-end gap-[0.125rem] text-right text-[clamp(11.5px,3.4vw,12.5px)] leading-[1.55] tabular-nums opacity-80 [grid-area:period] sm:items-start sm:text-left sm:text-[13px]">
               <span className="block whitespace-nowrap">{format(event.startDate,'yyyy.MM.dd')}</span>
               <span className="block whitespace-nowrap">~ {format(event.endDate,'yyyy.MM.dd')} · {eventDays(event)}일간</span>
             </p>

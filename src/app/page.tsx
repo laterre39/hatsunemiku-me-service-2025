@@ -6,6 +6,7 @@ import { MikuBirthdayConfetti } from '@/components/MikuBirthdayConfetti';
 import { VocaloidCommunity } from '@/components/VocaloidCommunity';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Marquee } from '@/components/Marquee';
+import { Waveform } from '@/components/Waveform';
 import { Reveal } from '@/components/Reveal';
 import { getVocaEvents } from '@/services/eventService';
 import { getVocaPicks } from '@/services/pickService';
@@ -24,18 +25,23 @@ export default async function Home() {
     <>
       {/* 오늘의 추천곡: 피아노롤 배경 + 대형 PICK 타이포 */}
       <section className="relative overflow-hidden bg-[#f4f9f8] dark:bg-[#101a19]">
-        {/* 하단 피아노 건반 스트립: absolute라 섹션 높이에 영향 없음 */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex h-3.5 justify-center gap-[2px] opacity-30 dark:opacity-25">
-          {Array.from({length:64}).map((_,i)=>(
-            <span key={i} className={`w-3 shrink-0 rounded-b-[2px] ${[1,3,6,8,10].includes(i%12)?'h-2 bg-[#111] dark:bg-[#f1f1f1]':'h-3.5 border-x border-b border-neutral-300 bg-white dark:border-[#2c2c2c] dark:bg-[#1c1c1c]'}`} />
+        {/* 목업 하단 디자인: 피아노롤 노트 블록(absolute) + 파형 스트립. 높이에 영향 없음 */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
+          {([
+            ['6%','18%',72,'#39C5BB'],['10%','72%',52,'#FF7BAC'],['3%','46%',40,'#F2C94C'],
+            ['86%','22%',64,'#6EA8FF'],['90%','64%',48,'#39C5BB'],['82%','84%',56,'#FF7BAC'],
+            ['14%','88%',44,'#6EA8FF'],['78%','8%',40,'#F2C94C'],
+          ] as const).map(([left,top,w,c],i)=>(
+            <span key={i} className="absolute h-2.5 rounded-[3px] opacity-50" style={{left,top,width:w,backgroundColor:c}} />
           ))}
         </div>
-        <div className="site-container relative py-12 md:py-16">
+        <Waveform className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 opacity-80" />
+        <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
           <YouTubeSlider picks={picks} />
         </div>
       </section>
 
-      <div className="overflow-hidden py-5">
+      <div className="overflow-x-clip py-3">
         <Marquee variant="mint" tilt="-rotate-[1.2deg]" />
       </div>
 
@@ -67,7 +73,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="overflow-hidden py-5">
+      <div className="overflow-x-clip py-3">
         <Marquee
           variant="pink"
           tilt="rotate-[0.8deg]"

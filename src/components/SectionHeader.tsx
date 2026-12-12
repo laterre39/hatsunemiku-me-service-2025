@@ -5,6 +5,7 @@ interface SectionHeaderProps {
   description?: string;
   /** 다크 밴드 위에서 사용할 때 */
   onDark?: boolean;
+  className?: string;
 }
 
 /**
@@ -17,6 +18,7 @@ export function SectionHeader({
   title,
   description,
   onDark = false,
+  className = '',
 }: SectionHeaderProps) {
   const sizeClass =
     word.length > 7
@@ -25,7 +27,7 @@ export function SectionHeader({
         ? 'text-[12vw]'
         : 'text-[14vw]';
   return (
-    <div className="relative mb-8 overflow-hidden sm:mb-10">
+    <div className={`relative mb-8 overflow-hidden sm:mb-10 ${className}`}>
       <span
         aria-hidden
         className={`outline-word block whitespace-nowrap font-black uppercase sm:text-6xl lg:text-7xl ${sizeClass}`}

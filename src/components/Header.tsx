@@ -40,7 +40,8 @@ export function Header() {
     language === 'en' ? item.en : item.ko;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/90">
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 shadow-[0_1px_0_rgba(57,197,187,.35)] backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/95">
+      <div aria-hidden className="h-[3px] bg-[#39C5BB]" />
       <div
         className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
           isScrolled ? 'h-14' : 'h-16'
@@ -49,7 +50,7 @@ export function Header() {
         {/* 로고 */}
         <Link
           href="/"
-          className="justify-self-start whitespace-nowrap text-base tracking-tight text-neutral-900 dark:text-white sm:text-xl"
+          className="justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
           aria-label="Hatsunemiku.me 홈"
         >
           <span className="font-extrabold">Hatsune</span>
@@ -62,13 +63,13 @@ export function Header() {
 
         {/* 데스크톱 메뉴: 화면 정중앙 */}
         <nav aria-label="주 메뉴" className="hidden justify-self-center md:block">
-          <ul className="flex items-center gap-5 lg:gap-7">
+          <ul className="flex items-center gap-1 lg:gap-2">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={`group relative whitespace-nowrap py-2 text-[15px] font-semibold transition-colors ${
+                  className={`group relative whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-[#e6f7f4] dark:hover:bg-white/10 lg:px-3.5 ${
                     isActive(item.href)
                       ? 'text-neutral-900 dark:text-white'
                       : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
@@ -77,7 +78,7 @@ export function Header() {
                   {label(item)}
                   <span
                     aria-hidden
-                    className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-[#39C5BB] transition-transform duration-300 ${
+                    className={`absolute inset-x-3 bottom-0.5 h-[3px] origin-left rounded-full bg-[#39C5BB] transition-transform duration-300 ${
                       isActive(item.href)
                         ? 'scale-x-100'
                         : 'scale-x-0 group-hover:scale-x-100'
@@ -98,7 +99,7 @@ export function Header() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={isMenuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
           >
             {isMenuOpen ? (
               <X className="h-5 w-5" aria-hidden />

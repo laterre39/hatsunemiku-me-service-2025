@@ -27,9 +27,9 @@ export const BirthdayListItem = ({
         {String(vocaloid.month).padStart(2, '0')}.
         {String(vocaloid.day).padStart(2, '0')}
       </span>
-      <span className="flex min-w-0 items-center gap-2 truncate font-semibold text-[#111] dark:text-[#f1f1f1]">
+      <span className="flex min-w-0 items-center gap-2 font-semibold leading-snug text-[#111] dark:text-[#f1f1f1]">
         <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
-        <span className="truncate">{vocaloid.name}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{vocaloid.name}</span>
       </span>
     </>
     <span

@@ -55,10 +55,10 @@ function FooterModal({
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
         className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
         style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>
-        <div className="shrink-0 border-b-2 border-dashed border-[#bfe6e1] bg-[linear-gradient(120deg,#e6f7f4,#fdf0f5)] px-6 py-5 dark:border-[#2c4a46] dark:bg-[linear-gradient(120deg,#122b28,#2e1e28)]">
+        <div className="shrink-0 border-b-2 border-dashed border-[#bfe6e1] bg-[#39C5BB] px-6 py-5 text-[#04211e] dark:border-[#2c4a46] dark:bg-[#177e75] dark:text-[#eafffb]">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] dark:text-[#39C5BB]">{eyebrow}</p>
+              <p className="text-[11px] font-black tracking-[.22em] opacity-70">{eyebrow}</p>
               <h3 className="mt-1.5 text-xl font-black tracking-tight">{title}</h3>
               <p aria-hidden className="mt-2.5 flex gap-1.5">
                 {['#39C5BB','#FF7BAC','#F5C518','#4A90D9','#D64541'].map((c) => (
@@ -185,12 +185,13 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 생일 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Birthdays</h4>
-            <ul className="mt-1.5">
-              {sortedBirthdays.slice(0, 5).map((vocaloid) => (
+            {/* 이름이 많아도 푸터 높이가 늘지 않도록 고정 높이 스크롤 영역 */}
+            <ul className="mt-1.5 max-h-[13.75rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
+              {sortedBirthdays.map((vocaloid) => (
                 <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
               ))}
             </ul>
-            {sortedBirthdays.length > 5 && (
+            {sortedBirthdays.length > 0 && (
               <button
                 type="button"
                 onClick={() => setIsBirthdayModalOpen(true)}
@@ -205,7 +206,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 연결 사이트 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
-            <ul className="mt-1.5 grid grid-cols-2 gap-x-4">
+            <ul className="mt-2.5 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
               {sitesForFooter.map((site) => (
                 <li key={site.name}>
                   <LinkedSiteCard site={site} />
@@ -264,7 +265,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           title="보컬로이드 생일"
           onClose={() => setIsBirthdayModalOpen(false)}
         >
-          <ul className="grid grid-cols-[auto_1fr]">
+          <ul className="grid grid-cols-1">
             {sortedBirthdays.map((vocaloid) => (
               <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
             ))}

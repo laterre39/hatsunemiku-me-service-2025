@@ -6,7 +6,7 @@ import type { Swiper as SwiperType } from 'swiper';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import YouTube from 'react-youtube';
 import type { VocaPick } from '@/services/pickService';
-import { Waveform } from './Waveform';
+import { SectionHeader } from './SectionHeader';
 
 import 'swiper/css';
 
@@ -228,38 +228,19 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       }}
     >
       <style>{COVERFLOW_CSS}</style>
-      {/* 제목 행 + 카운터/이전·다음 */}
-      <div className="relative mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div className="relative">
-          <span aria-hidden className="outline-word pointer-events-none absolute -top-7 left-0 z-0 select-none whitespace-nowrap text-[14vw] font-black uppercase leading-none sm:-top-9 sm:text-6xl lg:text-7xl">PICK</span>
-          <div className="relative z-10 flex items-center gap-2.5 pt-8 sm:pt-10">
-            <Waveform className="hidden shrink-0 scale-[0.62] -mx-2 sm:flex" />
-            <h2 className="text-2xl font-extrabold leading-none tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
-              오늘의 추천곡
-            </h2>
-          </div>
-          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
-            커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터/이전·다음 */}
+      <div className="relative flex flex-wrap items-end justify-between gap-x-4">
+        <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오" className="mb-5 min-w-0 sm:mb-6" />
+        <div className="mb-5 flex items-center gap-2 sm:mb-6">
           <span className="mr-1 text-sm font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
             {activeIndex + 1} / {shuffledPicks.length}
           </span>
-          <button
-            type="button"
-            onClick={() => goTo(-1)}
-            aria-label="이전 추천곡"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
-          >
+          <button type="button" onClick={() => goTo(-1)} aria-label="이전 추천곡"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white/60 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:bg-white/5 dark:text-neutral-200 dark:hover:text-[#39C5BB]">
             <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
-          <button
-            type="button"
-            onClick={() => goTo(1)}
-            aria-label="다음 추천곡"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
-          >
+          <button type="button" onClick={() => goTo(1)} aria-label="다음 추천곡"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white/60 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:bg-white/5 dark:text-neutral-200 dark:hover:text-[#39C5BB]">
             <ChevronRight className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -338,21 +319,19 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         </Swiper>
       </div>
 
-      {/* 곡 정보: 고정 높이 예약으로 텍스트 길이에 따른 섹션 높이 변동 방지 */}
-      <div className="relative z-10 mx-auto mt-5 flex min-h-[9.5rem] max-w-[44rem] flex-col items-center text-center sm:min-h-[9rem]">
-        <h3 className="line-clamp-2 min-h-[2.8em] text-lg font-extrabold leading-[1.4] tracking-[-0.025em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 md:text-[1.375rem]">
+      {/* 곡 정보: 고정 높이 예약 + 기기별 타이포 위계 (제목 17/20/22, 아티스트·코멘트 13/14) */}
+      <div className="relative z-10 mx-auto mt-4 flex min-h-[10.25rem] max-w-[44rem] flex-col items-center px-1 text-center sm:mt-5 sm:min-h-[10.75rem]">
+        <h3 className="line-clamp-2 min-h-[2.7em] text-[17px] font-extrabold leading-[1.35] tracking-[-0.02em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 sm:text-xl lg:text-[22px]">
           {currentMeta?.title ?? '추천곡'}
         </h3>
-        <p className="mt-1 line-clamp-1 min-h-[1.25rem] text-[13px] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">
+        <p className="mt-1 line-clamp-1 min-h-[1.45em] text-[13px] font-semibold leading-[1.45] text-neutral-500 dark:text-neutral-400 sm:text-sm">
           {currentMeta?.author ?? '\u00a0'}
         </p>
-        <p className="mx-auto mt-2 line-clamp-2 min-h-[3.2em] max-w-[46rem] text-sm leading-[1.6] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
+        <p className="mx-auto mt-2.5 line-clamp-2 min-h-[3.3em] max-w-[40rem] text-[13px] leading-[1.65] text-neutral-700 [word-break:keep-all] dark:text-neutral-300 sm:text-sm">
           {currentPick?.comment ?? '\u00a0'}
         </p>
-        <p className="mt-1.5 text-[11px] tracking-wide text-neutral-400 dark:text-neutral-500">
-          {currentMeta?.author
-            ? `Music / Movie · ${currentMeta.author}`
-            : 'YouTube에서 재생됩니다'}
+        <p className="mt-2 text-[11px] leading-[1.4] tracking-wide text-neutral-400 dark:text-neutral-500 sm:text-xs">
+          {currentMeta?.author ? `Music / Movie · ${currentMeta.author}` : 'YouTube에서 재생됩니다'}
         </p>
       </div>
     </div>
