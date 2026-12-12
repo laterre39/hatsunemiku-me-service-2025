@@ -64,7 +64,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
           등록된 이벤트가 없습니다.
         </p>
       ) : (
-        <ul className="space-y-4">
+        <ul>
           {displayedEvents.map((event, index) => (
             <EventTicket
               key={event.id}

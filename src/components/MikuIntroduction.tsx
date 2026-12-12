@@ -4,10 +4,9 @@ import { differenceInDays } from 'date-fns';
 import { getTodayInKST, getMikuBirthdayInJST } from '@/lib/dateUtils';
 
 const PROFILE_ROWS = [
-  { label: '이름', value: '하츠네 미쿠 (初音ミク)' },
-  { label: '코드', value: 'CV01 · VIRTUAL SINGER' },
-  { label: '데뷔', value: '2007.08.31' },
-  { label: '제작', value: '크립톤 퓨처 미디어' },
+  { label: '데뷔일', value: '2007.08.31' },
+  { label: '코드', value: 'CV01' },
+  { label: '상징 숫자', value: '39' },
 ];
 
 /**
@@ -22,13 +21,7 @@ export function MikuIntroduction() {
     <div>
       {/* 일러스트 영역: 전체 폭, object-contain이라 어떤 비율로 교체해도 잘리지 않는다 */}
       <figure>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200 bg-[#f6f7f7] dark:border-[#2c2c2c] dark:bg-[#1c1c1c] sm:aspect-[21/9]">
-          <span
-            aria-hidden
-            className="outline-word absolute right-3 top-2 text-5xl font-black sm:text-6xl"
-          >
-            39
-          </span>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#d8e0e0] bg-[#e9eded] dark:border-[#2c2c2c] dark:bg-[#1c1c1c] md:aspect-[21/9]">
           <Image
             src="/gallery/cherrypop.png"
             alt="하츠네 미쿠 일러스트"
@@ -39,23 +32,21 @@ export function MikuIntroduction() {
           {/* 39 스티커 */}
           <span
             aria-hidden
-            className="absolute bottom-4 left-4 flex h-14 w-14 -rotate-12 items-center justify-center rounded-full bg-[#39C5BB] text-lg font-black text-neutral-900 shadow-md"
+            className="absolute left-3 top-3 flex h-12 w-12 -rotate-10 items-center justify-center rounded-full border-2 border-white bg-[#39C5BB] text-lg font-black text-[#04211e] shadow-md dark:border-[#0f0f0f] sm:left-4 sm:top-4 sm:h-14 sm:w-14"
           >
             39
           </span>
         </div>
-        <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 py-3 dark:border-[#2c2c2c]">
-          <span className="text-sm font-bold text-neutral-900 dark:text-neutral-50">
-            하츠네 미쿠
-            <span className="ml-2 font-medium tabular-nums text-neutral-400 dark:text-neutral-500">
-              2007.08.31
-            </span>
-          </span>
+        <figcaption className="mt-3.5">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="whitespace-nowrap text-sm font-extrabold text-neutral-900 dark:text-neutral-50">하츠네 미쿠</span>
+            <span className="whitespace-nowrap text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">2007.08.31</span>
+          </div>
           <a
             href="https://gall.dcinside.com/mgallery/board/view?id=mikuhatsune&no=381515"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 transition-colors hover:text-[#1f7a73] dark:text-neutral-400 dark:hover:text-[#39C5BB]"
+            className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0b6e66] hover:underline dark:text-[#39C5BB]"
           >
             Illustration by 자택관리인
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -64,26 +55,9 @@ export function MikuIntroduction() {
       </figure>
 
       {/* 콘텐츠: 데스크톱 텍스트/프로필 2열, 모바일 1열 */}
-      <div className="mt-8 grid items-start gap-10 md:mt-10 md:grid-cols-2 md:gap-12">
+      <div className="mt-8 grid items-start gap-6 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(15rem,5fr)] min-[900px]:gap-12">
         <div>
-          <p className="text-sm font-bold tracking-[0.2em] text-[#1f7a73] dark:text-[#39C5BB]">
-            CV01 / VIRTUAL SINGER / 2007.08.31
-          </p>
-          <h3 className="mt-3 text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
-            하츠네 미쿠
-            <span className="ml-3 align-middle text-base font-medium text-neutral-400 dark:text-neutral-500">
-              Hatsune Miku
-            </span>
-          </h3>
-          <p className="mt-4 text-[15px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-            함께한 지{' '}
-            <span className="text-2xl font-black tabular-nums text-[#FF7BAC]">
-              {diffDays.toLocaleString()}
-            </span>
-            일째
-          </p>
-
-          <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
+          <div className="space-y-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
             <p>
               <strong className="font-bold text-neutral-900 dark:text-white">
                 하츠네 미쿠
@@ -109,20 +83,20 @@ export function MikuIntroduction() {
           </div>
         </div>
 
-        <dl className="border-t border-neutral-200 dark:border-[#2c2c2c] md:mt-10">
+        <dl>
           {PROFILE_ROWS.map((row) => (
             <div
               key={row.label}
-              className="flex items-baseline gap-6 border-b border-neutral-200 py-3.5 dark:border-[#2c2c2c]"
+              className="flex items-baseline justify-between gap-4 border-b border-[#d8e0e0] py-3 first:pt-1.5 dark:border-[#2c2c2c]"
             >
-              <dt className="w-14 shrink-0 text-sm font-bold text-neutral-400 dark:text-neutral-500">
-                {row.label}
-              </dt>
-              <dd className="break-words text-[15px] font-semibold text-neutral-800 dark:text-neutral-100">
-                {row.value}
-              </dd>
+              <dt className="text-xs text-neutral-500 dark:text-neutral-400">{row.label}</dt>
+              <dd className="text-right text-[15px] font-extrabold tabular-nums text-neutral-900 dark:text-neutral-50">{row.value}</dd>
             </div>
           ))}
+          <div className="flex items-baseline justify-between gap-4 border-b border-[#d8e0e0] py-3 dark:border-[#2c2c2c]">
+            <dt className="text-xs text-neutral-500 dark:text-neutral-400">함께한 지</dt>
+            <dd className="text-right text-[15px] font-extrabold tabular-nums text-[#0b6e66] dark:text-[#39C5BB]">{diffDays.toLocaleString()}일</dd>
+          </div>
         </dl>
       </div>
     </div>

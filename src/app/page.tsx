@@ -23,13 +23,13 @@ export default async function Home() {
   return (
     <>
       {/* 오늘의 추천곡: 피아노롤 배경 + 대형 PICK 타이포 */}
-      <section className="piano-roll relative overflow-hidden">
-        <span
-          aria-hidden
-          className="outline-word absolute right-4 top-2 text-[18vw] font-black uppercase lg:text-[9rem]"
-        >
-          PICK
-        </span>
+      <section className="relative overflow-hidden bg-[#f4f9f8] dark:bg-[#101a19]">
+        {/* 하단 파형 스트립: 상단 세그먼트 바 영역은 비워 둔다 */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center gap-[3px] opacity-25 dark:opacity-20">
+          {[10,22,14,30,18,38,24,44,28,52,34,46,26,40,20,34,14,26,10,20,32,18,42,24,36,16,28,12,22,30,15,25,11,19,29,13,23,9].map((h,i)=>(
+            <span key={i} className="w-[3px] shrink-0 rounded-full" style={{height:h,backgroundColor:i%7===3?'#FF7BAC':'#39C5BB'}} />
+          ))}
+        </div>
         <div className="site-container relative py-12 md:py-16">
           <YouTubeSlider picks={picks} />
         </div>

@@ -18,24 +18,20 @@ export const BirthdayListItem = ({
   vocaloid: VocaloidBirthday;
 }) => (
   <li
-    className={`col-span-2 flex items-center justify-between px-2 py-2 ${
+    className={`grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#e4e8e8] py-2 text-sm last:border-b-0 dark:border-[#2c2c2c] ${
       vocaloid.isHighlight ? 'bg-miku-pink/10' : ''
     }`}
   >
-    <div className="flex min-w-0 flex-1 items-center gap-3">
-      <span className="w-10 shrink-0 text-center text-xs font-semibold tabular-nums text-neutral-400 dark:text-neutral-500">
+    <>
+      <span className="text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">
         {String(vocaloid.month).padStart(2, '0')}.
         {String(vocaloid.day).padStart(2, '0')}
       </span>
-      <span
-        aria-hidden
-        className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50"
-        style={{ backgroundColor: vocaloid.color }}
-      />
-      <span className="truncate text-sm font-bold text-neutral-800 dark:text-neutral-100">
-        {vocaloid.name}
+      <span className="flex min-w-0 items-center gap-2 truncate font-semibold text-[#111] dark:text-[#f1f1f1]">
+        <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
+        <span className="truncate">{vocaloid.name}</span>
       </span>
-    </div>
+    </>
     <span
       className={`shrink-0 text-xs font-bold tabular-nums ${
         vocaloid.isHighlight

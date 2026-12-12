@@ -26,12 +26,10 @@ interface VideoMeta {
 
 /** 피아노롤 위 노트 블록 (장식) */
 const NOTE_BLOCKS = [
-  { left: '4%', top: '12%', width: '9%', color: '#39C5BB' },
-  { left: '16%', top: '30%', width: '6%', color: '#FF7BAC' },
-  { left: '86%', top: '16%', width: '8%', color: '#F5C518' },
-  { left: '78%', top: '38%', width: '5%', color: '#3B6FD4' },
-  { left: '8%', top: '62%', width: '7%', color: '#D64541' },
-  { left: '88%', top: '68%', width: '7%', color: '#39C5BB' },
+  { left: '8%', top: '78%', width: '7%', color: '#D64541' },
+  { left: '88%', top: '82%', width: '7%', color: '#39C5BB' },
+  { left: '4%', top: '90%', width: '5%', color: '#F5C518' },
+  { left: '92%', top: '70%', width: '5%', color: '#FF7BAC' },
 ];
 
 /**
@@ -135,19 +133,22 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   // 자동 전환은 Swiper Autoplay 대신 자체 타이머로 구동한다.
   // 세그먼트 진행 바와 카운터가 같은 activeIndex/경과 시간을 공유해 어긋나지 않는다.
   const elapsedRef = useRef(0);
+  const transitioningRef = useRef(false);
   useEffect(() => {
     if (reducedMotion || shuffledPicks.length <= 1) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const delta = now - last;
+      const delta = Math.min(now - last, 100);
       last = now;
       const paused =
         isHoveringRef.current || isFocusedRef.current || isPlayingRef.current;
-      if (!paused) {
+      // 전환 애니메이션 중에는 타이머를 멈춰 바가 버벅이며 다시 시작하지 않게 한다.
+      if (!paused && !transitioningRef.current) {
         elapsedRef.current += delta;
         if (elapsedRef.current >= 5000) {
-          elapsedRef.current = 0;
+          elapsedRef.current = 5000;
+          transitioningRef.current = true;
           swiperRef.current?.slideNext();
         } else if (progressRef.current) {
           progressRef.current.style.transform = `scaleX(${elapsedRef.current / 5000})`;
@@ -183,7 +184,16 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     setActiveIndex(swiper.realIndex);
     // 중앙이 아닌 슬라이드는 썸네일로 교체되므로 재생은 자동으로 중단된다.
     isPlayingRef.current = false;
-    // 자동/수동 전환 모두 5초 타이머와 진행 바를 처음부터 다시 시작한다.
+    transitioningRef.current = true;
+    elapsedRef.current = 0;
+    if (progressRef.current) {
+      progressRef.current.style.transform = 'scaleX(0)';
+    }
+  }, []);
+
+  const onTransitionEnd = useCallback(() => {
+    // 전환이 끝난 뒤에야 5초 타이머를 한 번만 시작한다.
+    transitioningRef.current = false;
     elapsedRef.current = 0;
     if (progressRef.current) {
       progressRef.current.style.transform = 'scaleX(0)';
@@ -282,9 +292,8 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                   <div className="h-full w-full bg-[#39C5BB]" />
                 ) : (
                   <div
-                    key={activeIndex}
                     ref={progressRef}
-                    className="h-full w-full origin-left bg-[#39C5BB]"
+                    className="h-full w-full origin-left bg-[#39C5BB] will-change-transform"
                     style={{ transform: 'scaleX(0)' }}
                   />
                 ))}
@@ -307,6 +316,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           slideToClickedSlide
           loop={shuffledPicks.length > 1}
           onSlideChange={onSlideChange}
+          onSlideChangeTransitionEnd={onTransitionEnd}
           className="pick-coverflow"
         >
           {shuffledPicks.map((pick) => (

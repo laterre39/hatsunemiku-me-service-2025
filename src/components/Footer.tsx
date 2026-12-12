@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Coffee, ExternalLink, Heart, Send, X } from 'lucide-react';
+import { ArrowRight, Coffee, ExternalLink, Send, X } from 'lucide-react';
 import { LinkedSiteCard } from './LinkedSiteCard';
 import { BirthdayListItem, type VocaloidBirthday } from './BirthdayListItem';
 import type { VocaBirthday } from '@/services/birthdayService';
@@ -140,44 +140,33 @@ export function Footer({ birthdays, sites }: FooterProps) {
   const sitesForFooter = sites.filter((site) => site.show);
 
   const columnTitleClass =
-    'text-xs font-extrabold uppercase tracking-[0.18em] text-neutral-400 dark:text-neutral-500';
+    'border-b border-[#e4e8e8] pb-2.5 text-sm font-extrabold text-[#111] dark:border-[#2c2c2c] dark:text-[#f1f1f1]';
   const moreButtonClass =
     'mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-neutral-600 transition-colors hover:text-miku-600 dark:text-neutral-300 dark:hover:text-miku-400';
 
   return (
-    <footer className="border-t border-neutral-200 bg-white dark:border-[#2c2c2c] dark:bg-[#0f0f0f]">
-      <div className="site-container py-12">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
+    <footer className="border-t-2 border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]">
+      <div className="site-container">
+        <div className="grid grid-cols-1 gap-8 py-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-8">
           {/* 소개 */}
           <div>
-            <p className="text-xl tracking-tight text-neutral-900 dark:text-white">
-              <span className="font-extrabold">Hatsune</span>
-              <span className="font-light">miku</span>
-              <span className="font-extrabold text-[#39C5BB]">.me</span>
-              <span aria-hidden className="ml-0.5 align-super text-[10px] font-bold text-[#39C5BB]">
-                ♪
-              </span>
+            <h3 className="text-lg leading-none tracking-tight text-[#111] dark:text-[#f1f1f1]">
+              <span className="font-[850]">Hatsune</span>
+              <span className="font-[460]">miku</span>
+              <span className="relative font-[850] text-[#39C5BB]">.<span aria-hidden className="absolute -top-[.66em] left-1/2 -translate-x-1/2 rotate-[8deg] text-[.4em] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">♪</span></span>
+              <span className="font-[850] tracking-tight text-[#0b6e66] dark:text-[#39C5BB]">me</span>
+            </h3>
+            <p className="mt-3.5 text-sm leading-[1.75] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
+              Created by MIKUMIKU. 하츠네 미쿠를 향한 팬심을 담아 한줄 한줄 정성스럽게 개발했습니다. 문의·건의사항·편집자 지원 환영합니다.
             </p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-bold tracking-[0.18em] text-neutral-400 dark:text-neutral-500">
-              39AREA
-              <NegiIcon className="h-4 w-4 text-miku-500 dark:text-miku-400" />
+            <p className="mt-2 font-bold text-[#0b6e66] dark:text-[#39C5BB]">
+              <span className="tracking-wide text-[#111] dark:text-[#f1f1f1]">39AREA</span> · 미쿠미쿠하게 해줄게 ♪
+              <NegiIcon className="ml-1 inline h-[15px] w-[15px] rotate-[14deg] align-[-2px]" />
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
-              하츠네 미쿠를 향한 팬심을 담아 한줄 한줄 정성스럽게
-              개발했습니다.
-              <br />
-              <span className="font-bold text-miku-600 dark:text-miku-400">
-                미쿠미쿠하게 해줄게 ♪
-              </span>
-            </p>
-            <p className="mt-4 flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-              <Heart className="h-3.5 w-3.5 fill-miku-pink text-miku-pink" aria-hidden />
-              문의·건의사항·편집자 지원 환영합니다.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-[1.125rem] flex flex-wrap gap-2.5">
               <a
                 href="mailto:contact@hatsunemiku.me"
-                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#e4e8e8] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
               >
                 <Send className="h-4 w-4" aria-hidden />
                 문의하기
@@ -186,10 +175,10 @@ export function Footer({ birthdays, sites }: FooterProps) {
                 href="https://www.buymeacoffee.com/mikumiku"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#e4e8e8] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
               >
                 <Coffee className="h-4 w-4" aria-hidden />
-                커피 사주기
+                개발자에게 커피 사주기
               </a>
             </div>
           </div>
@@ -197,7 +186,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 생일 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Birthdays</h4>
-            <ul className="mt-3 grid grid-cols-[auto_1fr]">
+            <ul className="mt-1.5">
               {sortedBirthdays.slice(0, 5).map((vocaloid) => (
                 <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
               ))}
@@ -217,7 +206,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 연결 사이트 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
-            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ul className="mt-1.5 grid grid-cols-2 gap-x-4">
               {sitesForFooter.map((site) => (
                 <li key={site.name}>
                   <LinkedSiteCard site={site} />
@@ -237,16 +226,16 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-neutral-200 pt-6 dark:border-[#2c2c2c]">
-          <p className="text-sm font-bold text-neutral-700 dark:text-neutral-200">
+        <div className="border-t border-[#e4e8e8] pb-7 pt-5 text-xs leading-[1.7] text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+          <p className="font-bold text-[#333] dark:text-[#e5e5e5]">
             &copy; {currentYear} Hatsunemiku.me
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-400 dark:text-neutral-500">
+          <p>
             This is a non-commercial fan-made website. All characters, music,
             and other trademarks/copyrights are the property of their
             respective owners, including Crypton Future Media, INC.
           </p>
-          <p className="mt-1 text-[11px] text-neutral-400 dark:text-neutral-500">
+          <p>
             Ranking data is provided under the{' '}
             <a
               href="https://wiki.vocadb.net/docs/license"

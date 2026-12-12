@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarX2, ExternalLink, X } from "lucide-react";
+import { ArrowRight, CalendarX2, ChevronRight, ExternalLink, X } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { getTodayInKST } from "@/lib/dateUtils";
 import type { VocaEvent } from "@/types/event";
-import { characterColor } from "./characterColors";
 
 export interface NormalizedEvent {
   id: number;
@@ -49,167 +48,141 @@ export function eventDateDisplay(event: NormalizedEvent): string {
   return startLabel === endLabel ? startLabel : `${startLabel} ~ ${endLabel}`;
 }
 
+const WEEKDAYS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+export const eventWeekday = (d: Date) => WEEKDAYS[d.getDay()];
+export function eventDays(e: NormalizedEvent) {
+  return Math.round((new Date(e.endDate).setHours(0,0,0,0) - new Date(e.startDate).setHours(0,0,0,0)) / 86400000) + 1;
+}
+function barcode(e: NormalizedEvent) {
+  const digits = format(e.startDate,'yyyyMMdd') + format(e.endDate,'yyyyMMdd');
+  const stops: string[] = []; let x = 0;
+  for (let i=0;i<digits.length*2;i++){const d=Number(digits[i%digits.length]);const bar=1+(d%3),gap=1+((d+i)%3);
+    stops.push(`currentColor ${x}px ${x+bar}px`); x+=bar; stops.push(`transparent ${x}px ${x+gap}px`); x+=gap;}
+  return { background:`linear-gradient(90deg,${stops.join(',')})`, width:x, code:`${digits.slice(0,8)} · ${digits.slice(8)}` };
+}
+
 /**
  * 이벤트 티켓. 실제 필드(이름/날짜/URL/코멘트)만 사용한다.
  * 테두리는 전 방향 균일하게, 날짜는 고정 너비 열(모바일에서는 상단 스트립).
  */
 export function EventTicket({
-  event,
-  index,
-  today,
-  onOpen,
+  event, today, onOpen,
 }: {
   event: NormalizedEvent;
-  index: number;
+  index?: number;
   today: Date;
   onOpen: (event: NormalizedEvent) => void;
 }) {
   const { status, isOngoing, isPast } = eventStatus(event, today);
-  const statusClass = isPast
-    ? 'text-neutral-400 dark:text-neutral-500'
+  const stampClass = isPast
+    ? 'border-dashed border-neutral-400 bg-transparent text-neutral-500 dark:border-neutral-500'
     : isOngoing || status === 'D-DAY'
-      ? 'text-[#e14b7f] dark:text-[#FF7BAC]'
-      : 'text-[#1f7a73] dark:text-[#39C5BB]';
-
+      ? 'border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
+      : 'border-[#d6336c] bg-[#fdf2f6] text-[#d6336c] shadow-[0_2px_6px_-2px_rgba(214,51,108,.45)] dark:border-[#ff7aa8] dark:bg-[#2b1a21] dark:text-[#ff7aa8]';
   return (
-    <li
-      className={`flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-900 dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:text-neutral-50 sm:flex-row ${
-        isPast ? 'opacity-60' : ''
-      }`}
-    >
-      {/* 날짜 열: 모바일 상단 스트립 / 데스크톱 고정 너비 열 */}
-      <div className="flex shrink-0 flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-dashed border-neutral-200 px-5 py-3.5 dark:border-[#2c2c2c] sm:w-48 sm:flex-col sm:flex-nowrap sm:items-start sm:justify-center sm:gap-1 sm:border-b-0 sm:border-r sm:py-4">
-        <span
-          aria-hidden
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: characterColor(index) }}
-        />
-        <span className="text-lg font-black tabular-nums leading-tight">
-          {format(event.startDate, 'MM.dd')}
-        </span>
-        <span className="whitespace-nowrap text-[11px] font-semibold tabular-nums text-neutral-400 dark:text-neutral-500">
-          {eventDateDisplay(event)}
-        </span>
-        <span className={`ml-auto text-sm font-black tracking-wide sm:ml-0 ${statusClass}`}>
-          {status}
-        </span>
+    <li onClick={() => onOpen(event)}
+      className={`relative mt-5 flex cursor-pointer overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.25)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.28)]'}`}>
+      <p className={`relative flex w-[5.9rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#d8e0e0] px-2 py-3.5 dark:border-[#2c2c2c] min-[480px]:w-[7.75rem] min-[480px]:px-3.5 min-[480px]:py-4 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}>
+        <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
+        <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
+        <span className="block text-[11px] font-extrabold tracking-[.08em] text-neutral-500 tabular-nums">{format(event.startDate,'yyyy')}</span>
+        <span className="mt-0.5 block whitespace-nowrap text-lg font-black leading-tight tracking-tight tabular-nums min-[480px]:text-[1.375rem]">{format(event.startDate,'MM.dd')}</span>
+        <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{eventWeekday(event.startDate)} 시작</span>
+      </p>
+      <div className="min-w-0 flex-1 px-3 py-3.5 min-[480px]:px-[1.125rem] min-[480px]:py-4">
+        <p className={`flex flex-wrap items-center gap-2 text-[15.5px] font-bold leading-snug [word-break:keep-all] ${isPast?'text-neutral-500':''}`}>
+          {event.name}
+          <span className={`inline-block -rotate-4 rounded-[3px] border-[1.5px] px-2 py-0.5 text-[11px] font-extrabold tracking-wide tabular-nums ${stampClass}`}>{status}</span>
+        </p>
+        <p className="mt-1 text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">{eventDateDisplay(event)}</p>
       </div>
-
-      {/* 본문 */}
-      <div className="flex flex-1 flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-x-4">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold leading-snug sm:text-lg">
-            <button
-              type="button"
-              onClick={() => onOpen(event)}
-              className="break-words text-left transition-colors hover:text-[#1f7a73] dark:hover:text-[#39C5BB]"
-            >
-              {event.name}
-            </button>
-          </h3>
-          {event.comment && (
-            <p className="mt-0.5 line-clamp-2 break-words text-sm text-neutral-500 dark:text-neutral-400">
-              {event.comment}
-            </p>
-          )}
-        </div>
-        {event.url && (
-          <a
-            href={event.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB] sm:self-center"
-          >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            공식 사이트
-          </a>
-        )}
-      </div>
+      <button type="button" aria-haspopup="dialog" aria-label={`${event.name} 상세 보기`}
+        onClick={(e)=>{e.stopPropagation();onOpen(event);}}
+        className="mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border-[1.5px] border-[#111] bg-white text-[13px] font-extrabold transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:hover:text-[#04211e] min-[480px]:mr-4 min-[480px]:w-auto min-[480px]:px-3.5">
+        <span className="hidden min-[480px]:inline">상세 보기</span>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+      </button>
     </li>
   );
 }
 
-/** 이벤트 모달. 닫기는 X 하나만, 실제 필드만 표시한다. */
+/** 이벤트 모달: 목업 종이 티켓. 닫기는 X 하나만, 실제 필드만 표시한다. */
 export function EventModal({
-  event,
-  today,
-  onClose,
+  event, today, onClose,
 }: {
   event: NormalizedEvent;
   today: Date;
   onClose: () => void;
 }) {
-  const { status } = eventStatus(event, today);
-
+  const { status, isOngoing, isPast } = eventStatus(event, today);
+  const bc = barcode(event);
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKeyDown);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
+    return () => { document.removeEventListener('keydown', onKeyDown); document.body.style.overflow = prevOverflow; };
   }, [onClose]);
-
+  const stampClass = isPast
+    ? '-rotate-8 border-neutral-400 text-neutral-500 outline outline-[1.5px] outline-offset-2 outline-neutral-400'
+    : isOngoing || status==='D-DAY'
+      ? '-rotate-6 border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
+      : '-rotate-6 border-[#d6336c] bg-[#fdf2f6] text-[#d6336c] dark:border-[#ff7aa8] dark:bg-[#2b1a21] dark:text-[#ff7aa8]';
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={event.name}
-        className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-neutral-200 bg-white text-neutral-900 dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:text-neutral-50 sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="닫기"
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-
-        <div className="flex flex-col overflow-y-auto sm:flex-row">
-          {/* 날짜 열: 모바일 상단 스트립 / 데스크톱 고정 너비 열 */}
-          <div className="flex shrink-0 flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-dashed border-neutral-200 px-5 py-4 pr-14 dark:border-[#2c2c2c] sm:w-44 sm:flex-col sm:flex-nowrap sm:items-start sm:justify-center sm:gap-1 sm:border-b-0 sm:border-r sm:pr-5">
-            <span className="text-2xl font-black tabular-nums leading-tight">
-              {format(event.startDate, 'MM.dd')}
-            </span>
-            <span className="whitespace-nowrap text-[11px] font-semibold tabular-nums text-neutral-400 dark:text-neutral-500">
-              {eventDateDisplay(event)}
-            </span>
-            <span className="ml-auto text-sm font-black tracking-wide text-[#1f7a73] dark:text-[#39C5BB] sm:ml-0">
-              {status}
-            </span>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={event.name}
+        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_rgba(57,197,187,.28)] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
+        onClick={(e)=>e.stopPropagation()}>
+        <div className="grid grid-cols-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
+          <div className={`relative flex flex-col justify-center gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] dark:bg-[#232323]':'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}
+            style={{backgroundImage:'repeating-linear-gradient(135deg,rgba(127,127,127,.08) 0 8px,transparent 8px 16px)'}}>
+            <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] dark:text-[#39C5BB]">EVENT TICKET</p>
+            <p className="whitespace-nowrap text-[clamp(2.25rem,8vw,3rem)] font-black leading-none tracking-tight tabular-nums">
+              {format(event.startDate,'MM')}<span className="text-[#39C5BB]">.</span>{format(event.startDate,'dd')}
+            </p>
+            <p className="whitespace-nowrap text-sm font-extrabold tabular-nums">{format(event.startDate,'yyyy')} · {eventWeekday(event.startDate)}</p>
+            <p className="text-[13px] leading-relaxed tabular-nums text-neutral-500 dark:text-neutral-400">
+              <span className="block whitespace-nowrap">{format(event.startDate,'yyyy.MM.dd')}</span>
+              <span className="block whitespace-nowrap">~ {format(event.endDate,'yyyy.MM.dd')} · {eventDays(event)}일간</span>
+            </p>
+            <p className={`mt-3 self-start whitespace-nowrap rounded border-2 px-3 py-1.5 text-sm font-black tracking-wide tabular-nums ${stampClass}`}>{status}</p>
           </div>
-
-          <div className="min-w-0 flex-1 px-5 py-5">
-            <h3 className="break-words pr-8 text-lg font-extrabold leading-snug sm:pr-10">
-              {event.name}
-            </h3>
-            {event.comment && (
-              <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                {event.comment}
-              </p>
-            )}
-            {event.url && (
-              <a
-                href={event.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#39C5BB] px-4 py-2 text-sm font-bold text-neutral-900 transition-opacity hover:opacity-85"
-              >
-                <ExternalLink className="h-4 w-4" aria-hidden />
-                공식 사이트
-              </a>
-            )}
+          <div className={`relative min-w-0 border-[1.5px] border-t-0 border-[#111] px-5 py-6 dark:border-[#f1f1f1] sm:rounded-tr-[18px] sm:border-l-0 sm:border-t-[1.5px] sm:border-b-2 sm:border-dashed sm:px-7 ${isPast?'bg-[#f2f2ef] dark:bg-[#191919]':'bg-[#fffef9] dark:bg-[#1e2120]'}`}
+            style={{backgroundImage:'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.07) 27px 28px)'}}>
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] dark:text-[#39C5BB]">HATSUNEMIKU.ME EVENT</p>
+                <h3 className="mt-2 text-[1.375rem] font-black leading-snug tracking-tight [word-break:keep-all] sm:text-[1.625rem]">{event.name}</h3>
+              </div>
+              <button type="button" onClick={onClose} aria-label="이벤트 티켓 닫기"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#111] transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1]">
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+            {event.comment && <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.8] [word-break:keep-all]">{event.comment}</p>}
+            <dl className="mt-5">
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-neutral-300 py-2.5 dark:border-neutral-600">
+                <dt className="w-14 shrink-0 text-xs font-black tracking-widest text-neutral-500">기간</dt>
+                <dd className="text-[14.5px] font-extrabold tabular-nums [word-break:keep-all]">{eventDateDisplay(event)}</dd>
+              </div>
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-neutral-300 py-2.5 dark:border-neutral-600">
+                <dt className="w-14 shrink-0 text-xs font-black tracking-widest text-neutral-500">상태</dt>
+                <dd className="text-[14.5px] font-extrabold tabular-nums">{status}{!isPast && !isOngoing ? ` · ${format(event.startDate,'yyyy.MM.dd')} 시작` : ''}</dd>
+              </div>
+            </dl>
           </div>
+        </div>
+        <div className={`flex flex-wrap items-center gap-x-6 gap-y-4 border-[1.5px] border-t-0 border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-b-[18px] sm:px-7 ${isPast?'bg-[#f2f2ef] dark:bg-[#191919]':'bg-[#eef6f4] dark:bg-[#12211f]'}`}>
+          <div aria-hidden className="shrink-0">
+            <div className="h-[42px]" style={{width:bc.width,background:bc.background}} />
+            <p className="mt-1 text-[11px] tracking-[.14em] tabular-nums text-neutral-500">{bc.code}</p>
+          </div>
+          {event.url && (
+            <a href={event.url} target="_blank" rel="noopener noreferrer"
+              className={`ml-auto inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#111] px-5 text-sm font-extrabold transition dark:border-[#f1f1f1] sm:flex-none ${isPast?'bg-white hover:bg-neutral-100 dark:bg-[#1c1c1c]':'bg-[#39C5BB] text-[#04211e] hover:bg-[#5fd8cf]'}`}>
+              공식 사이트 보기<ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          )}
         </div>
       </div>
     </div>
@@ -247,7 +220,7 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
 
   return (
     <div>
-      <ul className="space-y-4">
+      <ul>
         {upcomingEvents.map((event, index) => (
           <EventTicket
             key={event.id}

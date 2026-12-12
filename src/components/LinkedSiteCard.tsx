@@ -34,13 +34,13 @@ export const LinkedSiteCard = ({
       href={site.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-2.5 border border-neutral-200 px-3 py-2.5 transition-colors hover:border-miku-400 dark:border-[#2c2c2c]"
+      className="group flex min-h-10 items-center gap-1.5 truncate border-b border-[#e4e8e8] text-[13px] font-semibold text-[#333] transition-colors hover:text-[#0b6e66] hover:underline dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:text-[#39C5BB]"
     >
       <Icon
-        size={18}
+        size={14}
         className="shrink-0 text-neutral-400 transition-colors group-hover:text-miku-500 dark:group-hover:text-miku-400"
       />
-      <span className="truncate text-sm font-semibold text-neutral-700 transition-colors group-hover:text-neutral-900 dark:text-neutral-200 dark:group-hover:text-white">
+      <span className="truncate">
         {site.name}
       </span>
     </a>
