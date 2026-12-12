@@ -160,7 +160,7 @@ export default function GalleryPage() {
         if (heights[i] < heights[shortest]) shortest = i;
       }
       cols[shortest].push(item);
-      heights[shortest] += 1 / ratio + 0.06;
+      heights[shortest] += 1 / ratio + 0.22;
     }
     return cols;
   }, [displayedItems, ratios, columnCount]);
@@ -175,11 +175,11 @@ export default function GalleryPage() {
 
   return (
     <div className="w-full">
-      <header className="mb-10">
-        <span aria-hidden className="outline-word block text-[17vw] font-black uppercase sm:text-7xl lg:text-8xl">
+      <header className="mb-10 overflow-hidden">
+        <span aria-hidden className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-6xl lg:text-7xl">
           Gallery
         </span>
-        <div className="relative -mt-[7vw] flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:-mt-9">
+        <div className="relative -mt-[4.5vw] flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:-mt-6">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-neutral-50">
               <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
@@ -220,7 +220,7 @@ export default function GalleryPage() {
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
                     aria-label={`${item.title} 이미지 보기`}
-                    className="group relative w-full cursor-pointer overflow-hidden rounded-xl border-none bg-neutral-100 p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-miku-400 dark:bg-neutral-900"
+                    className="group relative block w-full cursor-pointer overflow-hidden rounded-xl border-none bg-neutral-100 p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-miku-400 dark:bg-neutral-900"
                   >
                     <Image
                       src={item.imageUrl}
@@ -231,18 +231,20 @@ export default function GalleryPage() {
                       className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                     <span
-                      className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute inset-x-0 top-0 flex justify-end p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                       aria-hidden
                     >
-                      <span className="absolute bottom-0 left-0 block p-4 text-white">
-                        <span className="block text-base font-bold">{item.title}</span>
-                        <span className="mt-1 flex items-center gap-1.5 text-sm text-neutral-200">
-                          <User size={14} aria-hidden />
-                          {item.artist}
-                        </span>
-                      </span>
-                      <span className="absolute right-3 top-3 rounded-full bg-white/30 p-2 text-white">
+                      <span className="rounded-full bg-black/45 p-2 text-white">
                         <ExternalLink size={16} aria-hidden />
+                      </span>
+                    </span>
+                    <span className="block px-3 py-2.5">
+                      <span className="block truncate text-sm font-bold text-neutral-900 dark:text-neutral-50">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        <User size={12} aria-hidden />
+                        <span className="truncate">{item.artist}</span>
                       </span>
                     </span>
                   </button>

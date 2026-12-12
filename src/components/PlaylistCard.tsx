@@ -176,7 +176,7 @@ export default function PlaylistCard({
                 </span>
               )}
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-2.5 pb-2 pt-8 text-white">
-                <span className="block truncate text-[13px] font-semibold" title={item.title}>
+                <span className="line-clamp-2 break-words text-[13px] font-semibold leading-tight" title={item.title}>
                   {item.title}
                 </span>
                 <span className="block truncate text-[11px] text-white/80" title={item.artist}>

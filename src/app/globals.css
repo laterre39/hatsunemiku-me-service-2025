@@ -29,7 +29,7 @@
     --muted: #5f6a6e;
     --mint-band: #e9f7f5;
     --dark-band: #0d2b29;
-    --outline-stroke: rgb(20 24 26 / 0.16);
+    --outline-stroke: rgb(20 24 26 / 0.12);
     --piano-line: rgb(31 122 115 / 0.1);
     --piano-line-strong: rgb(31 122 115 / 0.16);
   }
@@ -43,7 +43,7 @@
     --muted: #a7b0b3;
     --mint-band: #0d2422;
     --dark-band: #081a19;
-    --outline-stroke: rgb(242 244 244 / 0.18);
+    --outline-stroke: rgb(242 244 244 / 0.14);
     --piano-line: rgb(57 197 187 / 0.09);
     --piano-line-strong: rgb(57 197 187 / 0.15);
   }
@@ -92,6 +92,7 @@
 
   /* 대형 아웃라인 영문 타이포 (섹션 배경 레이어) */
   .outline-word {
+    max-width: 100%;
     color: transparent;
     -webkit-text-stroke: 1.5px var(--outline-stroke);
     user-select: none;

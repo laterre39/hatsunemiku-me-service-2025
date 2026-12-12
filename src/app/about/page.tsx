@@ -84,11 +84,11 @@ export default function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-4xl">
       {/* 헤더: 타이틀 + 한 줄 소개만 */}
-      <header className="mb-12 sm:mb-16">
-        <span aria-hidden className="outline-word block text-[17vw] font-black uppercase sm:text-7xl lg:text-8xl">
+      <header className="mb-12 overflow-hidden sm:mb-16">
+        <span aria-hidden className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-6xl lg:text-7xl">
           About
         </span>
-        <div className="relative -mt-[7vw] sm:-mt-9">
+        <div className="relative -mt-[4.5vw] sm:-mt-6">
           <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">
             About <span className="text-miku-500 dark:text-miku-400">Hatsunemiku.me</span>
           </h1>

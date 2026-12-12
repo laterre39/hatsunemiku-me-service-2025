@@ -41,11 +41,11 @@ function PlaylistSectionHeader({
     <div className="relative mb-8 overflow-hidden sm:mb-10">
       <span
         aria-hidden
-        className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-7xl lg:text-8xl"
+        className="outline-word block whitespace-nowrap text-[11vw] font-black uppercase sm:text-6xl lg:text-7xl"
       >
         {word}
       </span>
-      <div className="relative -mt-[7vw] sm:-mt-9">
+      <div className="relative -mt-[4vw] sm:-mt-6">
         <Heading className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
           <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
           {title}

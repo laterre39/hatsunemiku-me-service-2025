@@ -25,7 +25,7 @@ export function MikuIntroduction() {
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-200 bg-[#f6f7f7] dark:border-[#2c2c2c] dark:bg-[#1c1c1c] sm:aspect-[21/9]">
           <span
             aria-hidden
-            className="outline-word absolute right-4 top-3 text-6xl font-black sm:text-7xl"
+            className="outline-word absolute right-3 top-2 text-5xl font-black sm:text-6xl"
           >
             39
           </span>

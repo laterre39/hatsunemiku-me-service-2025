@@ -25,7 +25,6 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
   const isInitialMount = useRef(true);
 
   const today = getTodayInKST();
-  const currentYear = new Date().getFullYear();
 
   const events = initialEvents.map(normalizeEvent);
 
@@ -56,7 +55,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
           보컬로이드 이벤트
         </h1>
         <p className="mt-2 text-[15px] text-neutral-500 dark:text-neutral-400">
-          {currentYear}년도에 주최되는 보컬로이드 관련 전체 이벤트 목록입니다.
+          보컬로이드 관련 전체 이벤트 목록입니다. 예정된 이벤트부터 순서대로 안내합니다.
         </p>
       </div>
 

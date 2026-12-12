@@ -182,7 +182,7 @@ export default function PlaylistCardFeatured({
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-3 pt-10 text-white">
-                  <span className="block truncate text-sm font-bold" title={item.title}>
+                  <span className="line-clamp-2 break-words text-sm font-bold leading-tight" title={item.title}>
                     {item.title}
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-white/80" title={item.artist}>

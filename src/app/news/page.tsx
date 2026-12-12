@@ -52,12 +52,12 @@ export default function NewsPage() {
 
         <span
           aria-hidden
-          className="outline-word pointer-events-none absolute -right-2 top-20 text-[9rem] font-black leading-none"
+          className="outline-word pointer-events-none absolute bottom-4 right-4 text-[6rem] font-black leading-none sm:text-[7rem]"
         >
           39
         </span>
 
-        <div className="relative px-6 py-10 text-center sm:px-12 sm:py-12">
+        <div className="relative break-keep px-6 py-10 text-center sm:px-12 sm:py-12">
           {/* 배지 */}
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#39C5BB]/40 bg-[#39C5BB]/10 px-4 py-1.5 text-xs font-semibold tracking-wider text-miku-600 dark:text-miku-400">
             <Wrench size={14} className="animate-spin" style={{ animationDuration: '8s' }} aria-hidden />
@@ -67,7 +67,7 @@ export default function NewsPage() {
           {/* 중앙 아이콘 영역 */}
           <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-800/60">
             <Newspaper className="h-12 w-12 text-[#39C5BB]" aria-hidden />
-            <NegiMark className="absolute -right-3 -top-3 h-8 w-8 rotate-12" />
+            <NegiMark className="absolute right-2 top-2 h-7 w-7 rotate-12" />
           </div>
 
           <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">

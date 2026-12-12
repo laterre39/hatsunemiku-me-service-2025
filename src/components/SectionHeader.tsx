@@ -9,7 +9,8 @@ interface SectionHeaderProps {
 
 /**
  * 에디토리얼 섹션 헤더.
- * 큰 아웃라인 영문 타이포 위에 한국어 제목을 겹친다.
+ * 아웃라인 워터마크는 섹션 안에 contained 되도록 단어 길이에 맞춰 크기를 줄이고,
+ * 한국어 제목은 워터마크 하단에만 살짝 겹쳐 가독성을 지킨다.
  */
 export function SectionHeader({
   word,
@@ -17,20 +18,26 @@ export function SectionHeader({
   description,
   onDark = false,
 }: SectionHeaderProps) {
+  const sizeClass =
+    word.length > 7
+      ? 'text-[10.5vw]'
+      : word.length > 5
+        ? 'text-[12vw]'
+        : 'text-[14vw]';
   return (
-    <div className="relative mb-8 sm:mb-10">
+    <div className="relative mb-8 overflow-hidden sm:mb-10">
       <span
         aria-hidden
-        className="outline-word block text-[17vw] font-black uppercase sm:text-7xl lg:text-8xl"
+        className={`outline-word block whitespace-nowrap font-black uppercase sm:text-6xl lg:text-7xl ${sizeClass}`}
         style={
           onDark
-            ? ({ '--outline-stroke': 'rgb(255 255 255 / 0.22)' } as React.CSSProperties)
+            ? ({ '--outline-stroke': 'rgb(255 255 255 / 0.18)' } as React.CSSProperties)
             : undefined
         }
       >
         {word}
       </span>
-      <div className="relative -mt-[7vw] flex flex-wrap items-end gap-x-4 gap-y-1 sm:-mt-9">
+      <div className="relative -mt-[4vw] flex flex-wrap items-end gap-x-4 gap-y-1 sm:-mt-6">
         <h2
           className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${
             onDark ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'

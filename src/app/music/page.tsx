@@ -5,6 +5,8 @@ import { TriangleAlert } from 'lucide-react';
 import { SongCard } from '@/components/SongCard';
 import { PageNav } from '@/components/PageNav';
 import type { Song, Pv, WebLink } from '@/types/song';
+import { buildArtistLine } from '@/lib/artistLine';
+import { fetchRankingWithRetry } from '@/lib/rankingFetch';
 
 interface VocaDbPv {
     id: number;
@@ -83,9 +85,8 @@ const formatDuration = (totalSeconds: number): string => {
 
 const transformVocaDbData = (items: VocaDbSong[]): Song[] => {
     const transformedSongs = items.map((item) => {
-        // artistString은 "프로듀서 feat. 보컬로이드" 형식 그대로다.
-        const producer = item.artists?.find(artist => artist.categories === 'Producer');
-        const artistName = item.artistString?.trim() || producer?.name || '';
+        // 프로듀서 feat. 보컬로이드 형식으로 정규화·중복 제거한다.
+        const artistName = buildArtistLine(item.artists, item.artistString);
 
         const enabledPvs = (item.pvs ?? []).filter(pv => !pv.disabled && pv.url);
         const enabledWebLinks = (item.webLinks ?? []).filter(link => !link.disabled && link.url);
@@ -185,11 +186,7 @@ export default function MusicPage() {
         setLoading(true);
         setError(false);
         try {
-            const res = await fetch('/api/vocadb-ranking');
-            if (!res.ok) {
-                throw new Error(`API call failed: ${res.statusText}`);
-            }
-            const data = await res.json();
+            const data = await fetchRankingWithRetry();
             setSongs(transformVocaDbData(data.items ?? []));
         } catch (err) {
             console.error('Failed to fetch VocaDB songs:', err);
@@ -261,11 +258,11 @@ export default function MusicPage() {
             <div className="relative mb-8 overflow-hidden sm:mb-10">
                 <span
                     aria-hidden
-                    className="outline-word block whitespace-nowrap text-[17vw] font-black uppercase sm:text-7xl lg:text-8xl"
+                    className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-6xl lg:text-7xl"
                 >
                     MUSIC
                 </span>
-                <div className="relative -mt-[7vw] sm:-mt-9">
+                <div className="relative -mt-[4.5vw] sm:-mt-6">
                     <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
                         <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
                         보컬로이드 음악 랭킹

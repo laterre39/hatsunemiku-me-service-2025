@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperType } from 'swiper';
-import { Autoplay } from 'swiper/modules';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import YouTube from 'react-youtube';
 import type { VocaPick } from '@/services/pickService';
@@ -43,24 +42,27 @@ const NOTE_BLOCKS = [
 const COVERFLOW_CSS = `
 .pick-coverflow { overflow: visible; }
 .pick-coverflow .swiper-wrapper { align-items: center; }
+.pick-coverflow .swiper-slide-active { z-index: 2; }
+.pick-coverflow .swiper-slide-prev,
+.pick-coverflow .swiper-slide-next { z-index: 1; }
 .pick-coverflow .swiper-slide {
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease, opacity 0.55s ease;
   will-change: transform, filter;
 }
 .pick-coverflow .swiper-slide-prev,
 .pick-coverflow .swiper-slide-next {
-  filter: brightness(0.55) blur(1.5px);
+  filter: brightness(0.65) blur(1px);
   cursor: pointer;
 }
 .pick-coverflow .swiper-slide-prev {
   transform: rotate(-6deg) scale(0.9);
-  -webkit-mask-image: linear-gradient(to right, transparent 0, black 38%);
-  mask-image: linear-gradient(to right, transparent 0, black 38%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 18%);
+  mask-image: linear-gradient(to right, transparent 0, black 18%);
 }
 .pick-coverflow .swiper-slide-next {
   transform: rotate(6deg) scale(0.9);
-  -webkit-mask-image: linear-gradient(to left, transparent 0, black 38%);
-  mask-image: linear-gradient(to left, transparent 0, black 38%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0, black 18%);
+  mask-image: linear-gradient(to left, transparent 0, black 18%);
 }
 @media (min-width: 768px) {
   .pick-coverflow .swiper-slide-prev { transform: rotate(-7deg) scale(0.88); }
@@ -130,29 +132,32 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shuffledPicks]);
 
-  const syncAutoplay = useCallback(() => {
-    const swiper = swiperRef.current;
-    if (!swiper?.autoplay) return;
-    if (
-      reducedMotion ||
-      isHoveringRef.current ||
-      isFocusedRef.current ||
-      isPlayingRef.current ||
-      shuffledPicks.length <= 1
-    ) {
-      if (swiper.autoplay.running && !swiper.autoplay.paused) {
-        swiper.autoplay.pause();
-      }
-    } else if (swiper.autoplay.paused) {
-      swiper.autoplay.resume();
-    } else if (!swiper.autoplay.running) {
-      swiper.autoplay.start();
-    }
-  }, [reducedMotion, shuffledPicks.length]);
-
+  // 자동 전환은 Swiper Autoplay 대신 자체 타이머로 구동한다.
+  // 세그먼트 진행 바와 카운터가 같은 activeIndex/경과 시간을 공유해 어긋나지 않는다.
+  const elapsedRef = useRef(0);
   useEffect(() => {
-    syncAutoplay();
-  }, [syncAutoplay]);
+    if (reducedMotion || shuffledPicks.length <= 1) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const delta = now - last;
+      last = now;
+      const paused =
+        isHoveringRef.current || isFocusedRef.current || isPlayingRef.current;
+      if (!paused) {
+        elapsedRef.current += delta;
+        if (elapsedRef.current >= 5000) {
+          elapsedRef.current = 0;
+          swiperRef.current?.slideNext();
+        } else if (progressRef.current) {
+          progressRef.current.style.transform = `scaleX(${elapsedRef.current / 5000})`;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reducedMotion, shuffledPicks.length]);
 
   const opts = {
     playerVars: {
@@ -169,33 +174,21 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     (event: { data: number }) => {
       // 1: 재생 중, 2: 일시정지, 0: 종료. 재생 중에는 자동 전환을 멈춘다.
       isPlayingRef.current = event.data === 1;
-      syncAutoplay();
     },
-    [syncAutoplay],
+    [],
   );
 
-  const onSlideChange = useCallback(
-    (swiper: SwiperType) => {
-      setActiveIndex(swiper.realIndex);
-      // 중앙이 아닌 슬라이드는 썸네일로 교체되므로 재생은 자동으로 중단된다.
-      isPlayingRef.current = false;
-      // 자동/수동 전환 모두 5초 타이머와 진행 바를 처음부터 다시 시작한다.
-      if (progressRef.current) {
-        progressRef.current.style.transform = 'scaleX(0)';
-      }
-      if (swiper.autoplay) {
-        swiper.autoplay.stop();
-        syncAutoplay();
-      }
-    },
-    [syncAutoplay],
-  );
-
-  const onAutoplayTimeLeft = (_s: SwiperType, _time: number, progress: number) => {
+  const onSlideChange = useCallback((swiper: SwiperType) => {
+    // 루프 복제 슬라이드에서도 realIndex가 실제 곡 인덱스다.
+    setActiveIndex(swiper.realIndex);
+    // 중앙이 아닌 슬라이드는 썸네일로 교체되므로 재생은 자동으로 중단된다.
+    isPlayingRef.current = false;
+    // 자동/수동 전환 모두 5초 타이머와 진행 바를 처음부터 다시 시작한다.
+    elapsedRef.current = 0;
     if (progressRef.current) {
-      progressRef.current.style.transform = `scaleX(${1 - progress})`;
+      progressRef.current.style.transform = 'scaleX(0)';
     }
-  };
+  }, []);
 
   if (shuffledPicks.length === 0) {
     return (
@@ -210,19 +203,15 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       className="relative select-none"
       onMouseEnter={() => {
         isHoveringRef.current = true;
-        syncAutoplay();
       }}
       onMouseLeave={() => {
         isHoveringRef.current = false;
-        syncAutoplay();
       }}
       onFocus={() => {
         isFocusedRef.current = true;
-        syncAutoplay();
       }}
       onBlur={() => {
         isFocusedRef.current = false;
-        syncAutoplay();
       }}
     >
       <style>{COVERFLOW_CSS}</style>
@@ -305,30 +294,23 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       )}
 
       {/* 커버플로우 플레이어: 중앙 영상 + 양옆 peek 썸네일 */}
-      <div className="relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]">
+      <div className="relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_1%,black_99%,transparent)]">
         <Swiper
-          modules={[Autoplay]}
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
           }}
           centeredSlides
           slidesPerView="auto"
-          spaceBetween={16}
+          spaceBetween={12}
           breakpoints={{ 768: { spaceBetween: 24 } }}
           speed={reducedMotion ? 0 : 550}
           slideToClickedSlide
           loop={shuffledPicks.length > 1}
-          autoplay={
-            reducedMotion
-              ? false
-              : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: false }
-          }
-          onAutoplayTimeLeft={onAutoplayTimeLeft}
           onSlideChange={onSlideChange}
           className="pick-coverflow"
         >
           {shuffledPicks.map((pick) => (
-            <SwiperSlide key={pick.id} className="!w-[86%] md:!w-[72%]">
+            <SwiperSlide key={pick.id} className="!w-[82%] sm:!w-[86%] md:!w-[72%]">
               {({ isActive }) =>
                 isActive ? (
                   <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">

@@ -29,7 +29,7 @@ export const BirthdayListItem = ({
       </span>
       <span
         aria-hidden
-        className="h-2 w-2 shrink-0 rounded-full"
+        className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50"
         style={{ backgroundColor: vocaloid.color }}
       />
       <span className="truncate text-sm font-bold text-neutral-800 dark:text-neutral-100">

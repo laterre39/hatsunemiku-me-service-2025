@@ -96,7 +96,7 @@ export function EventTicket({
       </div>
 
       {/* 본문 */}
-      <div className="flex flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+      <div className="flex flex-1 flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-x-4">
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-bold leading-snug sm:text-lg">
             <button
@@ -118,7 +118,7 @@ export function EventTicket({
             href={event.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB] sm:self-center"
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             공식 사이트

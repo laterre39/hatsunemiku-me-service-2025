@@ -26,7 +26,7 @@ export default async function Home() {
       <section className="piano-roll relative overflow-hidden">
         <span
           aria-hidden
-          className="outline-word absolute -top-4 right-0 text-[26vw] font-black uppercase lg:text-[11rem]"
+          className="outline-word absolute right-4 top-2 text-[18vw] font-black uppercase lg:text-[9rem]"
         >
           PICK
         </span>

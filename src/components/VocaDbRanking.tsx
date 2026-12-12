@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ImageOff, Play, TriangleAlert } from 'lucide-react';
+import { buildArtistLine } from '@/lib/artistLine';
+import { fetchRankingWithRetry } from '@/lib/rankingFetch';
 
 interface VocaDbPv {
   service: string;
@@ -62,31 +64,6 @@ function formatPublishDate(value?: string): string | null {
   ).padStart(2, '0')}`;
 }
 
-/** 실제 VocaDB Artists 필드만으로 '프로듀서 feat. 보컬로이드' 줄을 만든다. */
-function buildArtistLine(item: VocaDbSong): string {
-  const artists = item.artists ?? [];
-  const hasCategory = (artist: VocaDbArtistInfo, category: string) =>
-    (artist.categories ?? '')
-      .split(',')
-      .map((c) => c.trim())
-      .includes(category);
-
-  const producers = artists
-    .filter((artist) => hasCategory(artist, 'Producer'))
-    .map((artist) => artist.name)
-    .filter(Boolean);
-  const vocalists = artists
-    .filter((artist) => hasCategory(artist, 'Vocalist'))
-    .map((artist) => artist.name)
-    .filter(Boolean);
-
-  if (producers.length > 0 && vocalists.length > 0) {
-    return `${producers.join(', ')} feat. ${vocalists.join(', ')}`;
-  }
-  if (producers.length > 0) return producers.join(', ');
-  return item.artistString;
-}
-
 const transformVocaDbData = (items: VocaDbSong[], limit: number): RankingSong[] => {
   const transformedSongs = items.map((item) => {
     const enabledPvs = (item.pvs ?? []).filter((pv) => !pv.disabled);
@@ -109,7 +86,7 @@ const transformVocaDbData = (items: VocaDbSong[], limit: number): RankingSong[] 
 
     const song: Omit<RankingSong, 'rank'> = {
       title: item.name || 'Untitled',
-      artistLine: buildArtistLine(item),
+      artistLine: buildArtistLine(item.artists, item.artistString),
       thumbnailUrl,
       platformId: youtubeId || '',
       mainUrl: targetPv.url,
@@ -221,7 +198,7 @@ function RankingCard({ song, onDark }: { song: RankingSong; onDark: boolean }) {
             {song.title}
           </h3>
           <p
-            className={`mt-1 line-clamp-2 break-words text-[13px] leading-snug ${
+            className={`mt-1 break-words text-[13px] leading-snug ${
               onDark ? 'text-teal-100/70' : 'text-neutral-500 dark:text-neutral-400'
             }`}
             title={song.artistLine}
@@ -257,11 +234,7 @@ export function VocaDbRanking({
     setError(false);
     try {
       const query = period === 'all' ? '?period=all' : '';
-      const res = await fetch(`/api/vocadb-ranking${query}`);
-      if (!res.ok) {
-        throw new Error(`API call failed: ${res.statusText}`);
-      }
-      const data = await res.json();
+      const data = await fetchRankingWithRetry(query);
       setSongs(transformVocaDbData(data.items ?? [], limit));
     } catch (err) {
       console.error('Failed to fetch VocaDB songs:', err);
