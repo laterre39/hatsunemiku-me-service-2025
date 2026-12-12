@@ -81,20 +81,20 @@ export function EventTicket({
       : 'border-[#d6336c] bg-[#fdf2f6] text-[#d6336c] shadow-[0_2px_6px_-2px_rgba(214,51,108,.45)] dark:border-[#ff7aa8] dark:bg-[#2b1a21] dark:text-[#ff7aa8]';
   return (
     <li onClick={() => onOpen(event)}
-      className={`relative mt-5 flex cursor-pointer overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.25)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.28)]'}`}>
-      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#d8e0e0] px-2 py-3.5 dark:border-[#2c2c2c] min-[480px]:w-[7.75rem] min-[480px]:px-3.5 min-[480px]:py-4 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}>
+      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.25)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.28)]'}`}>
+      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#d8e0e0] px-2 py-5 dark:border-[#2c2c2c] min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}>
         <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
         <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
         <span className="block text-[11px] font-extrabold tracking-[.08em] text-neutral-500 tabular-nums">{format(event.startDate,'yyyy')}</span>
-        <span className="mt-0.5 block whitespace-nowrap text-lg font-black leading-[1.15] tracking-tight tabular-nums min-[480px]:text-[1.375rem]">{format(event.startDate,'MM.dd')}</span>
+        <span className="mt-0.5 block whitespace-nowrap text-xl font-black leading-[1.15] tracking-tight tabular-nums min-[480px]:text-[1.625rem]">{format(event.startDate,'MM.dd')}</span>
         <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{eventWeekday(event.startDate)} 시작</span>
       </p>
-      <div className="min-w-0 flex-1 px-3 py-3.5 min-[480px]:px-[1.125rem] min-[480px]:py-4">
-        <p className={`flex flex-wrap items-center gap-2 text-[15.5px] font-bold leading-snug [word-break:keep-all] ${isPast?'text-neutral-500':''}`}>
+      <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-5 min-[480px]:px-5 min-[480px]:py-6">
+        <p className={`flex flex-wrap items-center gap-2 text-base font-bold min-[480px]:text-[17px] leading-snug [word-break:keep-all] ${isPast?'text-neutral-500':''}`}>
           {event.name}
           <span className={`inline-block -rotate-4 rounded-[3px] border-[1.5px] px-2 py-0.5 text-[11px] font-extrabold tracking-wide tabular-nums ${stampClass}`}>{status}</span>
         </p>
-        <p className="mt-1 text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">{eventDateDisplay(event)}</p>
+        <p className="mt-1.5 text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">{eventDateDisplay(event)}</p>
       </div>
       <button type="button" aria-haspopup="dialog" aria-label={`${event.name} 상세 보기`}
         onClick={(e)=>{e.stopPropagation();onOpen(event);}}

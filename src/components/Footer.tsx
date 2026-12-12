@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Coffee, ExternalLink, Send, X } from 'lucide-react';
+import { ArrowRight, Coffee, Send, X } from 'lucide-react';
 import { LinkedSiteCard } from './LinkedSiteCard';
 import { BirthdayListItem, type VocaloidBirthday } from './BirthdayListItem';
 import type { VocaBirthday } from '@/services/birthdayService';
@@ -219,8 +219,8 @@ export function Footer({ birthdays, sites }: FooterProps) {
                 onClick={() => setIsLinkedSitesModalOpen(true)}
                 className={moreButtonClass}
               >
-                <ExternalLink className="h-4 w-4" aria-hidden />
                 전체 보기
+                <ArrowRight className="h-4 w-4" aria-hidden />
               </button>
             )}
           </div>

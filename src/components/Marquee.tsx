@@ -15,7 +15,7 @@ const DEFAULT_ITEMS = [
  */
 export function Marquee({
   items = DEFAULT_ITEMS,
-  tilt = '-rotate-[0.7deg]',
+  tilt = '-rotate-[1.2deg]',
   variant = 'mint',
   className = '',
 }: {
@@ -29,17 +29,11 @@ export function Marquee({
     variant === 'mint'
       ? 'border-[rgba(4,33,30,.94)] bg-[#39C5BB] text-[#04211e] dark:border-[#0b3f3a] dark:bg-[#14554f] dark:text-[#d9f6f3]'
       : 'border-[rgba(43,10,24,.94)] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#4a1628] dark:bg-[#6e2743] dark:text-[#ffe3ee]';
-  const edge =
-    variant === 'mint'
-      ? 'from-[rgba(4,33,30,.32)] dark:from-[rgba(0,0,0,.35)]'
-      : 'from-[rgba(43,10,24,.32)] dark:from-[rgba(0,0,0,.35)]';
   return (
     <div
       aria-hidden
-      className={`marquee relative z-10 -mx-6 overflow-hidden border-y-2 py-2.5 [backface-visibility:hidden] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] will-change-transform ${tone} ${tilt} ${className}`}
+      className={`marquee relative z-10 -mx-10 overflow-hidden border-y-2 py-3 [backface-visibility:hidden] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] will-change-transform ${tone} ${tilt} ${className}`}
     >
-      <span className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-b to-transparent ${edge}`} />
-      <span className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[3px] bg-gradient-to-t to-transparent ${edge}`} />
       <div className="marquee-track items-center gap-8 pr-8 will-change-transform">
         {[0, 1].map((half) => (
           <div key={half} className="flex items-center gap-8">

@@ -35,8 +35,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="overflow-hidden py-3">
-        <Marquee variant="mint" tilt="-rotate-[0.7deg]" />
+      <div className="overflow-hidden py-5">
+        <Marquee variant="mint" tilt="-rotate-[1.2deg]" />
       </div>
 
       {/* 신곡 랭킹: 최근 90일 */}
@@ -67,10 +67,10 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="overflow-hidden py-3">
+      <div className="overflow-hidden py-5">
         <Marquee
           variant="pink"
-          tilt="rotate-[0.45deg]"
+          tilt="rotate-[0.8deg]"
           items={[
             'EVENT',
             '39AREA',

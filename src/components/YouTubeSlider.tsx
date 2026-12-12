@@ -235,8 +235,8 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       }}
     >
       <style>{COVERFLOW_CSS}</style>
-      {/* PICK 아웃라인 워터마크: 플레이어 뒤, 세그먼트 바·제목 아래 영역에만 */}
-      <span aria-hidden className="outline-word pointer-events-none absolute -right-2 top-24 -z-10 hidden select-none text-[7rem] font-black uppercase tracking-[-0.05em] opacity-70 sm:block lg:text-[9.5rem]">PICK</span>
+      {/* PICK 아웃라인 워터마크: 제목 우측·플레이어 상단 뒤에 보이게 위로 배치 (세그먼트 바와 겹치지 않음) */}
+      <span aria-hidden className="outline-word pointer-events-none absolute -right-1 top-10 z-0 hidden select-none text-[6.5rem] font-black uppercase leading-none tracking-[-0.05em] opacity-80 sm:block lg:top-12 lg:text-[8.5rem]">PICK</span>
 
       {/* 피아노롤 노트 블록 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
@@ -256,16 +256,16 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
       {/* 제목 행 + 카운터/이전·다음 */}
       <div className="relative mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
+        <div>
+          <div className="flex items-center gap-3.5">
+            <h2 className="text-2xl font-extrabold leading-none tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
               오늘의 추천곡
             </h2>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오
-            </p>
+            <Waveform className="hidden translate-y-px sm:flex" />
           </div>
-          <Waveform className="hidden sm:flex" />
+          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+            커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="mr-1 text-sm font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
