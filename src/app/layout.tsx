@@ -5,7 +5,6 @@ import { Footer } from "@/components/Footer";
 import localFont from 'next/font/local'
 import { FlowbiteClient } from '@/components/FlowbiteClient';
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
-import { BuyMeACoffee } from "@/components/BuyMeACoffee";
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
@@ -99,7 +98,6 @@ export default async function RootLayout({
             <Footer birthdays={birthdays} sites={sites} />
             <FlowbiteClient />
             <ScrollToTopButton />
-            <BuyMeACoffee />
           </div>
         </AuthProvider>
       </body>
