@@ -40,8 +40,7 @@ export function Header() {
     language === 'en' ? item.en : item.ko;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 shadow-[0_1px_0_rgba(57,197,187,.35)] backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/95">
-      <div aria-hidden className="h-[3px] bg-[#39C5BB]" />
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/95">
       <div
         className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
           isScrolled ? 'h-14' : 'h-16'

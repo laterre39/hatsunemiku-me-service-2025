@@ -206,7 +206,8 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 연결 사이트 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
-            <ul className="mt-2.5 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+            {/* 목업 .site-list: margin-top .375rem, 2열, column-gap 1rem */}
+            <ul className="mt-1.5 grid grid-cols-2 gap-x-4">
               {sitesForFooter.map((site) => (
                 <li key={site.name}>
                   <LinkedSiteCard site={site} />
@@ -279,7 +280,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           title="보컬로이드 사이트"
           onClose={() => setIsLinkedSitesModalOpen(false)}
         >
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-x-4">
             {sites.map((site) => (
               <li key={site.name}>
                 <LinkedSiteCard site={site} />

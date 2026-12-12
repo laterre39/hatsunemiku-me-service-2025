@@ -319,18 +319,19 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         </Swiper>
       </div>
 
-      {/* 곡 정보: 고정 높이 예약 + 기기별 타이포 위계 (제목 17/20/22, 아티스트·코멘트 13/14) */}
-      <div className="relative z-10 mx-auto mt-4 flex min-h-[10.25rem] max-w-[44rem] flex-col items-center px-1 text-center sm:mt-5 sm:min-h-[10.75rem]">
-        <h3 className="line-clamp-2 min-h-[2.7em] text-[17px] font-extrabold leading-[1.35] tracking-[-0.02em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 sm:text-xl lg:text-[22px]">
+      {/* 곡 정보: 줄별 min-h를 강제하면 짧은 줄 아래 빈 공간이 생겨 간격이 벌어져 보이므로,
+          높이 예약은 컨테이너 min-h로만 하고 줄들은 작은 간격으로 상단 정렬해 붙인다. */}
+      <div className="relative z-10 mx-auto mt-4 flex min-h-[8.75rem] max-w-[44rem] flex-col items-center px-1 text-center sm:mt-5 sm:min-h-[10rem]">
+        <h3 className="line-clamp-2 text-[17px] font-extrabold leading-[1.35] tracking-[-0.02em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 sm:text-xl lg:text-[22px]">
           {currentMeta?.title ?? '추천곡'}
         </h3>
-        <p className="mt-1 line-clamp-1 min-h-[1.45em] text-[13px] font-semibold leading-[1.45] text-neutral-500 dark:text-neutral-400 sm:text-sm">
+        <p className="mt-1 line-clamp-1 text-[13px] font-semibold leading-[1.45] text-neutral-500 dark:text-neutral-400 sm:text-sm">
           {currentMeta?.author ?? '\u00a0'}
         </p>
-        <p className="mx-auto mt-2.5 line-clamp-2 min-h-[3.3em] max-w-[40rem] text-[13px] leading-[1.65] text-neutral-700 [word-break:keep-all] dark:text-neutral-300 sm:text-sm">
+        <p className="mx-auto mt-2 line-clamp-2 max-w-[40rem] text-[13px] leading-[1.65] text-neutral-700 [word-break:keep-all] dark:text-neutral-300 sm:text-sm">
           {currentPick?.comment ?? '\u00a0'}
         </p>
-        <p className="mt-2 text-[11px] leading-[1.4] tracking-wide text-neutral-400 dark:text-neutral-500 sm:text-xs">
+        <p className="mt-1.5 text-[11px] leading-[1.4] tracking-wide text-neutral-400 dark:text-neutral-500 sm:text-xs">
           {currentMeta?.author ? `Music / Movie · ${currentMeta.author}` : 'YouTube에서 재생됩니다'}
         </p>
       </div>
