@@ -24,10 +24,10 @@ export default async function Home() {
     <>
       {/* 오늘의 추천곡: 피아노롤 배경 + 대형 PICK 타이포 */}
       <section className="relative overflow-hidden bg-[#f4f9f8] dark:bg-[#101a19]">
-        {/* 하단 파형 스트립: 상단 세그먼트 바 영역은 비워 둔다 */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center gap-[3px] opacity-25 dark:opacity-20">
-          {[10,22,14,30,18,38,24,44,28,52,34,46,26,40,20,34,14,26,10,20,32,18,42,24,36,16,28,12,22,30,15,25,11,19,29,13,23,9].map((h,i)=>(
-            <span key={i} className="w-[3px] shrink-0 rounded-full" style={{height:h,backgroundColor:i%7===3?'#FF7BAC':'#39C5BB'}} />
+        {/* 하단 피아노 건반 스트립: absolute라 섹션 높이에 영향 없음 */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex h-3.5 justify-center gap-[2px] opacity-30 dark:opacity-25">
+          {Array.from({length:64}).map((_,i)=>(
+            <span key={i} className={`w-3 shrink-0 rounded-b-[2px] ${[1,3,6,8,10].includes(i%12)?'h-2 bg-[#111] dark:bg-[#f1f1f1]':'h-3.5 border-x border-b border-neutral-300 bg-white dark:border-[#2c2c2c] dark:bg-[#1c1c1c]'}`} />
           ))}
         </div>
         <div className="site-container relative py-12 md:py-16">
@@ -48,7 +48,7 @@ export default async function Home() {
               title="신곡 랭킹"
               description="최근 3개월 안에 발표된 보컬로이드 곡 · VocaDB 제공"
             />
-            <RankingComponent period="recent" />
+            <RankingComponent period="recent" showMoreLink />
           </Reveal>
         </div>
       </section>
@@ -62,7 +62,7 @@ export default async function Home() {
               title="보카로곡 랭킹"
               description="전체 기간 보컬로이드 인기곡 · VocaDB 제공"
             />
-            <RankingComponent period="all" showMoreLink />
+            <RankingComponent period="all" />
           </Reveal>
         </div>
       </section>

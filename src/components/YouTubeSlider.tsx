@@ -24,13 +24,6 @@ interface VideoMeta {
   author: string;
 }
 
-/** 피아노롤 위 노트 블록 (장식) */
-const NOTE_BLOCKS = [
-  { left: '8%', top: '78%', width: '7%', color: '#D64541' },
-  { left: '88%', top: '82%', width: '7%', color: '#39C5BB' },
-  { left: '4%', top: '90%', width: '5%', color: '#F5C518' },
-  { left: '92%', top: '70%', width: '5%', color: '#FF7BAC' },
-];
 
 /**
  * 커버플로우/peek 슬라이드 스타일.
@@ -235,33 +228,15 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       }}
     >
       <style>{COVERFLOW_CSS}</style>
-      {/* PICK 아웃라인 워터마크: 제목 우측·플레이어 상단 뒤에 보이게 위로 배치 (세그먼트 바와 겹치지 않음) */}
-      <span aria-hidden className="outline-word pointer-events-none absolute -right-1 top-10 z-0 hidden select-none text-[6.5rem] font-black uppercase leading-none tracking-[-0.05em] opacity-80 sm:block lg:top-12 lg:text-[8.5rem]">PICK</span>
-
-      {/* 피아노롤 노트 블록 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
-        {NOTE_BLOCKS.map((note, i) => (
-          <span
-            key={i}
-            className="absolute h-3 rounded-[3px] opacity-25 dark:opacity-35"
-            style={{
-              left: note.left,
-              top: note.top,
-              width: note.width,
-              backgroundColor: note.color,
-            }}
-          />
-        ))}
-      </div>
-
       {/* 제목 행 + 카운터/이전·다음 */}
       <div className="relative mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-3.5">
+        <div className="relative">
+          <span aria-hidden className="outline-word pointer-events-none absolute -top-7 left-0 z-0 select-none whitespace-nowrap text-[14vw] font-black uppercase leading-none sm:-top-9 sm:text-6xl lg:text-7xl">PICK</span>
+          <div className="relative z-10 flex items-center gap-2.5 pt-8 sm:pt-10">
+            <Waveform className="hidden shrink-0 scale-[0.62] -mx-2 sm:flex" />
             <h2 className="text-2xl font-extrabold leading-none tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
               오늘의 추천곡
             </h2>
-            <Waveform className="hidden translate-y-px sm:flex" />
           </div>
           <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
             커뮤니티 추천으로 선정한 보컬로이드 뮤직비디오
@@ -363,22 +338,18 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         </Swiper>
       </div>
 
-      {/* 곡 정보: 중앙 정렬 */}
-      <div className="relative z-10 mx-auto mt-[1.375rem] max-w-[44rem] text-center">
-        <h3 className="text-[1.3125rem] font-extrabold leading-[1.4] tracking-[-0.025em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 md:text-2xl">
+      {/* 곡 정보: 고정 높이 예약으로 텍스트 길이에 따른 섹션 높이 변동 방지 */}
+      <div className="relative z-10 mx-auto mt-5 flex min-h-[9.5rem] max-w-[44rem] flex-col items-center text-center sm:min-h-[9rem]">
+        <h3 className="line-clamp-2 min-h-[2.8em] text-lg font-extrabold leading-[1.4] tracking-[-0.025em] text-neutral-900 [word-break:keep-all] dark:text-neutral-50 md:text-[1.375rem]">
           {currentMeta?.title ?? '추천곡'}
         </h3>
-        {currentMeta?.author && (
-          <p className="mt-1.5 text-[13.5px] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">
-            {currentMeta.author}
-          </p>
-        )}
-        {currentPick?.comment && (
-          <p className="mx-auto mt-3 max-w-[46rem] text-[15px] leading-[1.75] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
-            {currentPick.comment}
-          </p>
-        )}
-        <p className="mt-2 text-xs tracking-wide text-neutral-400 dark:text-neutral-500">
+        <p className="mt-1 line-clamp-1 min-h-[1.25rem] text-[13px] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">
+          {currentMeta?.author ?? '\u00a0'}
+        </p>
+        <p className="mx-auto mt-2 line-clamp-2 min-h-[3.2em] max-w-[46rem] text-sm leading-[1.6] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
+          {currentPick?.comment ?? '\u00a0'}
+        </p>
+        <p className="mt-1.5 text-[11px] tracking-wide text-neutral-400 dark:text-neutral-500">
           {currentMeta?.author
             ? `Music / Movie · ${currentMeta.author}`
             : 'YouTube에서 재생됩니다'}

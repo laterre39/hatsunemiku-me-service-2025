@@ -33,10 +33,12 @@ function NegiIcon({ className = '' }: { className?: string }) {
 
 function FooterModal({
   title,
+  eyebrow,
   onClose,
   children,
 }: {
   title: string;
+  eyebrow: string;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -49,31 +51,28 @@ function FooterModal({
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="flex max-h-[90vh] w-full max-w-md flex-col rounded-t-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-[#2c2c2c] dark:bg-[#1c1c1c] sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-4 flex shrink-0 items-center justify-between">
-          <h3 className="text-lg font-extrabold text-neutral-900 dark:text-neutral-50">
-            {title}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-white/10 dark:hover:text-neutral-200"
-          >
-            <X className="h-5 w-5" aria-hidden />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
+        style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>
+        <div className="shrink-0 border-b-2 border-dashed border-[#bfe6e1] bg-[linear-gradient(120deg,#e6f7f4,#fdf0f5)] px-6 py-5 dark:border-[#2c4a46] dark:bg-[linear-gradient(120deg,#122b28,#2e1e28)]">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] dark:text-[#39C5BB]">{eyebrow}</p>
+              <h3 className="mt-1.5 text-xl font-black tracking-tight">{title}</h3>
+              <p aria-hidden className="mt-2.5 flex gap-1.5">
+                {['#39C5BB','#FF7BAC','#F5C518','#4A90D9','#D64541'].map((c) => (
+                  <span key={c} className="h-2 w-2 rounded-full ring-1 ring-black/10 dark:ring-white/30" style={{ backgroundColor: c }} />
+                ))}
+              </p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="닫기"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#111] bg-white/70 transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1] dark:bg-black/20">
+              <X className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
         </div>
-        <div className="overflow-y-auto pr-1">{children}</div>
+        <div className="overflow-y-auto px-6 py-4">{children}</div>
       </div>
     </div>
   );
@@ -261,6 +260,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
 
       {isBirthdayModalOpen && (
         <FooterModal
+          eyebrow="VOCALOID BIRTHDAYS"
           title="보컬로이드 생일"
           onClose={() => setIsBirthdayModalOpen(false)}
         >
@@ -274,6 +274,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
 
       {isLinkedSitesModalOpen && (
         <FooterModal
+          eyebrow="VOCALOID SITES"
           title="보컬로이드 사이트"
           onClose={() => setIsLinkedSitesModalOpen(false)}
         >

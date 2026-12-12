@@ -78,14 +78,14 @@ export function EventTicket({
     ? 'border-dashed border-neutral-400 bg-transparent text-neutral-500 dark:border-neutral-500'
     : isOngoing || status === 'D-DAY'
       ? 'border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
-      : 'border-[#d6336c] bg-[#fdf2f6] text-[#d6336c] shadow-[0_2px_6px_-2px_rgba(214,51,108,.45)] dark:border-[#ff7aa8] dark:bg-[#2b1a21] dark:text-[#ff7aa8]';
+      : 'border-[#e7548c] bg-[#fff0f5] text-[#c2255c] shadow-[0_2px_8px_-2px_rgba(255,123,172,.55)] dark:border-[#ff8fb5] dark:bg-[#33202a] dark:text-[#ffb3cc]';
   return (
     <li onClick={() => onOpen(event)}
-      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.25)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.28)]'}`}>
-      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#d8e0e0] px-2 py-5 dark:border-[#2c2c2c] min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}>
+      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_rgba(57,197,187,.22),10px_10px_0_rgba(255,123,172,.14)] hover:-translate-y-0.5 hover:shadow-[8px_10px_0_rgba(57,197,187,.26),13px_14px_0_rgba(255,123,172,.16)]'}`}>
+      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#bfe6e1] px-2 dark:border-[#2c4a46] py-5 dark:border-[#2c2c2c] min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] dark:bg-[#232323]' : 'bg-[linear-gradient(160deg,#e6f7f4,#fdf0f5)] dark:bg-[linear-gradient(160deg,#122b28,#2e1e28)]'}`}>
         <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
         <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
-        <span className="block text-[11px] font-extrabold tracking-[.08em] text-neutral-500 tabular-nums">{format(event.startDate,'yyyy')}</span>
+        <span className="block text-[11px] font-extrabold tracking-[.08em] text-[#0b6e66] tabular-nums dark:text-[#39C5BB]">{format(event.startDate,'yyyy')}</span>
         <span className="mt-0.5 block whitespace-nowrap text-xl font-black leading-[1.15] tracking-tight tabular-nums min-[480px]:text-[1.625rem]">{format(event.startDate,'MM.dd')}</span>
         <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{eventWeekday(event.startDate)} 시작</span>
       </p>
@@ -127,14 +127,14 @@ export function EventModal({
     ? '-rotate-8 border-neutral-400 text-neutral-500 outline outline-[1.5px] outline-offset-2 outline-neutral-400'
     : isOngoing || status==='D-DAY'
       ? '-rotate-6 border-[#0b6e66] bg-[#e3f2f0] text-[#0b6e66] dark:border-[#39C5BB] dark:bg-[#10211f] dark:text-[#39C5BB]'
-      : '-rotate-6 border-[#d6336c] bg-[#fdf2f6] text-[#d6336c] dark:border-[#ff7aa8] dark:bg-[#2b1a21] dark:text-[#ff7aa8]';
+      : '-rotate-6 border-[#e7548c] bg-[#fff0f5] text-[#c2255c] dark:border-[#ff8fb5] dark:bg-[#33202a] dark:text-[#ffb3cc]';
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={event.name}
         className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_rgba(57,197,187,.28)] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
         onClick={(e)=>e.stopPropagation()}>
         <div className="grid grid-cols-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] dark:bg-[#232323]':'bg-[#fdf2f6] dark:bg-[#2b1a21]'}`}
+          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] dark:bg-[#232323]':'bg-[linear-gradient(160deg,#e6f7f4,#fdf0f5)] dark:bg-[linear-gradient(160deg,#122b28,#2e1e28)]'}`}
             style={{backgroundImage:'repeating-linear-gradient(135deg,rgba(127,127,127,.08) 0 8px,transparent 8px 16px)'}}>
             <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] [grid-area:eyebrow] dark:text-[#39C5BB]">EVENT TICKET</p>
             <p className="whitespace-nowrap [grid-area:bigdate] text-[clamp(2rem,10vw,2.625rem)] sm:text-[clamp(2.25rem,8vw,3rem)] font-black leading-none tracking-tight tabular-nums">

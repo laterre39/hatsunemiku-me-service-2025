@@ -27,12 +27,12 @@ export function Marquee({
   const row = [...items, ...items, ...items];
   const tone =
     variant === 'mint'
-      ? 'border-[rgba(4,33,30,.94)] bg-[#39C5BB] text-[#04211e] dark:border-[#0b3f3a] dark:bg-[#14554f] dark:text-[#d9f6f3]'
-      : 'border-[rgba(43,10,24,.94)] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#4a1628] dark:bg-[#6e2743] dark:text-[#ffe3ee]';
+      ? 'bg-[#39C5BB] text-[#04211e] dark:bg-[#14554f] dark:text-[#d9f6f3]'
+      : 'bg-[#FF7BAC] text-[#2b0a18] dark:bg-[#6e2743] dark:text-[#ffe3ee]';
   return (
     <div
       aria-hidden
-      className={`marquee relative z-10 -mx-10 overflow-hidden border-y-2 py-3 [backface-visibility:hidden] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] will-change-transform ${tone} ${tilt} ${className}`}
+      className={`marquee relative z-10 -mx-12 transform-gpu overflow-hidden py-3 shadow-none [backface-visibility:hidden] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] will-change-transform ${tone} ${tilt} ${className}`}
     >
       <div className="marquee-track items-center gap-8 pr-8 will-change-transform">
         {[0, 1].map((half) => (
