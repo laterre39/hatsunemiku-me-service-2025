@@ -28,16 +28,19 @@ function siteIcon(name: string, url: string): SiteIcon {
 }
 
 /**
- * 생일 D-day 카드와 같은 결: 얇은 테두리 미니 카드, 민트 틴트 아이콘 배지,
- * 이름 + 외부링크 화살표. 호버 시 테두리와 화살표만 민트로, 그림자·그라데이션 없음.
+ * 행 리스트: 카드 박스 없이 작은 민트 틴트 아이콘 배지 + 이름 + 외부링크 화살표.
+ * 행 사이 얇은 구분선(마지막 행은 호출 쪽에서 border-b-0으로 제외),
+ * 호버 시 배경만 옅은 민트 틴트, 그림자·그라데이션 없음.
  */
-export const LinkedSiteCard = ({ site }: { site: { name: string; url: string } }) => {
+export const LinkedSiteCard = ({ site, className = '' }: {
+  site: { name: string; url: string }; className?: string;
+}) => {
   const Icon = siteIcon(site.name, site.url);
   return (
     <a href={site.url} target="_blank" rel="noopener noreferrer"
-      className="group flex h-full min-h-[3.25rem] items-center gap-2 rounded-xl border border-[#e4e8e8] px-2.5 py-2 transition-colors hover:border-[#39C5BB] dark:border-[#2c2c2c] dark:hover:border-[#39C5BB]">
-      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e9f7f5] text-[#0b6e66] dark:bg-[#12332f] dark:text-[#39C5BB]">
-        <Icon size={16} />
+      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[#e4e8e8] px-1.5 py-1.5 transition-colors hover:bg-[#e9f7f5]/70 dark:border-[#2c2c2c] dark:hover:bg-[#12332f]/60 ${className}`}>
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e9f7f5] text-[#0b6e66] dark:bg-[#12332f] dark:text-[#39C5BB]">
+        <Icon size={15} />
       </span>
       <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{site.name}</span>
       <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[#0b6e66] dark:text-neutral-500 dark:group-hover:text-[#39C5BB]" />

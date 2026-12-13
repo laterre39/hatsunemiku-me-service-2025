@@ -245,11 +245,14 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 연결 사이트 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
-            {/* 생일 카드와 같은 결: 2열 미니 카드, 많으면 내부 스크롤 */}
-            <ul className="mt-3 grid max-h-[15.5rem] grid-cols-2 content-start gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
-              {sitesForFooter.map((site) => (
+            {/* 행 리스트: 2열, 많으면 내부 스크롤. 마지막 행은 구분선 제외 */}
+            <ul className="mt-2 grid max-h-[16rem] grid-cols-2 content-start gap-x-5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
+              {sitesForFooter.map((site, i) => (
                 <li key={site.name}>
-                  <LinkedSiteCard site={site} />
+                  <LinkedSiteCard
+                    site={site}
+                    className={i >= sitesForFooter.length - (sitesForFooter.length % 2 || 2) ? 'border-b-0' : ''}
+                  />
                 </li>
               ))}
             </ul>
@@ -330,10 +333,13 @@ export function Footer({ birthdays, sites }: FooterProps) {
           title="보컬로이드 사이트"
           onClose={() => setIsLinkedSitesModalOpen(false)}
         >
-          <ul className="grid grid-cols-2 gap-2">
-            {sites.map((site) => (
+          <ul className="grid grid-cols-2 gap-x-5">
+            {sites.map((site, i) => (
               <li key={site.name}>
-                <LinkedSiteCard site={site} />
+                <LinkedSiteCard
+                  site={site}
+                  className={i >= sites.length - (sites.length % 2 || 2) ? 'border-b-0' : ''}
+                />
               </li>
             ))}
           </ul>
