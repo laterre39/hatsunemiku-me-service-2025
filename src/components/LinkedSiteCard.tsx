@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AudioLines, BookOpen, Database, Globe, Music2, PenTool, Rss, Tv,
+  ArrowUpRight, AudioLines, BookOpen, Database, Globe, Music2, PenTool, Rss, Tv,
 } from 'lucide-react';
 import {
   FaCompactDisc, FaFacebook, FaSquareInstagram, FaSquareXTwitter, FaYoutube,
@@ -28,17 +28,19 @@ function siteIcon(name: string, url: string): SiteIcon {
 }
 
 /**
- * 목업 .site-list a 그대로: 2열 구분선 리스트 행(카드 아님).
- * min-height 40px, 13px/600, 하단 1px 구분선, 호버 시 청록+밑줄.
- * 아이콘만 사이트 성격에 맞게 14px로 앞에 두고, 호버 시 아이콘도 청록으로 맞춘다.
+ * 생일 D-day 카드와 같은 결: 얇은 테두리 미니 카드, 민트 틴트 아이콘 배지,
+ * 이름 + 외부링크 화살표. 호버 시 테두리와 화살표만 민트로, 그림자·그라데이션 없음.
  */
 export const LinkedSiteCard = ({ site }: { site: { name: string; url: string } }) => {
   const Icon = siteIcon(site.name, site.url);
   return (
     <a href={site.url} target="_blank" rel="noopener noreferrer"
-      className="group flex min-h-10 items-center gap-1.5 overflow-hidden whitespace-nowrap border-b border-[#e4e8e8] text-[13px] font-semibold text-[#333] hover:text-[#0b6e66] hover:underline dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:text-[#39C5BB]">
-      <Icon size={14} aria-hidden className="shrink-0 text-[#8a9a9a] transition-colors group-hover:text-[#0b6e66] dark:text-[#7a7a7a] dark:group-hover:text-[#39C5BB]" />
-      <span className="min-w-0 truncate">{site.name}</span>
+      className="group flex h-full min-h-[3.25rem] items-center gap-2 rounded-xl border border-[#e4e8e8] px-2.5 py-2 transition-colors hover:border-[#39C5BB] dark:border-[#2c2c2c] dark:hover:border-[#39C5BB]">
+      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e9f7f5] text-[#0b6e66] dark:bg-[#12332f] dark:text-[#39C5BB]">
+        <Icon size={16} />
+      </span>
+      <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{site.name}</span>
+      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[#0b6e66] dark:text-neutral-500 dark:group-hover:text-[#39C5BB]" />
     </a>
   );
 };

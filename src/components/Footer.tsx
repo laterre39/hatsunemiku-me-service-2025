@@ -35,11 +35,14 @@ function FooterModal({
   title,
   eyebrow,
   onClose,
+  flushTop = false,
   children,
 }: {
   title: string;
   eyebrow: string;
   onClose: () => void;
+  /** sticky 섹션 헤더가 스크롤 영역 맨 위에 붙어야 할 때 본문 상단 패딩을 없앤다 */
+  flushTop?: boolean;
   children: React.ReactNode;
 }) {
   useEffect(() => {
@@ -73,7 +76,7 @@ function FooterModal({
           </div>
         </div>
         <div className="relative flex min-h-0 flex-col">
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">{children}</div>
+          <div className={`min-h-0 overflow-y-auto overscroll-contain px-6 ${flushTop ? 'pb-4' : 'py-4'} [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent`}>{children}</div>
           {/* 스크롤 가능 힌트: 하단 페이드 (본문 배경색으로 녹임) */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#fffef9] to-transparent dark:from-[#1e2120]" />
         </div>
@@ -242,8 +245,8 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 연결 사이트 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
-            {/* 목업 .site-list: margin-top .375rem, 2열, column-gap 1rem */}
-            <ul className="mt-1.5 grid h-[11.5rem] max-h-[11.5rem] grid-cols-2 content-start gap-x-4 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
+            {/* 생일 카드와 같은 결: 2열 미니 카드, 많으면 내부 스크롤 */}
+            <ul className="mt-3 grid max-h-[15.5rem] grid-cols-2 content-start gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
               {sitesForFooter.map((site) => (
                 <li key={site.name}>
                   <LinkedSiteCard site={site} />
@@ -300,12 +303,13 @@ export function Footer({ birthdays, sites }: FooterProps) {
         <FooterModal
           eyebrow="VOCALOID BIRTHDAYS"
           title="보컬로이드 생일"
+          flushTop
           onClose={() => setIsBirthdayModalOpen(false)}
         >
-          <div className="-mx-6 -my-4 px-6 pb-4">
+          <div>
             {birthdaysByMonth.map((group) => (
               <section key={group.month} aria-label={`${group.month}월 생일`}>
-                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 bg-[#fffef9] px-6 pb-1.5 pt-4 text-sm font-extrabold text-[#111] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
+                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 border-b border-[#e4e8e8] bg-[#fffef9] px-6 pb-2 pt-4 text-sm font-extrabold text-[#111] dark:border-[#2c2c2c] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
                   {group.month}월
                   <span className="text-xs font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">{group.items.length}명</span>
                 </h4>
@@ -326,7 +330,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           title="보컬로이드 사이트"
           onClose={() => setIsLinkedSitesModalOpen(false)}
         >
-          <ul className="grid grid-cols-2 gap-x-4">
+          <ul className="grid grid-cols-2 gap-2">
             {sites.map((site) => (
               <li key={site.name}>
                 <LinkedSiteCard site={site} />
