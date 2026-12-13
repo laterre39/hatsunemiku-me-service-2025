@@ -6,7 +6,6 @@ import { MikuBirthdayConfetti } from '@/components/MikuBirthdayConfetti';
 import { VocaloidCommunity } from '@/components/VocaloidCommunity';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Marquee } from '@/components/Marquee';
-import { Waveform } from '@/components/Waveform';
 import { Reveal } from '@/components/Reveal';
 import { getVocaEvents } from '@/services/eventService';
 import { getVocaPicks } from '@/services/pickService';
@@ -23,26 +22,13 @@ export default async function Home() {
 
   return (
     <>
-      {/* 오늘의 추천곡: 피아노롤 배경 + 대형 PICK 타이포 */}
-      <section className="relative overflow-hidden bg-[#f4f9f8] dark:bg-[#101a19]">
-        {/* 목업 하단 디자인: 피아노롤 노트 블록(absolute) + 파형 스트립. 높이에 영향 없음 */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
-          {([
-            ['6%','18%',72,'#39C5BB'],['10%','72%',52,'#FF7BAC'],['3%','46%',40,'#F2C94C'],
-            ['86%','22%',64,'#6EA8FF'],['90%','64%',48,'#39C5BB'],['82%','84%',56,'#FF7BAC'],
-            ['14%','88%',44,'#6EA8FF'],['78%','8%',40,'#F2C94C'],
-          ] as const).map(([left,top,w,c],i)=>(
-            <span key={i} className="absolute h-2.5 rounded-[3px] opacity-50" style={{left,top,width:w,backgroundColor:c}} />
-          ))}
-        </div>
-        <Waveform className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 opacity-80" />
-        <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
-          <YouTubeSlider picks={picks} />
-        </div>
+      {/* 오늘의 추천곡: 현재 곡 썸네일을 블러해 까는 앰비언트 배경 (YouTubeSlider 내부) */}
+      <section className="relative overflow-hidden bg-white dark:bg-[#0f0f0f]">
+        <YouTubeSlider picks={picks} />
       </section>
 
       <div className="overflow-x-clip py-3">
-        <Marquee variant="mint" tilt="-rotate-[1.2deg]" />
+        <Marquee variant="mint" tilt="-rotate-[1deg]" />
       </div>
 
       {/* 신곡 랭킹: 최근 90일 */}
@@ -76,7 +62,7 @@ export default async function Home() {
       <div className="overflow-x-clip py-3">
         <Marquee
           variant="pink"
-          tilt="rotate-[0.8deg]"
+          tilt="rotate-[1deg]"
           items={[
             'EVENT',
             '39AREA',

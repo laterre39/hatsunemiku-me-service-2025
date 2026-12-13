@@ -3,10 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperType } from 'swiper';
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import YouTube from 'react-youtube';
 import type { VocaPick } from '@/services/pickService';
 import { SectionHeader } from './SectionHeader';
+import { PlayBadge } from './PlayBadge';
 
 import 'swiper/css';
 
@@ -74,8 +75,13 @@ const COVERFLOW_CSS = `
     filter: brightness(0.8) saturate(0.95);
   }
 }
+/* 앰비언트 배경 crossfade: opacity만 전환해 슬라이드 전환과 겹쳐도 버벅이지 않는다.
+   blur 필터 자체는 애니메이션하지 않는다. */
+@keyframes pick-ambient-in { from { opacity: 0; } to { opacity: 1; } }
+.pick-ambient-in { animation: pick-ambient-in 0.7s ease both; will-change: opacity; }
 @media (prefers-reduced-motion: reduce) {
   .pick-coverflow .swiper-slide { transition: none; }
+  .pick-ambient-in { animation: none; }
 }
 `;
 
@@ -97,6 +103,27 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   const shuffledPicks = useMemo(() => shuffleArray(picks).slice(0, 10), [picks]);
   const currentPick = shuffledPicks[activeIndex];
   const currentMeta = currentPick ? metaMap[currentPick.videoId] : undefined;
+
+  // 앰비언트 배경: 현재 곡 썸네일을 블러해 섹션 배경으로 깐다.
+  // 전환 시 이전 레이어 위에 새 레이어를 opacity로만 겹쳐 crossfade하고,
+  // 끝나면 이전 레이어를 제거한다 (레이어는 최대 2장).
+  const [bgLayers, setBgLayers] = useState<Array<{ key: number; videoId: string; animate: boolean }>>(
+    () => (shuffledPicks[0] ? [{ key: 0, videoId: shuffledPicks[0].videoId, animate: false }] : []),
+  );
+  const bgKeyRef = useRef(0);
+  useEffect(() => {
+    const videoId = currentPick?.videoId;
+    if (!videoId) return;
+    setBgLayers((prev) => {
+      if (prev[prev.length - 1]?.videoId === videoId) return prev;
+      bgKeyRef.current += 1;
+      return [...prev.slice(-1), { key: bgKeyRef.current, videoId, animate: true }];
+    });
+    const timer = setTimeout(() => {
+      setBgLayers((prev) => (prev.length > 1 ? prev.slice(-1) : prev));
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [currentPick?.videoId]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -221,7 +248,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
   if (shuffledPicks.length === 0) {
     return (
-      <p className="border border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+      <p className="site-container my-12 border border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400 md:my-16">
         아직 등록된 추천곡이 없습니다.
       </p>
     );
@@ -244,6 +271,26 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       }}
     >
       <style>{COVERFLOW_CSS}</style>
+      {/* 앰비언트 배경: 현재 곡 썸네일 블러 + 테마 오버레이.
+          라이트는 흰색을 강하게 덮어 옅은 틴트만, 다크는 검정을 덮어 깊은 톤으로.
+          채도를 낮춰 글로우처럼 보이지 않게 하고, 하단은 페이지 배경색으로 녹인다. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        {bgLayers.map((layer) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={layer.key}
+            src={`https://i.ytimg.com/vi/${layer.videoId}/maxresdefault.jpg`}
+            onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${layer.videoId}/hqdefault.jpg`; }}
+            alt=""
+            draggable={false}
+            className={`absolute inset-0 h-full w-full scale-125 object-cover blur-3xl saturate-[0.65] ${layer.animate ? 'pick-ambient-in' : ''}`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-white/[0.82] dark:bg-black/[0.72]" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent dark:from-[#0f0f0f]" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-white dark:to-[#0f0f0f]" />
+      </div>
+      <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
       {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터/이전·다음 */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-4">
         <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티에서 고른 추천 보카로 곡을 만나보세요" className="mb-5 min-w-0 sm:mb-6" />
@@ -327,9 +374,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className={`flex items-center justify-center rounded-full text-white transition-transform ${isActive ? 'h-16 w-16 border-[1.5px] border-[#111] bg-[#39C5BB] text-[#04211e] shadow-[4px_4px_0_rgba(17,17,17,.9)] group-hover:scale-105' : 'h-11 w-11 bg-black/55'}`}>
-                        <Play className={`${isActive ? 'h-7 w-7' : 'h-5 w-5'} ml-0.5 fill-current`} />
-                      </span>
+                      {isActive ? (
+                        <PlayBadge size="lg" className="group-hover:scale-105" />
+                      ) : (
+                        <PlayBadge size="md" className="scale-[0.92] opacity-75 group-hover:scale-100 group-hover:opacity-100" />
+                      )}
                     </span>
                   </button>
                 )
@@ -354,6 +403,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         <p className="mt-1.5 text-[11px] leading-[1.4] tracking-wide text-neutral-400 dark:text-neutral-500 sm:text-xs">
           {currentMeta?.author ? `Music / Movie · ${currentMeta.author}` : 'YouTube에서 재생됩니다'}
         </p>
+      </div>
       </div>
     </div>
   );

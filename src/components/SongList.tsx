@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { ImageOff, Play } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
+import { PlayBadge } from './PlayBadge';
 import type { Song } from '@/types/song';
 
 interface SongListProps {
@@ -97,9 +98,7 @@ export function SongList({ song, onDark = false, footer }: SongListProps) {
           aria-hidden
           className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/35 group-hover:opacity-100"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-miku-400 text-neutral-900">
-            <Play className="ml-0.5 h-5 w-5 fill-current" />
-          </span>
+          <PlayBadge size="md" className="group-hover:scale-105" />
         </span>
       </a>
 

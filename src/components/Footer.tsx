@@ -53,7 +53,7 @@ function FooterModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
+        className="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
         style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>
         <div className="shrink-0 border-b-2 border-dashed border-[#bfe6e1] bg-[#39C5BB] px-6 py-5 text-[#04211e] dark:border-[#2c4a46] dark:bg-[#177e75] dark:text-[#eafffb]">
           <div className="flex items-start justify-between gap-4">
@@ -72,7 +72,11 @@ function FooterModal({
             </button>
           </div>
         </div>
-        <div className="overflow-y-auto px-6 py-4">{children}</div>
+        <div className="relative flex min-h-0 flex-col">
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">{children}</div>
+          {/* 스크롤 가능 힌트: 하단 페이드 (본문 배경색으로 녹임) */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#fffef9] to-transparent dark:from-[#1e2120]" />
+        </div>
       </div>
     </div>
   );
@@ -138,6 +142,14 @@ export function Footer({ birthdays, sites }: FooterProps) {
 
   const sitesForFooter = sites.filter((site) => site.show);
 
+  // 전체보기 모달용: 달력 순 월별 그룹
+  const birthdaysByMonth = Array.from({ length: 12 }, (_, i) => ({
+    month: i + 1,
+    items: sortedBirthdays
+      .filter((v) => v.month === i + 1)
+      .toSorted((a, b) => a.day - b.day),
+  })).filter((group) => group.items.length > 0);
+
   const columnTitleClass =
     'border-b border-[#e4e8e8] pb-2.5 text-sm font-extrabold text-[#111] dark:border-[#2c2c2c] dark:text-[#f1f1f1]';
   const moreButtonClass =
@@ -185,10 +197,34 @@ export function Footer({ birthdays, sites }: FooterProps) {
           {/* 생일 */}
           <div>
             <h4 className={columnTitleClass}>Vocaloid Birthdays</h4>
-            {/* 이름이 많아도 푸터 높이가 늘지 않도록 고정 높이 스크롤 영역 */}
-            <ul className="mt-1.5 h-[11.5rem] max-h-[11.5rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
-              {sortedBirthdays.map((vocaloid) => (
-                <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
+            {/* 다가오는 생일 카드: 가까운 4명만, 전체 목록은 전체 보기 모달에서 */}
+            <ul className="mt-3 flex flex-col gap-2">
+              {sortedBirthdays.slice(0, 4).map((vocaloid) => (
+                <li
+                  key={vocaloid.name}
+                  className="flex items-center gap-2.5 rounded-xl border border-[#e4e8e8] px-3 py-2.5 dark:border-[#2c2c2c]"
+                  style={vocaloid.isHighlight
+                    ? { borderColor: vocaloid.color, backgroundColor: `${vocaloid.color}1f` }
+                    : undefined}
+                >
+                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{vocaloid.name}</span>
+                    <span className="block text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+                      {String(vocaloid.month).padStart(2, '0')}.{String(vocaloid.day).padStart(2, '0')}
+                      {vocaloid.isHighlight ? ` · ${vocaloid.anniversary}주년` : ''}
+                    </span>
+                  </span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold tabular-nums ${
+                    vocaloid.isHighlight
+                      ? 'bg-[#FF7BAC] text-[#2b0a18]'
+                      : vocaloid.sortKey <= 7
+                        ? 'bg-[#39C5BB] text-[#04211e]'
+                        : 'bg-[#f0f3f3] text-[#526161] dark:bg-[#232323] dark:text-[#b3b3b3]'
+                  }`}>
+                    {vocaloid.isHighlight ? '오늘' : vocaloid.dDayText}
+                  </span>
+                </li>
               ))}
             </ul>
             {sortedBirthdays.length > 0 && (
@@ -266,11 +302,21 @@ export function Footer({ birthdays, sites }: FooterProps) {
           title="보컬로이드 생일"
           onClose={() => setIsBirthdayModalOpen(false)}
         >
-          <ul className="grid grid-cols-1">
-            {sortedBirthdays.map((vocaloid) => (
-              <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
+          <div className="-mx-6 -my-4 px-6 pb-4">
+            {birthdaysByMonth.map((group) => (
+              <section key={group.month} aria-label={`${group.month}월 생일`}>
+                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 bg-[#fffef9] px-6 pb-1.5 pt-4 text-sm font-extrabold text-[#111] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
+                  {group.month}월
+                  <span className="text-xs font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">{group.items.length}명</span>
+                </h4>
+                <ul className="grid grid-cols-1">
+                  {group.items.map((vocaloid) => (
+                    <BirthdayListItem key={vocaloid.name} vocaloid={vocaloid} />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         </FooterModal>
       )}
 
