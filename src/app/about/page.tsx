@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  * 확정 목업(#page-about) 수치 기준.
  * 색 토큰: ink #111/#f1f1f1, ink-2 #333/#e5e5e5, sub #526161/#b3b3b3,
  * faint #687676/#a3a3a3, line #e4e8e8/#2c2c2c, line-soft #d8e0e0/#2c2c2c,
- * teal #0b6e66/#39c5bb, mint-band #e3f2f0/#10211f, hero-band #f4f9f8/#101a19,
+ * teal #0b6e66/#39c5bb, mint-band #e3f2f0/#10211f,
  * surface #fff/#1c1c1c. 섹션 간격 모바일 3rem / 데스크톱 4rem.
  */
 const MEMBER_COLORS = ['#39c5bb', '#f2c94c', '#ff7aa8'] as const;
@@ -131,32 +131,19 @@ function AboutSectionHead({
 export default function AboutPage() {
   return (
     <div>
-      {/* 히어로: 피아노롤 격자 밴드(전체 너비) + 우측 아웃라인 ABOUT, 타이틀+한 줄 소개만 */}
-      <header className="relative isolate -mt-10 pt-7 pb-6 [clip-path:inset(0_-100vmax)] sm:-mt-14 md:pt-10 md:pb-8">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 border-b border-[#e4e8e8] bg-[#f4f9f8] shadow-[0_0_0_100vmax_#f4f9f8] dark:border-[#2c2c2c] dark:bg-[#101a19] dark:shadow-[0_0_0_100vmax_#101a19]"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(11,110,102,.10) 0 1px, transparent 1px 56px), repeating-linear-gradient(0deg, rgba(11,110,102,.10) 0 1px, transparent 1px 28px)',
-          }}
-        />
-        <span
-          aria-hidden
-          className="outline-word pointer-events-none absolute top-2 -right-2 -z-10 whitespace-nowrap text-[clamp(3.5rem,12vw,8rem)] font-black uppercase opacity-55"
-        >
-          About
-        </span>
-        <h1 className="max-w-[40rem] text-[clamp(2.125rem,6vw,3.375rem)] leading-[1.16] font-extrabold tracking-tight text-[#111] dark:text-[#f1f1f1]">
+      {/* 페이지 제목: 음악 페이지와 같은 형식(밴드 없이 민트 도트+제목+설명) */}
+      <header>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#111] sm:text-3xl dark:text-[#f1f1f1]">
+          <span className="mr-2 inline-block h-3 w-3 rounded-full bg-[#39c5bb] align-baseline" aria-hidden />
           About <span className="text-[#39c5bb]">Hatsunemiku.me</span>
         </h1>
-        <p className="mt-3 max-w-[42rem] text-base leading-[1.7] break-keep text-[#526161] md:text-[17px] dark:text-[#b3b3b3]">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed break-keep text-[#526161] dark:text-[#b3b3b3]">
           이곳은 하츠네 미쿠와 보컬로이드 문화를 사랑하는 모든 팬들을 위한 공간입니다.
         </p>
       </header>
 
       {/* 프로젝트 소개: 리드 문장 + 2열 본문 + 하는 일 3열 */}
-      <section className="pt-6 md:pt-8" aria-labelledby="about-project-title">
+      <section className="pt-10 sm:pt-12" aria-labelledby="about-project-title">
         <div id="about-project-title">
           <AboutSectionHead no="01" word="Project" title="프로젝트 소개" description="추천곡부터 이벤트까지, 한곳에" />
         </div>
