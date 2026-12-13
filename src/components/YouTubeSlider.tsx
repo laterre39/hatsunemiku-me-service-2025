@@ -291,22 +291,13 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-white dark:to-[#0f0f0f]" />
       </div>
       <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
-      {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터/이전·다음 */}
+      {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터.
+          이전·다음은 영상 위 호버 화살표로 옮겼다 (아래 커버플로우 영역). */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-4">
         <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티에서 고른 추천 보카로 곡을 만나보세요" className="mb-5 min-w-0 sm:mb-6" />
-        <div className="mb-5 flex items-center gap-2 sm:mb-6">
-          <span className="mr-1 text-sm font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
-            {activeIndex + 1} / {shuffledPicks.length}
-          </span>
-          <button type="button" onClick={() => goTo(-1)} aria-label="이전 추천곡"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white/60 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:bg-white/5 dark:text-neutral-200 dark:hover:text-[#39C5BB]">
-            <ChevronLeft className="h-5 w-5" aria-hidden />
-          </button>
-          <button type="button" onClick={() => goTo(1)} aria-label="다음 추천곡"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white/60 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:bg-white/5 dark:text-neutral-200 dark:hover:text-[#39C5BB]">
-            <ChevronRight className="h-5 w-5" aria-hidden />
-          </button>
-        </div>
+        <span className="mb-5 text-sm font-semibold tabular-nums text-neutral-500 dark:text-neutral-400 sm:mb-6">
+          {activeIndex + 1} / {shuffledPicks.length}
+        </span>
       </div>
 
       {/* 스토리식 세그먼트 진행 바 (목업: 최대 44rem 중앙, 클릭 이동) */}
@@ -326,8 +317,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         </div>
       )}
 
-      {/* 커버플로우 플레이어: 중앙 영상 + 양옆 peek 썸네일 */}
-      <div className="relative z-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] md:[mask-image:linear-gradient(to_right,transparent,black_8.5%,black_91.5%,transparent)]">
+      {/* 커버플로우 플레이어: 중앙 영상 + 양옆 peek 썸네일.
+          이전·다음 화살표는 마우스 기기에서 이 영역 호버 시에만 중앙 영상
+          가장자리 안쪽에 나타난다. 터치 기기는 스와이프·peek 탭으로 이동. */}
+      <div className="group/slider relative z-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] md:[mask-image:linear-gradient(to_right,transparent,black_8.5%,black_91.5%,transparent)]">
         <Swiper
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
@@ -386,6 +379,20 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
             </SwiperSlide>
           ))}
         </Swiper>
+        {shuffledPicks.length > 1 && (
+          <>
+            {/* 중앙 슬라이드 폭(80%/84%/68%) 가장자리 안쪽 12px 지점에 배치해
+                peek 썸네일과 겹치지 않는다. 숨은 동안에는 클릭도 막지 않는다. */}
+            <button type="button" onClick={() => goTo(-1)} aria-label="이전 추천곡"
+              className="absolute left-[calc(10%+0.75rem)] top-1/2 z-20 hidden h-11 w-11 -translate-x-1 -translate-y-1/2 scale-95 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white opacity-0 shadow-[0_8px_20px_-8px_rgba(0,0,0,.7)] backdrop-blur-sm transition-all duration-200 [pointer-events:none] hover:border-[#39C5BB] hover:text-[#39C5BB] focus-visible:-translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:-translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:left-[calc(8%+0.75rem)] md:left-[calc(16%+0.75rem)] [@media(pointer:fine)]:flex">
+              <ChevronLeft className="h-6 w-6" aria-hidden />
+            </button>
+            <button type="button" onClick={() => goTo(1)} aria-label="다음 추천곡"
+              className="absolute right-[calc(10%+0.75rem)] top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 translate-x-1 scale-95 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white opacity-0 shadow-[0_8px_20px_-8px_rgba(0,0,0,.7)] backdrop-blur-sm transition-all duration-200 [pointer-events:none] hover:border-[#39C5BB] hover:text-[#39C5BB] focus-visible:translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:right-[calc(8%+0.75rem)] md:right-[calc(16%+0.75rem)] [@media(pointer:fine)]:flex">
+              <ChevronRight className="h-6 w-6" aria-hidden />
+            </button>
+          </>
+        )}
       </div>
 
       {/* 곡 정보: 줄별 min-h를 강제하면 짧은 줄 아래 빈 공간이 생겨 간격이 벌어져 보이므로,
