@@ -16,7 +16,7 @@ const SHORTCUTS = [
 
 export default function NewsPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div>
       <PageHeader
         word="NEWS"
         title="보컬로이드 뉴스"
