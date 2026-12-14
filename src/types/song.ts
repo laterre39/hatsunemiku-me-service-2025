@@ -21,4 +21,6 @@ export interface Song {
     pvs: Pv[];
     webLinks: WebLink[];
     publishDate?: string;
+    rankChange?: number | null;
+    isNewEntry?: boolean;
 }

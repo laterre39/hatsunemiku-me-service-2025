@@ -149,3 +149,16 @@ model WhiteList {
 
   @@map("auth_whitelist")
 }
+
+// ==================== Ranking Snapshot Model ====================
+
+model VocaRankingSnapshot {
+  id          Int      @id @default(autoincrement()) // 스냅샷 식별자 (PK)
+  period      String // 랭킹 구분 (recent, all)
+  song_id     Int // VocaDB 곡 ID
+  rank        Int // 저장 시점 순위
+  captured_at DateTime @default(now()) // 저장 시각 (같은 배치는 동일)
+
+  @@index([period, captured_at])
+  @@map("voca_ranking_snapshot") // 실제 테이블명 매핑
+}

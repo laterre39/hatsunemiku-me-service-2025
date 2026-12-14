@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ImageOff } from 'lucide-react';
 import { PlayBadge } from './PlayBadge';
+import { RankChange } from './RankChange';
 import type { Song } from '@/types/song';
 
 interface SongListProps {
@@ -104,11 +105,18 @@ export function SongList({ song, onDark = false, metaTrailing }: SongListProps) 
 
       <div className="flex flex-1 gap-3 pt-3">
         {/* 순위: 고정 너비 열, 큰 평면 숫자 */}
-        <span
-          aria-hidden
-          className={`w-10 shrink-0 text-[28px] font-extrabold leading-none tabular-nums ${rankColor}`}
-        >
-          {song.rank}
+        <span className="w-10 shrink-0">
+          <span
+            aria-hidden
+            className={`block text-[28px] font-extrabold leading-none tabular-nums ${rankColor}`}
+          >
+            {song.rank}
+          </span>
+          <RankChange
+            rankChange={song.rankChange}
+            isNewEntry={song.isNewEntry}
+            onDark={onDark}
+          />
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col">

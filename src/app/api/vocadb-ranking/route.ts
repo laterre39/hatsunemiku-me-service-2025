@@ -1,97 +1,56 @@
 import { NextResponse } from 'next/server';
+import { fetchVocaDbRanking } from '@/lib/vocadbRanking';
+import { getPreviousRanks } from '@/services/rankingSnapshotService';
 
 // Revalidate at most every 6 hours
 export const revalidate = 21600;
-
-interface VocaDbSong {
-    id: number;
-    name: string;
-    defaultName: string;
-    artistString: string;
-    thumbUrl: string;
-    publishDate: string;
-    songType: string;
-    lengthSeconds: number;
-    pvs: Array<{
-        service: string;
-        pvType: string;
-        url: string;
-        thumbUrl: string;
-        disabled: boolean;
-    }>;
-    webLinks: Array<{ // webLinks 속성 추가
-        category: string;
-        description: string;
-        disabled: boolean;
-        url: string;
-    }>;
-}
 
 /**
  * period 파라미터:
  * - (기본값) / "recent": 최근 90일(2160시간) 신곡 랭킹 — 기존 호출 호환
  * - "all": 기간 제한 없는 전체 보카로곡 랭킹
+ *
+ * 각 곡에 rankChange(이전 스냅샷 대비 순위 변동, 양수=상승)와
+ * isNewEntry(이전 스냅샷에 없던 곡)를 붙인다. 스냅샷이 없거나
+ * 조회에 실패하면 두 필드 모두 null/false로 두고 랭킹은 정상 반환한다.
  */
 export async function GET(request: Request) {
-    const period = new URL(request.url).searchParams.get('period');
-    const apiUrl = new URL('https://vocadb.net/api/songs');
+  const period =
+    new URL(request.url).searchParams.get('period') === 'all'
+      ? 'all'
+      : 'recent';
 
-    apiUrl.searchParams.append('sort', 'RatingScore');
-    if (period !== 'all') {
-        apiUrl.searchParams.append('since', "2160");
-    }
-    apiUrl.searchParams.append('songTypes', 'Original, Remix, Remaster');
-    apiUrl.searchParams.append('pvServices', 'Youtube, NicoNicoDouga');
-    apiUrl.searchParams.append('fields', 'Artists, PVs, WebLinks');
-    apiUrl.searchParams.append('maxResults', '150');
+  try {
+    const [songs, previousRanks] = await Promise.all([
+      fetchVocaDbRanking(period),
+      getPreviousRanks(period),
+    ]);
 
-    try {
-        const response = await fetch(apiUrl.toString(), {
-            headers: {
-                'Accept': 'application/json',
-            },
-            next: { revalidate: 21600 },
-        });
+    const items = songs.map((song, index) => {
+      const rank = index + 1;
+      const previousRank = previousRanks?.get(song.id);
+      return {
+        ...song,
+        rankChange:
+          previousRank === undefined ? null : previousRank - rank,
+        isNewEntry: previousRanks !== null && previousRank === undefined,
+      };
+    });
 
-        if (!response.ok) {
-            const errorBody = await response.text();
-            console.error(`VocaDB API Error: ${response.status} ${response.statusText}`, errorBody);
-            throw new Error(`Failed to fetch from VocaDB: ${response.statusText}`);
-        }
-
-        const data: { items: VocaDbSong[] } = await response.json();
-        
-        const uniqueSongs = [];
-        const seenNames = new Set();
-
-        for (const song of data.items) {
-            const normalizedName = song.defaultName.trim().toLowerCase();
-            if (!seenNames.has(normalizedName)) {
-                uniqueSongs.push(song);
-                seenNames.add(normalizedName);
-            }
-        }
-
-        const songsWithValidPvs = uniqueSongs
-            .map(song => ({
-                ...song,
-                pvs: song.pvs.filter(pv => !pv.disabled),
-            }))
-            .filter(song => song.pvs.length > 0);
-
-        const top50Songs = songsWithValidPvs.slice(0, 50);
-
-        return NextResponse.json({
-            lastUpdated: new Date().toISOString(),
-            items: top50Songs,
-        });
-
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
-        console.error('VocaDB API processing error:', errorMessage);
-        return NextResponse.json(
-            { message: 'VocaDB 랭킹을 불러오는 중 오류가 발생했습니다.', error: errorMessage },
-            { status: 500 }
-        );
-    }
+    return NextResponse.json({
+      lastUpdated: new Date().toISOString(),
+      items,
+    });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'An unknown error occurred';
+    console.error('VocaDB API processing error:', errorMessage);
+    return NextResponse.json(
+      {
+        message: 'VocaDB 랭킹을 불러오는 중 오류가 발생했습니다.',
+        error: errorMessage,
+      },
+      { status: 500 },
+    );
+  }
 }

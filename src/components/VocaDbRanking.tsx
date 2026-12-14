@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ImageOff, TriangleAlert } from 'lucide-react';
 import { PlayBadge } from './PlayBadge';
+import { RankChange } from './RankChange';
 import { buildArtistLine } from '@/lib/artistLine';
 import { fetchRankingWithRetry } from '@/lib/rankingFetch';
 
@@ -29,6 +30,8 @@ interface VocaDbSong {
   pvs: VocaDbPv[];
   lengthSeconds?: number;
   publishDate?: string;
+  rankChange?: number | null;
+  isNewEntry?: boolean;
 }
 
 interface RankingSong {
@@ -41,6 +44,8 @@ interface RankingSong {
   mainUrl: string;
   duration: string;
   publishDate?: string;
+  rankChange?: number | null;
+  isNewEntry?: boolean;
 }
 
 const getYouTubeId = (url: string): string | null => {
@@ -93,6 +98,8 @@ const transformVocaDbData = (items: VocaDbSong[], limit: number): RankingSong[] 
       mainUrl: targetPv.url,
       duration: formatDuration(item.lengthSeconds),
       publishDate: item.publishDate,
+      rankChange: item.rankChange ?? null,
+      isNewEntry: item.isNewEntry ?? false,
     };
 
     return song;
@@ -185,7 +192,7 @@ function RankingCard({ song, onDark }: { song: RankingSong; onDark: boolean }) {
           >
             {song.rank}
           </span>
-          {/* 순위 변동 데이터가 없어 표시하지 않는다 */}
+          <RankChange rankChange={song.rankChange} isNewEntry={song.isNewEntry} onDark={onDark} />
         </div>
         <div className="min-w-0 flex-1">
           <h3

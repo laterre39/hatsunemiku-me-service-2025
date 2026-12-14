@@ -9,6 +9,7 @@ import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
 import { PageShell } from "@/components/PageShell";
+import { Analytics } from "@vercel/analytics/next";
 
 // FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
 const themeInitScript = `(function(){try{var t=localStorage.getItem('hatsunemiku-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
@@ -98,6 +99,7 @@ export default async function RootLayout({
             <Footer birthdays={birthdays} sites={sites} />
             <FlowbiteClient />
             <ScrollToTopButton />
+            <Analytics />
           </div>
         </AuthProvider>
       </body>

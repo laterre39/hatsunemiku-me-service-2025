@@ -39,6 +39,8 @@ interface VocaDbSong {
     webLinks: VocaDbWebLink[];
     lengthSeconds: number;
     publishDate?: string;
+    rankChange?: number | null;
+    isNewEntry?: boolean;
 }
 
 const MOBILE_PAGE_SIZE = 10;
@@ -157,6 +159,8 @@ const transformVocaDbData = (items: VocaDbSong[]): Song[] => {
             pvs: activePvs,
             webLinks: activeWebLinks,
             publishDate: item.publishDate,
+            rankChange: item.rankChange ?? null,
+            isNewEntry: item.isNewEntry ?? false,
         };
         return song;
     });
