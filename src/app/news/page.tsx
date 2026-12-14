@@ -23,37 +23,56 @@ export default function NewsPage() {
         description="하츠네 미쿠와 보컬로이드 소식을 전합니다. 현재는 서비스 점검 중입니다."
       />
 
-      <section className="break-keep border-t border-[var(--line)] pt-8">
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-miku-600 dark:text-miku-400">
-          <span className="h-2 w-2 rounded-full bg-miku-400" aria-hidden />
-          점검 중
-        </p>
+      <section className="piano-roll relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--mint-band)] px-6 py-10 break-keep sm:px-10 sm:py-14">
+        <span
+          aria-hidden
+          className="outline-word pointer-events-none absolute -right-2 -bottom-6 text-[9rem] font-extrabold select-none sm:-right-4 sm:text-[12rem]"
+        >
+          39
+        </span>
 
-        <h2 className="mt-3 text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-2xl">
-          뉴스 서비스 점검 안내
-        </h2>
+        <div className="relative max-w-xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-bold tracking-wider text-miku-600 dark:text-miku-400">
+            <span className="relative flex h-2 w-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-miku-400 opacity-60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-miku-400" />
+            </span>
+            점검 중
+          </p>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-          뉴스 수집 파이프라인과 데이터베이스 페이지네이션을 개선하고 있어, 점검 중에는 뉴스 목록
-          조회가 일시 중단됩니다. 조속히 더 쾌적한 환경으로 복구하겠습니다.
-        </p>
+          <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+            뉴스 서비스 점검 안내
+          </h2>
 
-        <nav aria-label="다른 페이지 바로가기" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-          {SHORTCUTS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--ink)] transition-colors hover:text-miku-600 dark:hover:text-miku-400"
-            >
-              {item.label}
-              <ArrowRight
-                size={14}
-                aria-hidden
-                className="text-miku-500 transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
-          ))}
-        </nav>
+          <p className="mt-4 text-sm leading-[1.8] text-[var(--muted)] sm:text-base">
+            뉴스 수집 파이프라인과 데이터베이스 페이지네이션을 개선하고 있어, 점검 중에는 뉴스 목록
+            조회가 일시 중단됩니다. 조속히 더 쾌적한 환경으로 복구하겠습니다.
+          </p>
+
+          <nav
+            aria-label="다른 페이지 바로가기"
+            className="mt-8 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-6"
+          >
+            {SHORTCUTS.map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={
+                  index === 0
+                    ? 'group inline-flex h-11 items-center gap-1.5 rounded-full bg-miku-400 px-5 text-sm font-bold text-[#04211e] transition-colors hover:bg-miku-300'
+                    : 'group inline-flex h-11 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-miku-600 dark:hover:text-miku-400'
+                }
+              >
+                {item.label}
+                <ArrowRight
+                  size={15}
+                  aria-hidden
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            ))}
+          </nav>
+        </div>
       </section>
     </div>
   );
