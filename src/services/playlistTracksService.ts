@@ -91,19 +91,22 @@ interface SpotifyArtist {
 }
 
 interface SpotifyTrack {
-  id: string;
-  name: string;
-  artists: SpotifyArtist[];
-  album: {
-    images: SpotifyImage[];
+  id?: string;
+  name?: string;
+  // 에피소드 등 트랙이 아닌 항목은 artists/album이 없을 수 있다.
+  artists?: SpotifyArtist[];
+  album?: {
+    images?: SpotifyImage[];
   };
-  external_urls: {
-    spotify: string;
+  external_urls?: {
+    spotify?: string;
   };
 }
 
 interface SpotifyPlaylistItem {
-  track: SpotifyTrack | null;
+  // 2026-02 마이그레이션 이후 응답은 track 대신 item 필드를 쓴다.
+  item?: SpotifyTrack | null;
+  track?: SpotifyTrack | null;
 }
 
 interface SpotifyPlaylistResponse {
@@ -130,7 +133,9 @@ async function getSpotifyToken(): Promise<string> {
     cache: "no-store",
   });
   if (!response.ok) {
-    throw new Error(`Spotify token request failed: ${response.statusText}`);
+    throw new Error(
+      `Spotify token request failed: ${response.status} ${response.statusText}`,
+    );
   }
   const data = await response.json();
   return data.access_token;
@@ -141,7 +146,9 @@ async function getSpotifyPlaylist(playlistId: string): Promise<PlaylistTracks> {
   const token = await getSpotifyToken();
 
   let items: PlaylistTrack[] = [];
-  let nextUrl: string | null = `https://api.spotify.com/v1/playlists/${cleanPlaylistId}/tracks?limit=50`;
+  // 2026-02 마이그레이션으로 /tracks가 /items로 바뀌었고,
+  // 구 엔드포인트는 개발 모드 앱에서 403을 반환한다.
+  let nextUrl: string | null = `https://api.spotify.com/v1/playlists/${cleanPlaylistId}/items?limit=50`;
   let totalResults = 0;
   let fetchCount = 0;
 
@@ -151,7 +158,9 @@ async function getSpotifyPlaylist(playlistId: string): Promise<PlaylistTracks> {
     });
 
     if (!response.ok) {
-      throw new Error(`Spotify API failed: ${response.statusText}`);
+      throw new Error(
+        `Spotify API failed: ${response.status} ${response.statusText}`,
+      );
     }
 
     const data: SpotifyPlaylistResponse = await response.json();
@@ -160,15 +169,18 @@ async function getSpotifyPlaylist(playlistId: string): Promise<PlaylistTracks> {
       totalResults = data.total;
     }
 
-    const fetchedItems: PlaylistTrack[] = data.items
-      .map((item: SpotifyPlaylistItem) => {
-        if (!item.track) return null;
+    const fetchedItems: PlaylistTrack[] = (data.items ?? [])
+      .map((entry: SpotifyPlaylistItem) => {
+        const track = entry.item ?? entry.track;
+        // 삭제된 곡·에피소드 등 표시할 수 없는 항목은 건너뛴다.
+        if (!track?.id || !track.name) return null;
         return {
-          id: item.track.id,
-          title: item.track.name,
-          artist: item.track.artists.map((artist) => artist.name).join(", "),
-          thumbnail: item.track.album.images[0]?.url || "",
-          url: item.track.external_urls.spotify,
+          id: track.id,
+          title: track.name,
+          artist:
+            track.artists?.map((artist) => artist.name).join(", ") || "",
+          thumbnail: track.album?.images?.[0]?.url || "",
+          url: track.external_urls?.spotify || "",
         };
       })
       .filter((track): track is PlaylistTrack => track !== null);
