@@ -10,8 +10,8 @@ interface SongListProps {
   song: Song;
   /** 다크 밴드 위에서 사용할 때 */
   onDark?: boolean;
-  /** 카드 하단 추가 영역 (음악 페이지의 플랫폼 버튼 등) */
-  footer?: React.ReactNode;
+  /** 메타 줄 오른쪽 영역 (음악 페이지의 플랫폼 버튼 등) */
+  metaTrailing?: React.ReactNode;
 }
 
 function formatPublishDate(value?: string): string | null {
@@ -28,7 +28,7 @@ function formatPublishDate(value?: string): string | null {
  * 썸네일 아래 왼쪽 고정 너비 열에 큰 평면 순위 숫자(1위만 청록),
  * 오른쪽에 제목(최대 2줄) · 아티스트(감김, 잘림 없음) · 메타 한 줄.
  */
-export function SongList({ song, onDark = false, footer }: SongListProps) {
+export function SongList({ song, onDark = false, metaTrailing }: SongListProps) {
   const [imageUrl, setImageUrl] = useState(song.thumbnailUrl);
   const [imageError, setImageError] = useState(false);
 
@@ -132,12 +132,26 @@ export function SongList({ song, onDark = false, footer }: SongListProps) {
           >
             {song.artist}
           </p>
-          {publishDate && (
-            <p className={`mt-1.5 text-xs tabular-nums ${mutedColor}`}>
-              {publishDate}
-            </p>
+          {(publishDate || metaTrailing) && (
+            <div
+              className={
+                metaTrailing
+                  ? 'mt-auto flex min-h-8 items-center gap-2 pt-1'
+                  : 'mt-1.5'
+              }
+            >
+              {publishDate && (
+                <p
+                  className={`min-w-0 truncate text-xs tabular-nums ${mutedColor}`}
+                >
+                  {publishDate}
+                </p>
+              )}
+              {metaTrailing && (
+                <div className="ml-auto shrink-0">{metaTrailing}</div>
+              )}
+            </div>
           )}
-          {footer && <div className="mt-auto pt-3">{footer}</div>}
         </div>
       </div>
     </article>

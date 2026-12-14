@@ -58,16 +58,37 @@ const MUSIC_GRID_CSS = `
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   column-gap: 1.5rem;
-  row-gap: 2.5rem;
+  row-gap: 1.5rem;
+}
+/* 카드 박스 없이 상단 구분선으로 곡을 나눈다. 첫 행은 제목 영역과 겹치지 않게 선을 뺀다. */
+.music-song-grid > * {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+.music-song-grid > *:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 @media (min-width: 640px) {
   .music-song-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .music-song-grid > *:nth-child(-n + 2) {
+    border-top: 0;
+    padding-top: 0;
+  }
 }
 @media (min-width: 1024px) and (pointer: fine) {
   .music-song-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .music-song-grid > *:nth-child(-n + 3) {
+    border-top: 0;
+    padding-top: 0;
+  }
 }
 @media (min-width: 1401px) {
   .music-song-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .music-song-grid > *:nth-child(-n + 3) {
+    border-top: 0;
+    padding-top: 0;
+  }
 }
 `;
 
@@ -161,9 +182,12 @@ function MusicSkeleton({ count }: { count: number }) {
                         <div className="min-w-0 flex-1">
                             <div className="h-4 w-4/5 animate-pulse rounded bg-[var(--surface)]" />
                             <div className="mt-2 h-3.5 w-1/2 animate-pulse rounded bg-[var(--surface)]" />
-                            <div className="mt-3 flex gap-2">
-                                <div className="h-[42px] w-[42px] animate-pulse rounded-full bg-[var(--surface)]" />
-                                <div className="h-[42px] w-[42px] animate-pulse rounded-full bg-[var(--surface)]" />
+                            <div className="mt-1 flex min-h-8 items-center justify-between gap-2 pt-1">
+                                <div className="h-3 w-16 animate-pulse rounded bg-[var(--surface)]" />
+                                <div className="flex shrink-0 gap-2">
+                                    <div className="h-8 w-8 animate-pulse rounded-full bg-[var(--surface)]" />
+                                    <div className="h-8 w-8 animate-pulse rounded-full bg-[var(--surface)]" />
+                                </div>
                             </div>
                         </div>
                     </div>
