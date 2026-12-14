@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getPlaylistTracks } from '@/services/playlistTracksService';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -9,33 +10,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Platform and Playlist ID are required' }, { status: 400 });
   }
 
+  if (platform !== 'youtube' && platform !== 'spotify') {
+    return NextResponse.json({ error: 'Unsupported platform' }, { status: 400 });
+  }
+
   try {
-    const origin = request.nextUrl.origin;
-    let apiUrl = '';
-
-    switch (platform) {
-      case 'youtube':
-        apiUrl = `${origin}/api/playlist/youtube?playlistId=${playlistId}`;
-        break;
-      case 'spotify':
-        apiUrl = `${origin}/api/playlist/spotify?playlistId=${playlistId}`;
-        break;
-      default:
-        return NextResponse.json({ error: 'Unsupported platform' }, { status: 400 });
-    }
-
-    const response = await fetch(apiUrl, {
-      next: { revalidate: 21600 } // 6시간 캐시 (하루 4번)
-    });
-
-    if (!response.ok) {
-      const errorBody = await response.text();
-      throw new Error(`Internal ${platform} API fetch failed: ${response.statusText}, Body: ${errorBody}`);
-    }
-
-    const data = await response.json();
+    const data = await getPlaylistTracks(platform, playlistId);
     return NextResponse.json(data);
-
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
     console.error(`[API PLAYLIST] Error fetching ${platform} playlist (${playlistId}):`, errorMessage);
