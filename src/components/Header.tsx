@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { LogoMark } from './LogoMark';
 import { LanguageToggle, useSiteLanguage } from './LanguageToggle';
 
 const navItems = [
@@ -49,14 +50,13 @@ export function Header() {
         {/* 로고 */}
         <Link
           href="/"
-          className="justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
+          className="flex items-center gap-2.5 justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
           aria-label="Hatsunemiku.me 홈"
         >
-          <span className="font-extrabold">Hatsune</span>
+          <LogoMark className="h-8 w-8 shrink-0" />
+          <span><span className="font-extrabold">Hatsune</span>
           <span className="font-light">miku</span>
           <span className="font-extrabold text-[#39C5BB]">.me</span>
-          <span aria-hidden className="ml-0.5 align-super text-[10px] font-bold text-[#39C5BB]">
-            ♪
           </span>
         </Link>
 

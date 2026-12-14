@@ -6,6 +6,7 @@ import { useEffect, Suspense } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { SiNaver } from "react-icons/si";
 import { LockKeyhole } from "lucide-react";
+import { LogoMark } from "@/components/LogoMark";
 
 function Spinner() {
   return (
@@ -39,8 +40,9 @@ function SignInContent() {
     <div className="site-container flex min-h-[70vh] items-center justify-center py-16">
       <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mb-8 flex flex-col items-center text-center">
-          <p className="mb-6 text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
-            Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span>
+          <p className="mb-6 flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+            <LogoMark className="h-8 w-8 shrink-0" />
+            <span>Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span></span>
           </p>
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#39C5BB]/10 ring-1 ring-[#39C5BB]/30">
             <LockKeyhole className="h-8 w-8 text-[#39C5BB]" aria-hidden />

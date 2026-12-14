@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   creator: siteConfig.author,
   
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, "/favicon.ico"],
   },
 
   openGraph: {
