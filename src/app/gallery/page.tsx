@@ -5,6 +5,7 @@ import { GalleryItem, galleryItems } from '@/data/galleryItems';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink, User, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
 
 const PAGE_SIZE = 12;
 
@@ -175,25 +176,19 @@ export default function GalleryPage() {
 
   return (
     <div className="w-full">
-      <header className="mb-10 overflow-hidden">
-        <span aria-hidden className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-6xl lg:text-7xl">
-          Gallery
-        </span>
-        <div className="relative -mt-[4.5vw] flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:-mt-6">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-neutral-50">
-              <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
-              보컬로이드 갤러리
-            </h1>
-            <p className="mt-2 text-sm text-neutral-500 sm:text-base dark:text-neutral-400">
-              보컬로이드 팬 아트를 감상하고, 멋진 아티스트들을 만나보세요.
-            </p>
-          </div>
+      <PageHeader
+        word="Gallery"
+        title="보컬로이드 갤러리"
+        description="보컬로이드 팬 아트를 감상하고, 멋진 아티스트들을 만나보세요."
+        className="mb-10"
+        titleClassName="text-neutral-900 dark:text-neutral-50"
+        descriptionClassName="mt-2 text-sm text-neutral-500 sm:text-base dark:text-neutral-400"
+        aside={
           <p className="text-sm tabular-nums text-neutral-500 dark:text-neutral-400" aria-live="polite">
             전체 {total}개 중 {ready ? displayedItems.length : 0}개
           </p>
-        </div>
-      </header>
+        }
+      />
 
       {!ready ? (
         <div className="flex gap-4" aria-hidden>

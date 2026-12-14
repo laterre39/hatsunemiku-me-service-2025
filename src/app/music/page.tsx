@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { SongCard } from '@/components/SongCard';
 import { PageNav } from '@/components/PageNav';
+import { PageHeader } from '@/components/PageHeader';
 import type { Song, Pv, WebLink } from '@/types/song';
 import { buildArtistLine } from '@/lib/artistLine';
 import { fetchRankingWithRetry } from '@/lib/rankingFetch';
@@ -255,23 +256,11 @@ export default function MusicPage() {
         <main ref={mainRef} className="scroll-mt-24">
             <style>{MUSIC_GRID_CSS}</style>
 
-            <div className="relative mb-8 overflow-hidden sm:mb-10">
-                <span
-                    aria-hidden
-                    className="outline-word block whitespace-nowrap text-[13vw] font-black uppercase sm:text-6xl lg:text-7xl"
-                >
-                    MUSIC
-                </span>
-                <div className="relative -mt-[4.5vw] sm:-mt-6">
-                    <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-                        <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
-                        보컬로이드 음악 랭킹
-                    </h1>
-                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-                        최근 발표된 보컬로이드 곡들을 대상으로, 영상 인기도를 정밀 분석하여 엄선한 인기 랭킹을 제공합니다.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                word="MUSIC"
+                title="보컬로이드 음악 랭킹"
+                description="최근 발표된 보컬로이드 곡들을 대상으로, 영상 인기도를 정밀 분석하여 엄선한 인기 랭킹을 제공합니다."
+            />
 
             {loading ? (
                 <MusicSkeleton count={pageSize} />

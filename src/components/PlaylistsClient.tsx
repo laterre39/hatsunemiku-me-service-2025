@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import PlaylistCard from '@/components/PlaylistCard';
 import FeaturedPlaylists from '@/components/FeaturedPlaylists';
 import { PageNav } from '@/components/PageNav';
+import { PageHeader } from '@/components/PageHeader';
 import { VocaPlaylist } from '@/services/playlistService';
 
 const ITEMS_PER_PAGE = 5;
@@ -23,41 +24,6 @@ function scrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'auto'
     : 'smooth';
-}
-
-function PlaylistSectionHeader({
-  word,
-  title,
-  description,
-  headingLevel,
-}: {
-  word: string;
-  title: string;
-  description?: string;
-  headingLevel: 1 | 2;
-}) {
-  const Heading = headingLevel === 1 ? 'h1' : 'h2';
-  return (
-    <div className="relative mb-8 overflow-hidden sm:mb-10">
-      <span
-        aria-hidden
-        className="outline-word block whitespace-nowrap text-[11vw] font-black uppercase sm:text-6xl lg:text-7xl"
-      >
-        {word}
-      </span>
-      <div className="relative -mt-[4vw] sm:-mt-6">
-        <Heading className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-          <span className="mr-2 inline-block h-3 w-3 rounded-full bg-miku-400 align-baseline" aria-hidden />
-          {title}
-        </Heading>
-        {description && (
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-            {description}
-          </p>
-        )}
-      </div>
-    </div>
-  );
 }
 
 export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
@@ -118,7 +84,7 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
       {/* 추천 플리 (isSlider 최대 3개) */}
       {sliderPlaylists.length > 0 && (
         <section aria-label="추천 플리">
-          <PlaylistSectionHeader
+          <PageHeader
             word="FEATURED"
             title="추천 플리"
             description="큐레이터가 골라둔 플레이리스트를 대표 트랙으로 먼저 만나보세요."
@@ -137,7 +103,7 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
         aria-label="보카로 플리"
         className={`scroll-mt-24 ${sliderPlaylists.length > 0 ? 'mt-12 sm:mt-16' : ''}`}
       >
-        <PlaylistSectionHeader
+        <PageHeader
           word="PLAYLIST"
           title="보카로 플리"
           description="취향 저격 보카로 플리, 지금 바로 들어보세요."

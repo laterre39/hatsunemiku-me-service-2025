@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Pagination from "@/components/Pagination";
+import { PageHeader } from "@/components/PageHeader";
 import { getTodayInKST } from "@/lib/dateUtils";
 import { VocaEvent } from "@/types/event";
 import {
@@ -50,14 +51,11 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
 
   return (
     <div ref={mainRef} className="scroll-mt-20">
-      <div className="mb-10">
-        <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
-          보컬로이드 이벤트
-        </h1>
-        <p className="mt-2 text-[15px] text-neutral-500 dark:text-neutral-400">
-          보컬로이드 관련 전체 이벤트 목록입니다. 예정된 이벤트부터 순서대로 안내합니다.
-        </p>
-      </div>
+      <PageHeader
+        word="EVENT"
+        title="보컬로이드 이벤트"
+        description="보컬로이드 관련 전체 이벤트 목록입니다. 예정된 이벤트부터 순서대로 안내합니다."
+      />
 
       {displayedEvents.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">

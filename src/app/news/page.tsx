@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Newspaper, Wrench, Home, Music2, ListMusic, AlertCircle } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
   title: '뉴스 서비스 점검 안내',
@@ -47,6 +48,12 @@ function PianoRollStrip() {
 export default function NewsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
+      <PageHeader
+        word="NEWS"
+        title="보컬로이드 뉴스"
+        description="하츠네 미쿠와 보컬로이드 소식을 전합니다. 현재는 서비스 점검 중입니다."
+      />
+
       <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <PianoRollStrip />
 
@@ -70,9 +77,9 @@ export default function NewsPage() {
             <NegiMark className="absolute right-2 top-2 h-7 w-7 rotate-12" />
           </div>
 
-          <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">
             뉴스 서비스 점검 안내
-          </h1>
+          </h2>
           <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-neutral-400">
             더욱 안정적이고 빠른 뉴스 제공을 위해 <br className="hidden sm:inline" />
             <strong className="font-semibold text-neutral-900 dark:text-neutral-50">데이터베이스 최적화 및 시스템 개편 작업</strong>을 진행하고 있습니다.

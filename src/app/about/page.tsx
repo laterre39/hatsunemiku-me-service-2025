@@ -10,6 +10,7 @@ import { SiNextdotjs, SiReact, SiTypescript, SiTailwindcss, SiVercel } from 'rea
 import React from 'react';
 import Image from 'next/image';
 import { specialThanksList } from '@/data/specialThanksList';
+import { PageHeader } from '@/components/PageHeader';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -131,16 +132,19 @@ function AboutSectionHead({
 export default function AboutPage() {
   return (
     <div>
-      {/* 페이지 제목: 음악 페이지와 같은 형식(밴드 없이 민트 도트+제목+설명) */}
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#111] sm:text-3xl dark:text-[#f1f1f1]">
-          <span className="mr-2 inline-block h-3 w-3 rounded-full bg-[#39c5bb] align-baseline" aria-hidden />
-          About <span className="text-[#39c5bb]">Hatsunemiku.me</span>
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed break-keep text-[#526161] dark:text-[#b3b3b3]">
-          이곳은 하츠네 미쿠와 보컬로이드 문화를 사랑하는 모든 팬들을 위한 공간입니다.
-        </p>
-      </header>
+      {/* 페이지 제목: 다른 서브페이지와 같은 형식(ABOUT 워터마크+민트 도트+제목+설명) */}
+      <PageHeader
+        word="ABOUT"
+        title={
+          <>
+            About <span className="text-[#39c5bb]">Hatsunemiku.me</span>
+          </>
+        }
+        description="이곳은 하츠네 미쿠와 보컬로이드 문화를 사랑하는 모든 팬들을 위한 공간입니다."
+        className=""
+        titleClassName="text-[#111] dark:text-[#f1f1f1]"
+        descriptionClassName="mt-2 max-w-2xl text-sm leading-relaxed break-keep text-[#526161] dark:text-[#b3b3b3]"
+      />
 
       {/* 프로젝트 소개: 리드 문장 + 2열 본문 + 하는 일 3열 */}
       <section className="pt-10 sm:pt-12" aria-labelledby="about-project-title">
