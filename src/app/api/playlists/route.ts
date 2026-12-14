@@ -39,6 +39,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
     }
 
+    // 스포티파이는 정책상 곡 조회가 막혀 신규 등록을 받지 않는다.
+    if (platform !== "youtube") {
+      return NextResponse.json({ message: "Only YouTube playlists are supported" }, { status: 400 });
+    }
+
     const lastPlaylist = await prisma.vocaPlaylist.findFirst({
       orderBy: { order: 'desc' },
     });

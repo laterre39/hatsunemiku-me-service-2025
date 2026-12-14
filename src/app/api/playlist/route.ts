@@ -10,12 +10,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Platform and Playlist ID are required' }, { status: 400 });
   }
 
-  if (platform !== 'youtube' && platform !== 'spotify') {
+  if (platform !== 'youtube') {
     return NextResponse.json({ error: 'Unsupported platform' }, { status: 400 });
   }
 
   try {
-    const data = await getPlaylistTracks(platform, playlistId);
+    const data = await getPlaylistTracks(playlistId);
     return NextResponse.json(data);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';

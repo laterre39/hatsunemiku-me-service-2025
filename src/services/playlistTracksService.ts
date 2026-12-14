@@ -15,8 +15,6 @@ export interface PlaylistTracks {
   items: PlaylistTrack[];
 }
 
-export type PlaylistPlatform = "youtube" | "spotify";
-
 // --- YouTube ---
 
 async function getYouTubePlaylist(playlistId: string): Promise<PlaylistTracks> {
@@ -80,135 +78,12 @@ async function getYouTubePlaylist(playlistId: string): Promise<PlaylistTracks> {
   };
 }
 
-// --- Spotify ---
-
-interface SpotifyImage {
-  url: string;
-}
-
-interface SpotifyArtist {
-  name: string;
-}
-
-interface SpotifyTrack {
-  id?: string;
-  name?: string;
-  // 에피소드 등 트랙이 아닌 항목은 artists/album이 없을 수 있다.
-  artists?: SpotifyArtist[];
-  album?: {
-    images?: SpotifyImage[];
-  };
-  external_urls?: {
-    spotify?: string;
-  };
-}
-
-interface SpotifyPlaylistItem {
-  // 2026-02 마이그레이션 이후 응답은 track 대신 item 필드를 쓴다.
-  item?: SpotifyTrack | null;
-  track?: SpotifyTrack | null;
-}
-
-interface SpotifyPlaylistResponse {
-  total: number;
-  next: string | null;
-  items: SpotifyPlaylistItem[];
-}
-
-async function getSpotifyToken(): Promise<string> {
-  if (!process.env.SPOTIFY_CLIENT_ID || !process.env.SPOTIFY_CLIENT_SECRET) {
-    throw new Error("SPOTIFY_CLIENT_ID/SPOTIFY_CLIENT_SECRET is not configured");
-  }
-  const response = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization:
-        "Basic " +
-        Buffer.from(
-          process.env.SPOTIFY_CLIENT_ID + ":" + process.env.SPOTIFY_CLIENT_SECRET,
-        ).toString("base64"),
-    },
-    body: "grant_type=client_credentials",
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    throw new Error(
-      `Spotify token request failed: ${response.status} ${response.statusText}`,
-    );
-  }
-  const data = await response.json();
-  return data.access_token;
-}
-
-async function getSpotifyPlaylist(playlistId: string): Promise<PlaylistTracks> {
-  const cleanPlaylistId = playlistId.split("?")[0];
-  const token = await getSpotifyToken();
-
-  let items: PlaylistTrack[] = [];
-  // 2026-02 마이그레이션으로 /tracks가 /items로 바뀌었고,
-  // 구 엔드포인트는 개발 모드 앱에서 403을 반환한다.
-  let nextUrl: string | null = `https://api.spotify.com/v1/playlists/${cleanPlaylistId}/items?limit=50`;
-  let totalResults = 0;
-  let fetchCount = 0;
-
-  while (nextUrl && fetchCount < 4) {
-    const response = await fetch(nextUrl, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Spotify API failed: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const data: SpotifyPlaylistResponse = await response.json();
-
-    if (fetchCount === 0) {
-      totalResults = data.total;
-    }
-
-    const fetchedItems: PlaylistTrack[] = (data.items ?? [])
-      .map((entry: SpotifyPlaylistItem) => {
-        const track = entry.item ?? entry.track;
-        // 삭제된 곡·에피소드 등 표시할 수 없는 항목은 건너뛴다.
-        if (!track?.id || !track.name) return null;
-        return {
-          id: track.id,
-          title: track.name,
-          artist:
-            track.artists?.map((artist) => artist.name).join(", ") || "",
-          thumbnail: track.album?.images?.[0]?.url || "",
-          url: track.external_urls?.spotify || "",
-        };
-      })
-      .filter((track): track is PlaylistTrack => track !== null);
-
-    items = [...items, ...fetchedItems];
-    nextUrl = data.next;
-    fetchCount++;
-  }
-
-  return {
-    totalResults,
-    items,
-  };
-}
-
 // --- 캐시 래퍼 ---
 // 예전에는 /api/playlist가 자기 자신의 하위 라우트를 fetch(revalidate)로
 // 호출해 캐시했는데, 프리뷰 Deployment Protection에 내부 호출이 막혔다.
 // unstable_cache로 같은 6시간 캐시를 직접 건다. throw된 실패는 캐시되지 않는다.
 export const getPlaylistTracks = unstable_cache(
-  async (platform: PlaylistPlatform, playlistId: string): Promise<PlaylistTracks> => {
-    switch (platform) {
-      case "youtube":
-        return getYouTubePlaylist(playlistId);
-      case "spotify":
-        return getSpotifyPlaylist(playlistId);
-    }
-  },
+  async (playlistId: string): Promise<PlaylistTracks> => getYouTubePlaylist(playlistId),
   ["playlist-tracks"],
   {
     revalidate: 21600, // 6시간 캐시 (하루 4번)

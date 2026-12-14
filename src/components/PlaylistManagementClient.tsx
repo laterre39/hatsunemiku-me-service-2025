@@ -94,7 +94,12 @@ function SortableRow({ playlist, selectedIds, handleSelectOne, openModal }: {
       </td>
       <td className="px-6 py-4 text-left">
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-white">{playlist.name}</span>
+          <span className="flex items-center gap-2">
+            <span className="text-sm font-medium text-white">{playlist.name}</span>
+            {playlist.platform !== 'youtube' && (
+              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">공개 미표시</span>
+            )}
+          </span>
           <span className="text-xs text-gray-400 font-mono">{playlist.playlist_id}</span>
         </div>
       </td>
@@ -224,8 +229,8 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
     e.preventDefault();
     if (loading) return;
 
-    if (formData.isSlider) {
-      const currentSliderCount = playlists.filter(p => p.is_slider).length;
+    if (formData.isSlider && formData.platform === 'youtube') {
+      const currentSliderCount = playlists.filter(p => p.is_slider && p.platform === 'youtube').length;
       const isTurningOn = currentPlaylist ? !currentPlaylist.is_slider : true;
 
       if (isTurningOn && currentSliderCount >= 3) {
@@ -456,19 +461,12 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                     <FaYoutube className="text-xl" />
                     <span>YouTube</span>
                   </label>
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.platform === 'spotify' ? 'border-green-500 bg-green-500/10 text-white' : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/10'}`}>
-                    <input
-                      type="radio"
-                      name="platform"
-                      value="spotify"
-                      checked={formData.platform === 'spotify'}
-                      onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-                      className="hidden"
-                    />
-                    <FaSpotify className="text-xl" />
-                    <span>Spotify</span>
-                  </label>
                 </div>
+                {formData.platform !== 'youtube' && (
+                  <p className="mt-2 text-xs text-amber-400">
+                    스포티파이 항목은 정책상 곡 조회가 막혀 공개 페이지에 표시되지 않습니다. 값을 유지한 채 수정할 수 있고, YouTube를 선택하면 전환됩니다.
+                  </p>
+                )}
               </div>
 
               <div>

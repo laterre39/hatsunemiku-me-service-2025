@@ -13,7 +13,7 @@ import {
   Star,
   TriangleAlert,
 } from 'lucide-react';
-import { FaSpotify, FaYoutube } from 'react-icons/fa';
+import { FaYoutube } from 'react-icons/fa';
 import { characterColor } from './characterColors';
 import {
   PLAYLIST_BADGE,
@@ -26,7 +26,7 @@ import {
 
 interface PlaylistCardProps {
   playlistId: string;
-  platform: 'youtube' | 'spotify';
+  platform: 'youtube';
   playlistTitle: string;
   description?: string;
   creator?: string;
@@ -104,13 +104,10 @@ export default function PlaylistCard({
     );
   }
 
-  const PlatformIcon = platform === 'youtube' ? FaYoutube : FaSpotify;
-  const platformName = platform === 'youtube' ? 'YouTube' : 'Spotify';
-  const iconColor = platform === 'youtube' ? 'text-[#ff0033]' : 'text-[#1db954]';
-  const playlistUrl =
-    platform === 'youtube'
-      ? `https://www.youtube.com/playlist?list=${playlistId}`
-      : `https://open.spotify.com/playlist/${playlistId}`;
+  const PlatformIcon = FaYoutube;
+  const platformName = 'YouTube';
+  const iconColor = 'text-[#ff0033]';
+  const playlistUrl = `https://www.youtube.com/playlist?list=${playlistId}`;
   const trackListId = `playlist-tracks-${platform}-${playlistId}`;
 
   return (

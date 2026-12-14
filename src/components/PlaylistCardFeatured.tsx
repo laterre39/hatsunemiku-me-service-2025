@@ -17,7 +17,7 @@ const STAGGER_MS = 1300;
 
 interface PlaylistCardFeaturedProps {
   playlistId: string;
-  platform: 'youtube' | 'spotify';
+  platform: 'youtube';
   playlistTitle: string;
   description?: string;
   creator?: string;

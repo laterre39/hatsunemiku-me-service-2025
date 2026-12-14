@@ -40,7 +40,7 @@ export const PLAYLIST_SKELETON_BLOCK =
  * 대표 트랙은 featuredTrackIndices가 있으면 그 곡들, 없으면 앞 5곡.
  */
 export function usePlaylistTracks(
-  platform: 'youtube' | 'spotify',
+  platform: 'youtube',
   playlistId: string,
   featuredTrackIndices?: number[],
 ) {
