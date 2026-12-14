@@ -1,3 +1,17 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Hatsunemiku.me' },
+  description:
+    '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
+  openGraph: {
+    title: 'Hatsunemiku.me',
+    description:
+      '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
+    url: 'https://hatsunemiku.me',
+  },
+};
+
 import { YouTubeSlider } from '@/components/YouTubeSlider';
 import { MikuIntroduction } from '@/components/MikuIntroduction';
 import { EventSchedule } from '@/components/EventSchedule';

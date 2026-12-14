@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Event',
   description: '하츠네 미쿠와 보컬로이드 관련 최신 이벤트 정보를 확인하세요!',
   openGraph: {
-    title: 'Event | HATSUNEMIKU.ME',
+    title: 'Event | Hatsunemiku.me',
     description: '하츠네 미쿠와 보컬로이드 관련 최신 이벤트 정보를 확인하세요!',
     url: 'https://hatsunemiku.me/event',
   },
