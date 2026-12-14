@@ -78,17 +78,17 @@ const projectDoes = [
   {
     title: '음악을 모으다',
     color: '#39c5bb',
-    body: '커뮤니티 추천곡과 신곡·전체 랭킹으로 지금 들을 곡을 찾습니다.',
+    body: '오늘의 추천곡과 신곡·명곡 랭킹, 유튜브 플레이리스트로 지금 들을 곡을 찾습니다.',
   },
   {
-    title: '소식을 전하다',
+    title: '일정을 전하다',
     color: '#f2c94c',
-    body: '이벤트 일정과 공식 뉴스를 놓치지 않게 정리합니다.',
+    body: '다가오는 보컬로이드 이벤트와 캐릭터 생일을 놓치지 않게 정리합니다.',
   },
   {
     title: '팬을 잇다',
     color: '#ff7aa8',
-    body: '플레이리스트와 갤러리, 커뮤니티 링크로 팬끼리 이어집니다.',
+    body: '커뮤니티 링크와 갤러리로 같은 취향의 팬들이 모일 자리를 만듭니다.',
   },
 ];
 
@@ -112,16 +112,21 @@ function AboutSectionHead({
       >
         {word}
       </span>
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span aria-hidden className="text-[13px] font-extrabold tabular-nums tracking-[0.02em] text-[#0b6e66] dark:text-[#39c5bb]">
+      <div className="flex min-w-0 flex-nowrap items-baseline gap-x-3">
+        <span
+          aria-hidden
+          className="shrink-0 text-[13px] font-extrabold whitespace-nowrap tabular-nums tracking-[0.02em] text-[#0b6e66] dark:text-[#39c5bb]"
+        >
           {no}
           <span className="ml-1.5 text-xs text-[#39c5bb]">♪</span>
         </span>
-        <h2 className="text-[clamp(1.375rem,3vw,1.75rem)] font-extrabold tracking-[-0.035em] text-[#111] dark:text-[#f1f1f1]">
+        <h2 className="shrink-0 text-[clamp(1.375rem,3vw,1.75rem)] font-extrabold whitespace-nowrap tracking-[-0.035em] text-[#111] dark:text-[#f1f1f1]">
           {title}
         </h2>
         {description && (
-          <span className="hidden text-[13px] text-[#526161] sm:inline dark:text-[#b3b3b3]">{description}</span>
+          <span className="hidden text-[13px] whitespace-nowrap text-[#526161] md:inline dark:text-[#b3b3b3]">
+            {description}
+          </span>
         )}
       </div>
       <span aria-hidden className="absolute -bottom-[2px] left-0 h-[3px] w-11 bg-[#39c5bb]" />
@@ -149,19 +154,24 @@ export default function AboutPage() {
       {/* 프로젝트 소개: 리드 문장 + 2열 본문 + 하는 일 3열 */}
       <section className="pt-10 sm:pt-12" aria-labelledby="about-project-title">
         <div id="about-project-title">
-          <AboutSectionHead no="01" word="Project" title="프로젝트 소개" description="추천곡부터 이벤트까지, 한곳에" />
+          <AboutSectionHead no="01" word="Project" title="프로젝트 소개" description="추천곡부터 이벤트까지, 한곳에서" />
         </div>
         <div className="mt-7">
-          <p className="max-w-[54rem] text-[19px] leading-[1.65] font-extrabold tracking-[-0.015em] break-keep text-[#111] md:text-[22px] dark:text-[#f1f1f1]">
+          <p className="max-w-[54rem] text-[19px] leading-[1.65] font-extrabold tracking-[-0.015em] break-keep text-balance text-[#111] md:text-[22px] dark:text-[#f1f1f1]">
             <strong className="text-[#0b6e66] dark:text-[#39c5bb]">Hatsunemiku.me</strong>는 하츠네 미쿠와
             보컬로이드 음악을 사랑하는 팬들을 위한 비영리 팬 프로젝트입니다.
           </p>
-          <div className="mt-5 grid gap-3.5 text-[15px] leading-[1.85] break-keep text-[#333] min-[900px]:grid-cols-2 min-[900px]:gap-x-12 dark:text-[#e5e5e5]">
+          <div className="mt-5 grid gap-4 text-[15px] leading-[1.85] break-keep text-pretty text-[#333] min-[900px]:grid-cols-2 min-[900px]:gap-x-12 dark:text-[#e5e5e5]">
             <p>
-              흩어져 있는 다양한 정보를 한곳에 모아 한국 팬들이 보다 쉽고 깊이 있게 보컬로이드 문화를 즐길 수
-              있도록 돕는 것을 목표로 하고 있습니다.
+              보컬로이드 정보는 유튜브와 니코니코, 각 커뮤니티에 흩어져 있어 처음 접하는 팬에게는 어디서부터
+              봐야 할지 막막할 수 있습니다. 이곳은 그 정보들을 한국 팬이 한곳에서 확인할 수 있게 모으는 것을
+              목표로 합니다.
             </p>
-            <p>앞으로의 활동 많은 기대 부탁드립니다.</p>
+            <p>
+              오늘의 추천곡과 신곡·명곡 랭킹으로 들을 곡을 찾고, 큐레이션한 유튜브 플레이리스트와 다가오는
+              이벤트·보컬로이드 생일 일정을 확인할 수 있습니다. 커뮤니티 링크와 갤러리까지, 좋아하는 마음을
+              이어갈 자리를 조금씩 넓혀가고 있습니다.
+            </p>
           </div>
           <ul className="mt-9 grid border-t border-[#d8e0e0] min-[820px]:grid-cols-3 min-[820px]:border-t-0 dark:border-[#2c2c2c]">
             {projectDoes.map((item, index) => (
