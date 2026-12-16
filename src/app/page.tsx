@@ -94,7 +94,7 @@ export default async function Home() {
         />
       </div>
 
-      {/* 큐레이터 앨범: 메인 노출 앨범이 있을 때만 표시 */}
+      {/* 큐레이터 앨범: 추천 노출 앨범이 있을 때만 표시 */}
       {featuredAlbums.length > 0 && (
         <section>
           <div className="site-container py-12 md:py-16">

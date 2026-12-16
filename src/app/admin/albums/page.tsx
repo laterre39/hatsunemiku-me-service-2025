@@ -54,7 +54,7 @@ export default async function AlbumManagementPage() {
               앨범 관리
             </h1>
             <p className="mt-2 text-gray-400">
-              VocaDB 앨범 큐레이션 (코멘트·메인 노출)
+              VocaDB 앨범 큐레이션 (코멘트·추천 노출)
             </p>
           </div>
           <div className="flex items-center gap-3">

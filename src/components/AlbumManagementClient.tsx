@@ -166,7 +166,7 @@ export default function AlbumManagementClient({
               <th className="px-4 py-3 font-medium">순서</th>
               <th className="px-4 py-3 font-medium">VocaDB ID</th>
               <th className="px-4 py-3 font-medium">추천 코멘트</th>
-              <th className="px-4 py-3 text-center font-medium">메인 노출</th>
+              <th className="px-4 py-3 text-center font-medium">추천 노출</th>
               <th className="px-4 py-3 text-center font-medium">관리</th>
             </tr>
           </thead>
@@ -202,7 +202,7 @@ export default function AlbumManagementClient({
                         ? "bg-green-500/10 text-green-400"
                         : "bg-gray-500/10 text-gray-400"
                     }`}
-                    title="메인 노출 토글"
+                    title="추천 노출 토글"
                   >
                     {album.is_featured ? "ON" : "OFF"}
                   </button>
@@ -336,7 +336,7 @@ export default function AlbumManagementClient({
                   onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))}
                   className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB]"
                 />
-                메인 위젯 노출
+                추천 노출
               </label>
               <label className="flex items-center gap-2 text-sm text-gray-300">
                 순서
