@@ -100,7 +100,7 @@ export default async function Home() {
             <Reveal>
               <SectionHeader
                 word="ALBUMS"
-                title="큐레이터 앨범"
+                title="추천 앨범"
                 description="엄선한 보카로 앨범을 소개합니다"
               />
               <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">

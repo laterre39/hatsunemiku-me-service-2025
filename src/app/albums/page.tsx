@@ -27,40 +27,88 @@ export default async function AlbumsPage() {
       />
 
       {featured.length > 0 && (
-        <section aria-label="엄선 앨범" className="mb-10 rounded-2xl bg-[#e9f7f5] p-5 sm:p-7 dark:bg-[#0d2422]">
+        <section aria-label="추천 앨범" className="mb-12">
           <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0b6e66] dark:text-[#39c5bb]">
             CURATOR&apos;S PICK
           </p>
-          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[var(--ink)]">
-            엄선 앨범
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--ink)]">
+            추천 앨범
           </h2>
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
-            {featured.map((album) => (
-              <li key={album.id}>
-                <a href={`#album-${album.vocadbId}`} className="group block">
-                  {album.coverUrl ? (
-                    <Image
-                      src={album.coverUrl}
-                      alt={`${album.name} 커버`}
-                      width={480}
-                      height={480}
-                      className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
-                    />
-                  ) : (
-                    <div aria-hidden className="flex aspect-square w-full items-center justify-center rounded-xl bg-white text-3xl font-black text-[#0b6e66] dark:bg-[#1c1c1c] dark:text-[#39c5bb]">
-                      ♪
-                    </div>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {featured[0] && (
+              <a
+                href={`#album-${featured[0].vocadbId}`}
+                className="group relative block overflow-hidden rounded-2xl ring-1 ring-black/10 dark:ring-white/10"
+              >
+                {featured[0].coverUrl ? (
+                  <Image
+                    src={featured[0].coverUrl}
+                    alt={`${featured[0].name} 커버`}
+                    width={720}
+                    height={720}
+                    className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] md:aspect-auto md:h-full md:min-h-[22rem]"
+                  />
+                ) : (
+                  <div aria-hidden className="flex aspect-[4/3] w-full items-center justify-center bg-[#e9f7f5] text-5xl font-black text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]">
+                    ♪
+                  </div>
+                )}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+                  <span className="block truncate text-xl font-extrabold tracking-tight">
+                    {featured[0].name}
+                  </span>
+                  <span className="mt-1 block truncate text-sm text-white/85">
+                    {featured[0].artistString}
+                    {featured[0].releaseYear ? ` · ${featured[0].releaseYear}` : ''}
+                  </span>
+                  {featured[0].comment && (
+                    <span className="mt-2 line-clamp-2 block text-sm leading-relaxed break-keep text-white/90">
+                      {featured[0].comment}
+                    </span>
                   )}
-                  <p className="mt-3 truncate text-[15px] font-extrabold tracking-tight text-[var(--ink)]">
-                    {album.name}
-                  </p>
-                  <p className="mt-0.5 truncate text-[13px] text-[var(--muted)]">
-                    {album.artistString}
-                  </p>
-                </a>
-              </li>
-            ))}
-          </ul>
+                </span>
+              </a>
+            )}
+            <ul className="flex flex-col divide-y divide-[var(--line)]">
+              {featured.slice(1).map((album) => (
+                <li key={album.id} className="flex-1">
+                  <a
+                    href={`#album-${album.vocadbId}`}
+                    className="group flex h-full items-center gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    {album.coverUrl ? (
+                      <Image
+                        src={album.coverUrl}
+                        alt={`${album.name} 커버`}
+                        width={240}
+                        height={240}
+                        className="aspect-square w-24 shrink-0 rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-0.5 sm:w-28 dark:ring-white/10"
+                      />
+                    ) : (
+                      <div aria-hidden className="flex aspect-square w-24 shrink-0 items-center justify-center rounded-xl bg-[#e9f7f5] text-2xl font-black text-[#0b6e66] sm:w-28 dark:bg-[#0d2422] dark:text-[#39c5bb]">
+                        ♪
+                      </div>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-base font-extrabold tracking-tight text-[var(--ink)]">
+                        {album.name}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[13px] text-[var(--muted)]">
+                        {album.artistString}
+                        {album.releaseYear ? ` · ${album.releaseYear}` : ''}
+                      </span>
+                      {album.comment && (
+                        <span className="mt-1.5 line-clamp-2 block text-[13px] leading-relaxed break-keep text-[var(--muted)]">
+                          {album.comment}
+                        </span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
