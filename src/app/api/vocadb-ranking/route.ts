@@ -5,6 +5,10 @@ import { getPreviousRanks } from '@/services/rankingSnapshotService';
 // Revalidate at most every 6 hours
 export const revalidate = 21600;
 
+// VocaDB 앞단 Cloudflare가 미국 리전(iad1/pdx1) 함수 IP에 403 챌린지를
+// 걸어 프로덕션 랭킹이 실패했다. 챌린지가 없는 서울 리전으로 고정한다.
+export const preferredRegion = 'icn1';
+
 /**
  * period 파라미터:
  * - (기본값) / "recent": 최근 90일(2160시간) 신곡 랭킹 — 기존 호출 호환

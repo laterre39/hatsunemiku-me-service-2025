@@ -50,16 +50,42 @@ export async function fetchVocaDbRanking(
   apiUrl.searchParams.append('fields', 'Artists, PVs, WebLinks');
   apiUrl.searchParams.append('maxResults', '150');
 
-  const response = await fetch(apiUrl.toString(), {
-    headers: { Accept: 'application/json' },
-    next: { revalidate: 21600 },
-  });
+  // VocaDB 앞단 Cloudflare가 일부 데이터센터 IP(iad1/pdx1 등)에
+  // 403 챌린지를 거는 경우가 있어, 식별 가능한 UA를 보내고
+  // 403/429/5xx·네트워크 오류 시 캐시를 우회해 한 번 재시도한다.
+  const headers = {
+    Accept: 'application/json',
+    'User-Agent': 'hatsunemiku.me/1.0 (+https://hatsunemiku.me)',
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(apiUrl.toString(), {
+      headers,
+      next: { revalidate: 21600 },
+    });
+    if (response.status === 403 || response.status === 429 || response.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      response = await fetch(apiUrl.toString(), {
+        headers,
+        cache: 'no-store',
+      });
+    }
+  } catch (error) {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    response = await fetch(apiUrl.toString(), {
+      headers,
+      cache: 'no-store',
+    }).catch(() => {
+      throw error;
+    });
+  }
 
   if (!response.ok) {
     const errorBody = await response.text();
     console.error(
       `VocaDB API Error: ${response.status} ${response.statusText}`,
-      errorBody,
+      errorBody.slice(0, 500),
     );
     throw new Error(`Failed to fetch from VocaDB: ${response.statusText}`);
   }
