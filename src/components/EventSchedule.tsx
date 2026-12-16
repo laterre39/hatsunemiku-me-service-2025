@@ -66,19 +66,30 @@ function barcode(e: NormalizedEvent) {
  * 테두리는 전 방향 균일하게, 날짜는 고정 너비 열(모바일에서는 상단 스트립).
  */
 export function EventTicket({
-  event, today, onOpen,
+  event, today, onOpen, pageVariant = false,
 }: {
   event: NormalizedEvent;
   index?: number;
   today: Date;
   onOpen: (event: NormalizedEvent) => void;
+  /** 이벤트 페이지 전용 D-day 칩 색상 (메인 위젯은 기본값 유지) */
+  pageVariant?: boolean;
 }) {
   const { status, isOngoing, isPast } = eventStatus(event, today);
+  const diffDays = Math.ceil(
+    (event.startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+  );
   const stampClass = isPast
     ? 'border-dashed border-neutral-400 bg-transparent text-neutral-500 dark:border-neutral-500'
-    : isOngoing || status === 'D-DAY'
-      ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
-      : 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]';
+    : pageVariant
+      ? isOngoing || status === 'D-DAY'
+        ? 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]'
+        : diffDays <= 7
+          ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
+          : 'border-[#39C5BB] bg-[var(--mint-band)] text-[#0b6e66] dark:text-[#39C5BB]'
+      : isOngoing || status === 'D-DAY'
+        ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
+        : 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]';
   return (
     <li onClick={() => onOpen(event)}
       className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_#39C5BB] hover:-translate-y-0.5 hover:shadow-[8px_9px_0_#FF7BAC] dark:shadow-[6px_6px_0_#177e75] dark:hover:shadow-[8px_9px_0_#a83a63]'}`}>
