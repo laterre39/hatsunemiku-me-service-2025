@@ -22,10 +22,10 @@ export function RankingComponent({
         <div className="mt-8 flex justify-end">
           <Link
             href="/music"
-            className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-5 py-2.5 text-sm font-bold transition-colors ${
               onDark
                 ? 'border-white/40 text-white hover:border-miku-400 hover:text-miku-300'
-                : 'border-neutral-300 text-neutral-800 hover:border-miku-400 hover:text-miku-600 dark:border-[#2c2c2c] dark:text-neutral-100 dark:hover:text-miku-400'
+                : 'border-neutral-300 text-neutral-800 hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-100 dark:hover:text-miku-400'
             }`}
           >
             신곡 랭킹 보기

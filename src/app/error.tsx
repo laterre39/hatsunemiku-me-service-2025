@@ -17,7 +17,7 @@ export default function Error({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-1 ring-red-500/20">
+      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-[1.5px] ring-red-500/20">
         <AlertTriangle className="h-16 w-16 text-red-400" />
       </div>
       <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">오류가 발생했습니다</h1>
@@ -28,7 +28,7 @@ export default function Error({
       <div className="flex gap-4">
         <button
           onClick={reset}
-          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--mint-band)]"
+          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] ring-[1.5px] ring-[var(--line)] transition-colors hover:bg-[var(--mint-band)]"
         >
           <RefreshCcw size={18} />
           다시 시도

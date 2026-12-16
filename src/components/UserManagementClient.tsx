@@ -156,7 +156,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <table className="min-w-full divide-y divide-[var(--line)] text-center">
           <thead className="bg-[var(--surface)]">
             <tr>
@@ -235,7 +235,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
       {/* Role Update Modal */}
       {isRoleModalOpen && currentUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 역할 수정
@@ -254,7 +254,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
                 {['USER', 'STAFF', 'ADMIN'].map((role) => (
                   <label
                     key={role}
-                    className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition-all ${
+                    className={`flex items-center justify-between rounded-xl border-[1.5px] p-3 cursor-pointer transition-all ${
                       selectedRole === role
                         ? 'border-[#39C5BB] bg-[#39C5BB]/10'
                         : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--mint-band)]'
@@ -302,7 +302,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
       {/* Whitelist Management Modal */}
       {isWhitelistModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-4xl rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-4xl rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 화이트리스트 관리

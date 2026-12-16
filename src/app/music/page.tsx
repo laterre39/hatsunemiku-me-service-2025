@@ -293,7 +293,7 @@ export default function MusicPage() {
             {loading ? (
                 <MusicSkeleton count={pageSize} />
             ) : error ? (
-                <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--line)] px-4 py-10 text-center">
+                <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-[var(--line)] px-4 py-10 text-center">
                     <TriangleAlert className="mb-2 h-7 w-7 text-miku-pink" aria-hidden />
                     <p className="font-bold text-[var(--ink)]">랭킹을 불러오지 못했습니다</p>
                     <p className="mt-1 text-sm text-[var(--muted)]">
@@ -302,13 +302,13 @@ export default function MusicPage() {
                     <button
                         type="button"
                         onClick={fetchSongs}
-                        className="mt-4 min-h-11 rounded-full border border-miku-400 px-5 py-2 text-sm font-bold text-miku-600 transition-colors hover:bg-miku-400 hover:text-neutral-900 dark:text-miku-400"
+                        className="mt-4 min-h-11 rounded-full border-[1.5px] border-miku-400 px-5 py-2 text-sm font-bold text-miku-600 transition-colors hover:bg-miku-400 hover:text-neutral-900 dark:text-miku-400"
                     >
                         다시 시도
                     </button>
                 </div>
             ) : songs.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-16 text-center text-sm text-[var(--muted)]">
+                <p className="rounded-2xl border-[1.5px] border-dashed border-[var(--line)] px-4 py-16 text-center text-sm text-[var(--muted)]">
                     표시할 랭킹 곡이 없습니다.
                 </p>
             ) : (

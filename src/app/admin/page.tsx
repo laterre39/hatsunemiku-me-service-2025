@@ -58,12 +58,12 @@ export default async function AdminDashboard() {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#39C5BB] ${item.size}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#39C5BB] ${item.size}`}
             >
 
               {/* 아이콘 (좌측 상단) */}
               <div className="relative z-10 mb-4">
-                <div className={`inline-flex rounded-xl ${item.bg} p-2.5 ring-1 ${item.border} transition-transform duration-300 group-hover:scale-105`}>
+                <div className={`inline-flex rounded-xl ${item.bg} p-2.5 ring-[1.5px] ${item.border} transition-transform duration-300 group-hover:scale-105`}>
                   <item.icon className={`h-6 w-6 ${item.color}`} />
                 </div>
               </div>

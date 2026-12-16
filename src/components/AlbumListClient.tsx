@@ -110,7 +110,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
                   alt={`${album.name} 커버`}
                   width={280}
                   height={280}
-                  className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/10"
+                  className="aspect-square w-full rounded-xl object-cover ring-[1.5px] ring-black/10 dark:ring-white/10"
                 />
               ) : (
                 <div
@@ -156,7 +156,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-[#39c5bb] hover:text-[#0b6e66] dark:hover:text-[#39c5bb]"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-[#39c5bb] hover:text-[#0b6e66] dark:hover:text-[#39c5bb]"
                       >
                         {link.description}
                         <ExternalLink size={13} aria-hidden />

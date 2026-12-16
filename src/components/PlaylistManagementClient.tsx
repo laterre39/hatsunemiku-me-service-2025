@@ -373,7 +373,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -433,7 +433,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentPlaylist ? "플레이리스트 수정" : "플레이리스트 추가"}
@@ -449,7 +449,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                   플랫폼
                 </label>
                 <div className="flex gap-4">
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.platform === 'youtube' ? 'border-red-500 bg-red-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-[1.5px] cursor-pointer transition-all ${formData.platform === 'youtube' ? 'border-red-500 bg-red-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="platform"
@@ -477,7 +477,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                   type="text"
                   value={formData.playlistId}
                   onChange={(e) => setFormData({ ...formData, playlistId: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="예: PL4DYOoQTb3ib..."
                   required
                 />
@@ -491,7 +491,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="플레이리스트 제목"
                   required
                 />
@@ -505,7 +505,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                   type="text"
                   value={formData.creator}
                   onChange={(e) => setFormData({ ...formData, creator: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="제작자 이름"
                 />
               </div>
@@ -517,13 +517,13 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={3}
                   placeholder="플레이리스트 설명"
                 />
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+              <div className="flex items-center gap-3 p-3 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)]">
                 <input
                   type="checkbox"
                   id="isSlider"

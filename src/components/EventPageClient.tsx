@@ -36,7 +36,7 @@ function CalendarSubscribeButton() {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-miku-400 hover:bg-[var(--mint-band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400"
+      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-miku-400 hover:bg-[var(--mint-band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400"
       aria-label="이벤트와 생일 캘린더 구독 링크 복사"
     >
       {copied ? (
@@ -93,7 +93,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
       />
 
       {displayedEvents.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+        <p className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400">
           등록된 이벤트가 없습니다.
         </p>
       ) : (

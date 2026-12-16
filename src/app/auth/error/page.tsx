@@ -25,7 +25,7 @@ function AuthErrorContent() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-1 ring-red-500/20">
+      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-[1.5px] ring-red-500/20">
         <AlertCircle className="h-16 w-16 text-red-400" />
       </div>
       <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">{title}</h1>
@@ -34,7 +34,7 @@ function AuthErrorContent() {
       <div className="flex gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] ring-1 ring-[var(--line)] transition-colors hover:bg-[var(--mint-band)]"
+          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] ring-[1.5px] ring-[var(--line)] transition-colors hover:bg-[var(--mint-band)]"
         >
           <Home size={18} />
           홈으로

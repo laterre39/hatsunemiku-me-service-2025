@@ -296,10 +296,10 @@ export function VocaDbRanking({
   if (error) {
     return (
       <div
-        className={`flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-10 text-center ${
+        className={`flex min-h-[200px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed px-4 py-10 text-center ${
           onDark
             ? 'border-white/25 text-teal-50'
-            : 'border-neutral-300 text-neutral-700 dark:border-[#2c2c2c] dark:text-neutral-200'
+            : 'border-neutral-300 text-neutral-700 dark:border-[#3a3a3a] dark:text-neutral-200'
         }`}
       >
         <TriangleAlert className="mb-2 h-7 w-7 text-[#FF7BAC]" aria-hidden />
@@ -314,7 +314,7 @@ export function VocaDbRanking({
         <button
           type="button"
           onClick={fetchSongs}
-          className="mt-4 rounded-full border border-[#39C5BB] px-4 py-2 text-sm font-bold text-[#1f7a73] transition-colors hover:bg-[#39C5BB] hover:text-neutral-900 dark:text-[#39C5BB]"
+          className="mt-4 rounded-full border-[1.5px] border-[#39C5BB] px-4 py-2 text-sm font-bold text-[#1f7a73] transition-colors hover:bg-[#39C5BB] hover:text-neutral-900 dark:text-[#39C5BB]"
         >
           다시 시도
         </button>
@@ -325,10 +325,10 @@ export function VocaDbRanking({
   if (songs.length === 0) {
     return (
       <p
-        className={`rounded-2xl border border-dashed px-4 py-16 text-center text-sm ${
+        className={`rounded-2xl border-[1.5px] border-dashed px-4 py-16 text-center text-sm ${
           onDark
             ? 'border-white/25 text-teal-100/60'
-            : 'border-neutral-300 text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400'
+            : 'border-neutral-300 text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400'
         }`}
       >
         표시할 랭킹 곡이 없습니다.

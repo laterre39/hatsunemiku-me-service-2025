@@ -35,7 +35,7 @@ export default async function AlbumsPage() {
             {featured[0] && (
               <a
                 href={`#album-${featured[0].vocadbId}`}
-                className="group relative block overflow-hidden rounded-2xl ring-1 ring-black/10 dark:ring-white/10"
+                className="group relative block overflow-hidden rounded-2xl ring-[1.5px] ring-black/10 dark:ring-white/10"
               >
                 {featured[0].coverUrl ? (
                   <Image
@@ -77,7 +77,7 @@ export default async function AlbumsPage() {
                         alt={`${album.name} 커버`}
                         width={360}
                         height={360}
-                        className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
+                        className="aspect-square w-full rounded-xl object-cover ring-[1.5px] ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
                       />
                     ) : (
                       <div aria-hidden className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#e9f7f5] text-3xl font-black text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]">

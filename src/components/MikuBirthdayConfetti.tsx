@@ -126,7 +126,7 @@ export function MikuBirthdayConfetti({
         role="dialog"
         aria-modal="true"
         aria-label={`오늘은 ${birthdayVocaloids.map((v) => v.name).join(', ')}의 생일입니다`}
-        className="relative w-full max-w-md border border-neutral-200 bg-white p-8 text-center shadow-2xl dark:border-[#2c2c2c] dark:bg-[#1c1c1c]"
+        className="relative w-full max-w-md border-[1.5px] border-neutral-300 bg-white p-8 text-center shadow-2xl dark:border-[#3a3a3a] dark:bg-[#1c1c1c]"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden className="mb-4 flex justify-center gap-1.5">
@@ -158,7 +158,7 @@ export function MikuBirthdayConfetti({
           <button
             type="button"
             onClick={handleStopShowing}
-            className="border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#2c2c2c] dark:text-neutral-300 dark:hover:text-miku-400"
+            className="border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-300 dark:hover:text-miku-400"
           >
             오늘 하루 그만보기
           </button>

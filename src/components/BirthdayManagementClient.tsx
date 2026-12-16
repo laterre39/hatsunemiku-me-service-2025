@@ -158,7 +158,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <table className="min-w-full divide-y divide-[var(--line)] text-center">
           <thead className="bg-[var(--surface)]">
             <tr>
@@ -212,7 +212,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                 <td className="px-6 py-4 text-center">
                   <div className="flex justify-center items-center gap-2">
                     <div 
-                      className="w-6 h-6 rounded-full border border-[var(--line)]"
+                      className="w-6 h-6 rounded-full border-[1.5px] border-[var(--line)]"
                       style={{ backgroundColor: birthday.color }}
                     />
                     <span className="text-xs text-[var(--muted)] font-mono">{birthday.color}</span>
@@ -236,7 +236,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentBirthday ? "생일 정보 수정" : "생일 정보 추가"}
@@ -255,7 +255,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="캐릭터 이름"
                   required
                 />
@@ -269,7 +269,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   required
                 />
               </div>
@@ -289,7 +289,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                     type="text"
                     value={formData.color}
                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all font-mono"
+                    className="flex-1 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all font-mono"
                     placeholder="#000000"
                     required
                   />

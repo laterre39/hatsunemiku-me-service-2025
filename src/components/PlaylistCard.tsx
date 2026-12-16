@@ -184,14 +184,14 @@ export default function PlaylistCard({
           ))}
         </div>
       ) : (
-        <p className="mt-4 rounded-2xl border border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+        <p className="mt-4 rounded-2xl border-[1.5px] border-dashed border-[var(--line)] px-4 py-8 text-center text-sm text-[var(--muted)]">
           표시할 트랙이 없습니다.
         </p>
       )}
 
       {/* Curator's Note (썸네일 아래) */}
       {description && (
-        <div className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 sm:p-5">
+        <div className="mt-6 rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-4 sm:p-5">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-miku-600 dark:text-miku-400">
             <MessageSquareQuote className="h-4 w-4" aria-hidden />
             Curator&#39;s Note

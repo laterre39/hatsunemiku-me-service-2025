@@ -33,7 +33,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
       aria-pressed={isDark ?? undefined}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-neutral-300 dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-600 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-neutral-300 dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
     >
       {isDark ? (
         <Sun className="h-5 w-5" aria-hidden />

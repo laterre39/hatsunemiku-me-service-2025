@@ -160,11 +160,11 @@ export function EventModal({
             </div>
             {event.comment && <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.8] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">{event.comment}</p>}
             <dl className="mt-[1.375rem]">
-              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#2c2c2c]">
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#3a3a3a]">
                 <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[#526161] dark:text-[#b3b3b3]">기간</dt>
                 <dd className="text-[14.5px] font-extrabold tabular-nums [word-break:keep-all]">{eventDateDisplay(event)}</dd>
               </div>
-              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#2c2c2c]">
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#3a3a3a]">
                 <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[#526161] dark:text-[#b3b3b3]">상태</dt>
                 <dd className="text-[14.5px] font-extrabold tabular-nums">{status}{!isPast && !isOngoing ? ` · ${format(event.startDate,'yyyy.MM.dd')} 시작` : ''}</dd>
               </div>
@@ -205,7 +205,7 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
 
   if (upcomingEvents.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-neutral-300 px-4 py-16 text-center dark:border-[#2c2c2c]">
+      <div className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center dark:border-[#3a3a3a]">
         <CalendarX2 className="mx-auto mb-3 h-8 w-8 text-neutral-400" aria-hidden />
         <p className="font-bold text-neutral-900 dark:text-neutral-50">
           예정된 이벤트가 없습니다
@@ -234,7 +234,7 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
       <div className="mt-8 flex justify-end">
         <Link
           href="/event"
-          className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-100 dark:hover:text-[#39C5BB]"
+          className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#3a3a3a] dark:text-neutral-100 dark:hover:text-[#39C5BB]"
         >
           전체 이벤트 보기
           <ArrowRight className="h-4 w-4" aria-hidden />

@@ -111,7 +111,7 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
         />
 
         {playlists.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[var(--line)] px-4 py-16 text-center text-sm text-[var(--muted)]">
+          <p className="rounded-2xl border-[1.5px] border-dashed border-[var(--line)] px-4 py-16 text-center text-sm text-[var(--muted)]">
             표시할 플레이리스트가 없습니다.
           </p>
         ) : (

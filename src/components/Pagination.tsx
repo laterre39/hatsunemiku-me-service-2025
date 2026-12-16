@@ -54,8 +54,8 @@ export default function Pagination({
 
   const buttonBase =
     'flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-miku-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]';
-  const inactiveClass = `${buttonBase} border border-[var(--line)] bg-transparent text-[var(--ink)] hover:border-miku-400 hover:bg-[var(--mint-band)]`;
-  const activeClass = `${buttonBase} border border-miku-400 bg-miku-400 font-bold text-neutral-900`;
+  const inactiveClass = `${buttonBase} border-[1.5px] border-[var(--line)] bg-transparent text-[var(--ink)] hover:border-miku-400 hover:bg-[var(--mint-band)]`;
+  const activeClass = `${buttonBase} border-[1.5px] border-miku-400 bg-miku-400 font-bold text-neutral-900`;
   const arrowClass = `${inactiveClass} disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[var(--line)] disabled:hover:bg-transparent`;
 
   const renderArrow = (direction: 'prev' | 'next') => {

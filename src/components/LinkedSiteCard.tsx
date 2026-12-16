@@ -38,7 +38,7 @@ export const LinkedSiteCard = ({ site, className = '' }: {
   const Icon = siteIcon(site.name, site.url);
   return (
     <a href={site.url} target="_blank" rel="noopener noreferrer"
-      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[#e4e8e8] px-1.5 py-1.5 transition-colors hover:bg-[#e9f7f5]/70 dark:border-[#2c2c2c] dark:hover:bg-[#12332f]/60 ${className}`}>
+      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[#d3dada] px-1.5 py-1.5 transition-colors hover:bg-[#e9f7f5]/70 dark:border-[#3a3a3a] dark:hover:bg-[#12332f]/60 ${className}`}>
       <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e9f7f5] text-[#0b6e66] dark:bg-[#12332f] dark:text-[#39C5BB]">
         <Icon size={15} />
       </span>

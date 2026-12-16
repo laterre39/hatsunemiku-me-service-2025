@@ -46,7 +46,7 @@ export default async function SiteManagementPage() {
             <p className="mt-2 text-[var(--muted)]">푸터 및 관련 사이트 링크 관리</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/admin" className="group inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[#39C5BB] hover:bg-[var(--mint-band)]">
+            <Link href="/admin" className="group inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[#39C5BB] hover:bg-[var(--mint-band)]">
               <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
               뒤로가기
             </Link>

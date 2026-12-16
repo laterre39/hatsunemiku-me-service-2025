@@ -125,7 +125,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
   return (
     <div className="space-y-6">
       {/* 입력 폼 */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-4 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--muted)]">이메일</label>
@@ -133,7 +133,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
               placeholder="example@email.com"
               required
             />
@@ -144,7 +144,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
               type="text"
               value={formData.memo}
               onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
-              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
               placeholder="메모 입력"
             />
           </div>
@@ -176,7 +176,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+        <div className="overflow-hidden rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)]">
           <table className="min-w-full divide-y divide-[var(--line)] text-center">
             <thead className="bg-[var(--surface)]">
               <tr>

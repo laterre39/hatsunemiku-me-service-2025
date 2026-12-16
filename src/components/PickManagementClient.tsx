@@ -140,7 +140,7 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <table className="min-w-full divide-y divide-[var(--line)] text-center">
           <thead className="bg-[var(--surface)]">
             <tr>
@@ -186,7 +186,7 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="relative h-16 w-28 overflow-hidden rounded-lg bg-black shadow-md border border-[var(--line)] mx-auto">
+                  <div className="relative h-16 w-28 overflow-hidden rounded-lg bg-black shadow-md border-[1.5px] border-[var(--line)] mx-auto">
                     <Image
                       src={`https://img.youtube.com/vi/${pick.video_id}/mqdefault.jpg`}
                       alt="Thumbnail"
@@ -227,7 +227,7 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentPick ? "영상 수정" : "영상 추가"}
@@ -246,12 +246,12 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
                   type="text"
                   value={formData.videoId}
                   onChange={(e) => setFormData({ ...formData, videoId: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="예: dQw4w9WgXcQ"
                   required
                 />
                 {formData.videoId && (
-                  <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl bg-black border border-[var(--line)] shadow-lg">
+                  <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl bg-black border-[1.5px] border-[var(--line)] shadow-lg">
                     <Image
                       src={`https://img.youtube.com/vi/${formData.videoId}/mqdefault.jpg`}
                       alt="Preview"
@@ -270,7 +270,7 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
                 <textarea
                   value={formData.comment}
                   onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={3}
                   placeholder="영상에 대한 설명을 입력하세요."
                 />

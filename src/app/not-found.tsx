@@ -4,7 +4,7 @@ import { FileQuestion, Home } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-[var(--surface)] p-6 ring-1 ring-[var(--line)]">
+      <div className="mb-6 rounded-full bg-[var(--surface)] p-6 ring-[1.5px] ring-[var(--line)]">
         <FileQuestion className="h-16 w-16 text-[var(--muted)]" />
       </div>
       <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">페이지를 찾을 수 없습니다</h1>

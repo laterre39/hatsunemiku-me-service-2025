@@ -12,7 +12,7 @@ function Spinner() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div
-        className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-200 border-t-[#39C5BB] dark:border-neutral-800 dark:border-t-[#39C5BB]"
+        className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-300 border-t-[#39C5BB] dark:border-neutral-700 dark:border-t-[#39C5BB]"
         role="status"
         aria-label="로딩 중"
       />
@@ -38,13 +38,13 @@ function SignInContent() {
 
   return (
     <div className="site-container flex min-h-[70vh] items-center justify-center py-16">
-      <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="w-full max-w-md rounded-3xl border-[1.5px] border-neutral-300 bg-white p-8 dark:border-neutral-700 dark:bg-neutral-900">
         <div className="mb-8 flex flex-col items-center text-center">
           <p className="mb-6 flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
             <LogoMark className="h-8 w-8 shrink-0" />
             <span>Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span></span>
           </p>
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#39C5BB]/10 ring-1 ring-[#39C5BB]/30">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#39C5BB]/10 ring-[1.5px] ring-[#39C5BB]/30">
             <LockKeyhole className="h-8 w-8 text-[#39C5BB]" aria-hidden />
           </div>
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">관리자 로그인</h1>
@@ -56,7 +56,7 @@ function SignInContent() {
         <div className="space-y-3">
           <button
             onClick={() => signIn("google", { callbackUrl })}
-            className="flex w-full items-center justify-center gap-3 rounded-full border border-neutral-300 bg-white px-4 py-3.5 font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-neutral-300 bg-white px-4 py-3.5 font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 active:scale-[0.99]"
           >
             <FaGoogle className="text-xl text-red-500" aria-hidden />
             <span>Google 계정으로 계속하기</span>
@@ -71,7 +71,7 @@ function SignInContent() {
           </button>
         </div>
 
-        <div className="mt-8 border-t border-neutral-200 pt-6 text-center dark:border-neutral-800">
+        <div className="mt-8 border-t border-neutral-300 pt-6 text-center dark:border-neutral-700">
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
             &copy; {new Date().getFullYear()} Hatsunemiku.me Admin
           </p>

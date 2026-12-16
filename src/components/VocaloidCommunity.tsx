@@ -18,7 +18,7 @@ export function VocaloidCommunity({
 
   if (communities.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400">
+      <p className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400">
         등록된 커뮤니티가 없습니다.
       </p>
     );
@@ -26,11 +26,11 @@ export function VocaloidCommunity({
 
   return (
     <div>
-      <ul className="grid grid-cols-1 gap-x-10 border-t border-neutral-200 dark:border-[#2c2c2c] md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-10 border-t border-neutral-300 dark:border-[#3a3a3a] md:grid-cols-2">
         {communities.slice(0, visibleCount).map((community) => (
           <li
             key={community.id}
-            className="border-b border-neutral-200 dark:border-[#2c2c2c]"
+            className="border-b border-neutral-300 dark:border-[#3a3a3a]"
           >
             <a
               href={community.url}
@@ -61,7 +61,7 @@ export function VocaloidCommunity({
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
+            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#3a3a3a] dark:text-neutral-200 dark:hover:text-[#39C5BB]"
           >
             {isExpanded ? '닫기' : '더보기'}
             {isExpanded ? (

@@ -66,7 +66,7 @@ function FooterModal({
               <h3 className="mt-1.5 text-xl font-black tracking-tight">{title}</h3>
               <p aria-hidden className="mt-2.5 flex gap-1.5">
                 {['#39C5BB','#FF7BAC','#F5C518','#4A90D9','#D64541'].map((c) => (
-                  <span key={c} className="h-2 w-2 rounded-full ring-1 ring-black/10 dark:ring-white/30" style={{ backgroundColor: c }} />
+                  <span key={c} className="h-2 w-2 rounded-full ring-[1.5px] ring-black/10 dark:ring-white/30" style={{ backgroundColor: c }} />
                 ))}
               </p>
             </div>
@@ -155,7 +155,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
   })).filter((group) => group.items.length > 0);
 
   const columnTitleClass =
-    'border-b border-[#e4e8e8] pb-2.5 text-sm font-extrabold text-[#111] dark:border-[#2c2c2c] dark:text-[#f1f1f1]';
+    'border-b border-[#d3dada] pb-2.5 text-sm font-extrabold text-[#111] dark:border-[#3a3a3a] dark:text-[#f1f1f1]';
   const moreButtonClass =
     'mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-neutral-600 transition-colors hover:text-miku-600 dark:text-neutral-300 dark:hover:text-miku-400';
 
@@ -182,7 +182,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
             <div className="mt-[1.125rem] flex flex-wrap gap-2.5">
               <a
                 href="mailto:contact@hatsunemiku.me"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#e4e8e8] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[#d3dada] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
               >
                 <Send className="h-4 w-4" aria-hidden />
                 문의하기
@@ -191,7 +191,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
                 href="https://www.buymeacoffee.com/mikumiku"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#e4e8e8] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[#d3dada] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
               >
                 <Coffee className="h-4 w-4" aria-hidden />
                 개발자에게 커피 사주기
@@ -207,12 +207,12 @@ export function Footer({ birthdays, sites }: FooterProps) {
               {sortedBirthdays.slice(0, 4).map((vocaloid) => (
                 <li
                   key={vocaloid.name}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#e4e8e8] px-3 py-2.5 dark:border-[#2c2c2c]"
+                  className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[#d3dada] px-3 py-2.5 dark:border-[#3a3a3a]"
                   style={vocaloid.isHighlight
                     ? { borderColor: vocaloid.color, backgroundColor: `${vocaloid.color}1f` }
                     : undefined}
                 >
-                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
+                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-[1.5px] ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{vocaloid.name}</span>
                     <span className="block text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
@@ -271,7 +271,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </div>
         </div>
 
-        <div className="border-t border-[#e4e8e8] pb-7 pt-5 text-xs leading-[1.7] text-[#526161] dark:border-[#2c2c2c] dark:text-[#b3b3b3]">
+        <div className="border-t border-[#d3dada] pb-7 pt-5 text-xs leading-[1.7] text-[#526161] dark:border-[#3a3a3a] dark:text-[#b3b3b3]">
           <p className="font-bold text-[#333] dark:text-[#e5e5e5]">
             &copy; {currentYear} Hatsunemiku.me
           </p>
@@ -314,7 +314,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             {birthdaysByMonth.map((group) => (
               <section key={group.month} aria-label={`${group.month}월 생일`}>
-                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 border-b border-[#e4e8e8] bg-[#fffef9] px-6 pb-2 pt-4 text-sm font-extrabold text-[#111] dark:border-[#2c2c2c] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
+                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 border-b border-[#d3dada] bg-[#fffef9] px-6 pb-2 pt-4 text-sm font-extrabold text-[#111] dark:border-[#3a3a3a] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
                   {group.month}월
                   <span className="text-xs font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">{group.items.length}명</span>
                 </h4>

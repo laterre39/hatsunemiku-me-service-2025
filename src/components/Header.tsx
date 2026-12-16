@@ -42,7 +42,7 @@ export function Header() {
     language === 'en' ? item.en : item.ko;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md dark:border-[#2c2c2c] dark:bg-[#0f0f0f]/95">
+    <header className="sticky top-0 z-50 border-b border-neutral-300 bg-white/95 backdrop-blur-md dark:border-[#3a3a3a] dark:bg-[#0f0f0f]/95">
       <div
         className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
           isScrolled ? 'h-14' : 'h-16'
@@ -99,7 +99,7 @@ export function Header() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={isMenuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
           >
             {isMenuOpen ? (
               <X className="h-5 w-5" aria-hidden />
@@ -114,9 +114,9 @@ export function Header() {
       {isMenuOpen && (
         <nav
           aria-label="모바일 메뉴"
-          className="border-t border-neutral-100 dark:border-[#2c2c2c] md:hidden"
+          className="border-t border-neutral-200 dark:border-[#3a3a3a] md:hidden"
         >
-          <ul className="divide-y divide-neutral-100 dark:divide-[#2c2c2c]">
+          <ul className="divide-y divide-neutral-200 dark:divide-[#3a3a3a]">
             {[{ href: '/', ko: '홈', en: 'Home' }, ...navItems].map((item) => (
               <li key={item.href}>
                 <Link

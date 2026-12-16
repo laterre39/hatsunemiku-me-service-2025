@@ -117,7 +117,7 @@ export default async function Home() {
                           alt={`${album.name} 커버`}
                           width={480}
                           height={480}
-                          className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
+                          className="aspect-square w-full rounded-xl object-cover ring-[1.5px] ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
                         />
                       ) : (
                         <div
@@ -145,7 +145,7 @@ export default async function Home() {
               <div className="mt-8 flex justify-end">
                 <Link
                   href="/albums"
-                  className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#2c2c2c] dark:text-neutral-100 dark:hover:text-miku-400"
+                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-100 dark:hover:text-miku-400"
                 >
                   앨범 보기
                   <ArrowRight className="h-4 w-4" aria-hidden />
@@ -157,7 +157,7 @@ export default async function Home() {
       )}
 
       {/* 이벤트: 전체 너비 섹션 */}
-      <section className="border-t border-[#e4e8e8] dark:border-[#2c2c2c]">
+      <section className="border-t border-[#d3dada] dark:border-[#3a3a3a]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader
@@ -171,7 +171,7 @@ export default async function Home() {
       </section>
 
       {/* 커뮤니티: 전체 너비 섹션 (이벤트와 분리) */}
-      <section className="border-t border-[#e4e8e8] bg-white dark:border-[#2c2c2c] dark:bg-[#0f0f0f]">
+      <section className="border-t border-[#d3dada] bg-white dark:border-[#3a3a3a] dark:bg-[#0f0f0f]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader

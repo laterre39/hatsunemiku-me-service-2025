@@ -224,7 +224,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <table className="min-w-full divide-y divide-[var(--line)] text-center">
           <thead className="bg-[var(--surface)]">
             <tr>
@@ -316,7 +316,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentNews ? "뉴스 수정" : "뉴스 추가"}
@@ -332,7 +332,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                   카테고리
                 </label>
                 <div className="flex gap-4">
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'hatsuneMiku' ? 'border-teal-500 bg-teal-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-[1.5px] cursor-pointer transition-all ${formData.category === 'hatsuneMiku' ? 'border-teal-500 bg-teal-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="category"
@@ -343,7 +343,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                     />
                     <span>하츠네 미쿠</span>
                   </label>
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'vocaloid' ? 'border-blue-500 bg-blue-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-[1.5px] cursor-pointer transition-all ${formData.category === 'vocaloid' ? 'border-blue-500 bg-blue-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="category"
@@ -365,7 +365,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   required
                 />
               </div>
@@ -378,7 +378,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                   type="url"
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="https://example.com"
                   required
                 />
@@ -391,7 +391,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <textarea
                   value={formData.title_jp}
                   onChange={(e) => setFormData({ ...formData, title_jp: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={2}
                   placeholder="뉴스 원문 제목"
                   required
@@ -405,7 +405,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <textarea
                   value={formData.title_kr}
                   onChange={(e) => setFormData({ ...formData, title_kr: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={2}
                   placeholder="뉴스 번역 제목"
                 />

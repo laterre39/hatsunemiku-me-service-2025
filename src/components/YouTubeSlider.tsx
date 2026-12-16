@@ -248,7 +248,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
   if (shuffledPicks.length === 0) {
     return (
-      <p className="site-container my-12 border border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[#2c2c2c] dark:text-neutral-400 md:my-16">
+      <p className="site-container my-12 border-[1.5px] border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400 md:my-16">
         아직 등록된 추천곡이 없습니다.
       </p>
     );
@@ -345,7 +345,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                     onClick={() => { if (i !== activeIndexRef.current) { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
                     aria-label={i === activeIndex ? '추천 영상 재생' : `${i + 1}번째 추천곡으로 이동`}
 
-                    className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${i === activeIndex ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
+                    className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${i === activeIndex ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-[1.5px] ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -373,7 +373,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
             React 상태 변경이 반영되지 않아 슬라이드 안에 iframe을 넣으면
             중앙 복제본에서 재생이 시작되지 않는다. */}
         {playingId !== null && currentPick && playingId === currentPick.id && (
-          <div className="absolute left-1/2 top-1/2 z-30 aspect-video w-[80%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)] sm:w-[84%] md:w-[68%]">
+          <div className="absolute left-1/2 top-1/2 z-30 aspect-video w-[80%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-[1.5px] ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)] sm:w-[84%] md:w-[68%]">
             <YouTube
               videoId={currentPick.videoId}
               opts={opts}

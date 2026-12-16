@@ -9,7 +9,7 @@ export default function AccessDenied() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-1 ring-red-500/20">
+      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-[1.5px] ring-red-500/20">
         <ShieldAlert className="h-16 w-16 text-red-700 dark:text-red-400" />
       </div>
       <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">접근 권한이 없습니다</h1>

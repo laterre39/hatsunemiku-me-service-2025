@@ -172,11 +172,11 @@ export default function AboutPage() {
               이어갈 자리를 조금씩 넓혀가고 있습니다.
             </p>
           </div>
-          <ul className="mt-9 grid border-t border-[#d8e0e0] min-[820px]:grid-cols-3 min-[820px]:border-t-0 dark:border-[#2c2c2c]">
+          <ul className="mt-9 grid border-t border-[#d8e0e0] min-[820px]:grid-cols-3 min-[820px]:border-t-0 dark:border-[#3a3a3a]">
             {projectDoes.map((item, index) => (
               <li
                 key={item.title}
-                className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-[#d8e0e0] py-4 min-[820px]:flex min-[820px]:flex-col min-[820px]:gap-2 min-[820px]:border-b-0 min-[820px]:border-t-[3px] min-[820px]:pt-[1.125rem] min-[820px]:pr-6 min-[820px]:[&:not(:first-child)]:border-l min-[820px]:[&:not(:first-child)]:border-l-[#d8e0e0] min-[820px]:[&:not(:first-child)]:pl-6 dark:border-[#2c2c2c] dark:min-[820px]:[&:not(:first-child)]:border-l-[#2c2c2c]"
+                className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-[#d8e0e0] py-4 min-[820px]:flex min-[820px]:flex-col min-[820px]:gap-2 min-[820px]:border-b-0 min-[820px]:border-t-[3px] min-[820px]:pt-[1.125rem] min-[820px]:pr-6 min-[820px]:[&:not(:first-child)]:border-l min-[820px]:[&:not(:first-child)]:border-l-[#d8e0e0] min-[820px]:[&:not(:first-child)]:pl-6 dark:border-[#3a3a3a] dark:min-[820px]:[&:not(:first-child)]:border-l-[#3a3a3a]"
                 style={{ borderTopColor: item.color }}
               >
                 <span
@@ -209,7 +209,7 @@ export default function AboutPage() {
       >
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 border-y border-[#e4e8e8] bg-[#e3f2f0] shadow-[0_0_0_100vmax_#e3f2f0] dark:border-[#2c2c2c] dark:bg-[#10211f] dark:shadow-[0_0_0_100vmax_#10211f]"
+          className="absolute inset-0 -z-10 border-y border-[#d3dada] bg-[#e3f2f0] shadow-[0_0_0_100vmax_#e3f2f0] dark:border-[#3a3a3a] dark:bg-[#10211f] dark:shadow-[0_0_0_100vmax_#10211f]"
         />
         <div id="about-stack-title">
           <AboutSectionHead no="02" word="Stack" title="기술 스택" description="사이트를 만드는 도구들" />
@@ -221,7 +221,7 @@ export default function AboutPage() {
           {techStack.map((tech) => (
             <li
               key={tech.name}
-              className="flex flex-col items-start gap-2.5 rounded-xl border border-[#d8e0e0] bg-white p-[1.125rem] text-[15px] font-extrabold text-[#111] max-md:last:col-span-full dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:text-[#f1f1f1]"
+              className="flex flex-col items-start gap-2.5 rounded-xl border-[1.5px] border-[#d8e0e0] bg-white p-[1.125rem] text-[15px] font-extrabold text-[#111] max-md:last:col-span-full dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:text-[#f1f1f1]"
             >
               <span
                 aria-hidden
@@ -283,7 +283,7 @@ export default function AboutPage() {
             return (
               <li
                 key={member.name}
-                className="relative flex flex-col rounded-2xl border border-[#e4e8e8] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]"
+                className="relative flex flex-col rounded-2xl border-[1.5px] border-[#d3dada] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]"
               >
                 <div className="mb-[1.375rem] flex items-center justify-between gap-4">
                   <span
@@ -319,7 +319,7 @@ export default function AboutPage() {
                   {member.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[#d8e0e0] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#2c2c2c] dark:text-[#e5e5e5]"
+                      className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border-[1.5px] border-[#d8e0e0] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#3a3a3a] dark:text-[#e5e5e5]"
                     >
                       <i aria-hidden className="h-1.5 w-1.5 flex-none rounded-full" style={{ backgroundColor: color }} />
                       {tag}
@@ -327,7 +327,7 @@ export default function AboutPage() {
                   ))}
                 </ul>
 
-                <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#e4e8e8] pt-[1.375rem] dark:border-[#2c2c2c]">
+                <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#d3dada] pt-[1.375rem] dark:border-[#3a3a3a]">
                   {member.socials.map((social) => (
                     <a
                       key={social.type}
@@ -335,7 +335,7 @@ export default function AboutPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${member.name} ${socialLabel(social.type)}`}
-                      className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border border-[#e4e8e8] bg-white px-[0.9375rem] text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:text-[#e5e5e5] dark:hover:border-[#39c5bb] dark:hover:text-[#39c5bb]"
+                      className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border-[1.5px] border-[#d3dada] bg-white px-[0.9375rem] text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:text-[#e5e5e5] dark:hover:border-[#39c5bb] dark:hover:text-[#39c5bb]"
                     >
                       {getSocialIcon(social.type)}
                       {socialLabel(social.type)}
@@ -347,7 +347,7 @@ export default function AboutPage() {
           })}
 
           {/* 편집자 모집 카드: 빈 자리임을 점선 테두리로 드러낸다 */}
-          <li className="relative flex flex-col rounded-2xl border border-dashed border-[#d8e0e0] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]">
+          <li className="relative flex flex-col rounded-2xl border-[1.5px] border-dashed border-[#d8e0e0] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]">
             <div className="mb-[1.375rem] flex items-center justify-between gap-4">
               <span
                 aria-hidden
@@ -362,7 +362,7 @@ export default function AboutPage() {
 
             <span
               aria-hidden
-              className="mb-5 flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-2xl border border-dashed border-[#d8e0e0] text-[#687676] md:h-[4.75rem] md:w-[4.75rem] dark:border-[#3a3a3a] dark:text-[#a3a3a3]"
+              className="mb-5 flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-2xl border-[1.5px] border-dashed border-[#d8e0e0] text-[#687676] md:h-[4.75rem] md:w-[4.75rem] dark:border-[#3a3a3a] dark:text-[#a3a3a3]"
             >
               <UserPlus className="h-8 w-8" />
             </span>
@@ -388,7 +388,7 @@ export default function AboutPage() {
               {['뉴스 정리', '이벤트 등록', '플레이리스트 큐레이션'].map((tag) => (
                 <li
                   key={tag}
-                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[#d8e0e0] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#2c2c2c] dark:text-[#e5e5e5]"
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border-[1.5px] border-[#d8e0e0] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#3a3a3a] dark:text-[#e5e5e5]"
                 >
                   <i aria-hidden className="h-1.5 w-1.5 flex-none rounded-full bg-[#ff7bac]" />
                   {tag}
@@ -396,11 +396,11 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#e4e8e8] pt-[1.375rem] dark:border-[#2c2c2c]">
+            <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#d3dada] pt-[1.375rem] dark:border-[#3a3a3a]">
               <a
                 href="mailto:contact@hatsunemiku.me"
                 aria-label="편집자 지원 문의하기"
-                className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border border-[#39c5bb] bg-[#39c5bb] px-[0.9375rem] text-[13px] font-bold text-[#04211e] transition-colors hover:bg-[#4fd0c6]"
+                className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border-[1.5px] border-[#39c5bb] bg-[#39c5bb] px-[0.9375rem] text-[13px] font-bold text-[#04211e] transition-colors hover:bg-[#4fd0c6]"
               >
                 <Mail size={15} aria-hidden />
                 문의하기
@@ -416,7 +416,7 @@ export default function AboutPage() {
           <AboutSectionHead no="04" word="Join" title="기여 및 피드백" />
         </div>
         <div
-          className="mt-6 grid gap-6 rounded-2xl border border-[#d8e0e0] bg-[#f4f9f8] p-6 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-10 min-[900px]:p-9 dark:border-[#2c2c2c] dark:bg-[#101a19]"
+          className="mt-6 grid gap-6 rounded-2xl border-[1.5px] border-[#d8e0e0] bg-[#f4f9f8] p-6 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-10 min-[900px]:p-9 dark:border-[#3a3a3a] dark:bg-[#101a19]"
           style={{
             backgroundImage:
               'repeating-linear-gradient(90deg, rgba(11,110,102,.10) 0 1px, transparent 1px 56px), repeating-linear-gradient(0deg, rgba(11,110,102,.10) 0 1px, transparent 1px 28px)',
@@ -460,7 +460,7 @@ export default function AboutPage() {
           {specialThanksList.map(({ name, contribution, links }, index) => (
             <li
               key={name}
-              className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-[#e4e8e8] px-1 py-[1.125rem] transition-colors hover:bg-[#f7f8f8] md:grid-cols-[3rem_minmax(0,5fr)_minmax(0,7fr)_auto] dark:border-[#2c2c2c] dark:hover:bg-[#1c1c1c]"
+              className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-[#d3dada] px-1 py-[1.125rem] transition-colors hover:bg-[#f7f8f8] md:grid-cols-[3rem_minmax(0,5fr)_minmax(0,7fr)_auto] dark:border-[#3a3a3a] dark:hover:bg-[#1c1c1c]"
             >
               <span
                 aria-hidden

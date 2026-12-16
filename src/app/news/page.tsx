@@ -23,7 +23,7 @@ export default function NewsPage() {
         description="하츠네 미쿠와 보컬로이드 소식을 전합니다. 현재는 서비스 점검 중입니다."
       />
 
-      <section className="piano-roll relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--mint-band)] px-6 py-10 break-keep sm:px-10 sm:py-14">
+      <section className="piano-roll relative overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--mint-band)] px-6 py-10 break-keep sm:px-10 sm:py-14">
         <span
           aria-hidden
           className="outline-word pointer-events-none absolute -right-2 -bottom-6 text-[9rem] font-extrabold select-none sm:-right-4 sm:text-[12rem]"
@@ -32,7 +32,7 @@ export default function NewsPage() {
         </span>
 
         <div className="relative max-w-xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-bold tracking-wider text-miku-600 dark:text-miku-400">
+          <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-bold tracking-wider text-miku-600 dark:text-miku-400">
             <span className="relative flex h-2 w-2" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-miku-400 opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-miku-400" />
@@ -60,7 +60,7 @@ export default function NewsPage() {
                 className={
                   index === 0
                     ? 'group inline-flex h-11 items-center gap-1.5 rounded-full bg-miku-400 px-5 text-sm font-bold text-[#04211e] transition-colors hover:bg-miku-300'
-                    : 'group inline-flex h-11 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-miku-600 dark:hover:text-miku-400'
+                    : 'group inline-flex h-11 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-miku-600 dark:hover:text-miku-400'
                 }
               >
                 {item.label}
@@ -112,7 +112,7 @@ async function NewsList({ searchParams }: Readonly<{ searchParams: any }>) {
       </div>
 
       <div className="mb-12 flex justify-center">
-        <div className="relative flex w-full max-w-sm items-center rounded-full bg-neutral-900/50 p-1.5 border border-white/10 backdrop-blur-sm">
+        <div className="relative flex w-full max-w-sm items-center rounded-full bg-neutral-900/50 p-1.5 border-[1.5px] border-white/10 backdrop-blur-sm">
           <div
             className={`absolute h-[calc(100%-0.75rem)] top-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-full transition-transform duration-300 ease-out shadow-lg ${
               activeTab === 'hatsuneMiku' ? 'translate-x-0 bg-teal-500' : 'translate-x-full bg-blue-500'
@@ -141,7 +141,7 @@ async function NewsList({ searchParams }: Readonly<{ searchParams: any }>) {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block group bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-white/20 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 shadow-lg backdrop-blur-sm"
+              className="block group bg-white/5 border-[1.5px] border-white/10 rounded-2xl overflow-hidden hover:border-white/20 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 shadow-lg backdrop-blur-sm"
             >
               <div className="flex flex-col md:flex-row">
                 <div className="md:w-40 h-40 md:h-auto flex-shrink-0 bg-black/10 flex items-center justify-center relative overflow-hidden md:border-r md:border-white/10">
@@ -170,7 +170,7 @@ async function NewsList({ searchParams }: Readonly<{ searchParams: any }>) {
             </a>
           ))
         ) : (
-          <div className="text-center py-20 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
+          <div className="text-center py-20 bg-white/5 rounded-2xl border-[1.5px] border-white/10 backdrop-blur-sm">
             <Music2 className="w-16 h-16 text-gray-700 mx-auto mb-4" />
             <p className="text-xl text-gray-500 font-medium">관련 뉴스를 찾을 수 없습니다.</p>
             <p className="text-sm text-gray-600 mt-2">나중에 다시 확인해 주세요.</p>

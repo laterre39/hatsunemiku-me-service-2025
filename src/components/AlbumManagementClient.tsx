@@ -22,7 +22,7 @@ interface SearchResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none";
+  "w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none";
 
 export default function AlbumManagementClient({
   initialAlbums,
@@ -159,7 +159,7 @@ export default function AlbumManagementClient({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--line)]">
+      <div className="overflow-x-auto rounded-2xl border-[1.5px] border-[var(--line)]">
         <table className="w-full text-left text-sm">
           <thead className="bg-[var(--surface)] text-[var(--muted)]">
             <tr>
@@ -233,7 +233,7 @@ export default function AlbumManagementClient({
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[var(--ink)]">
                 {editing ? "앨범 수정" : "앨범 추가"}
@@ -267,7 +267,7 @@ export default function AlbumManagementClient({
               </button>
             </div>
             {results.length > 0 && (
-              <ul className="mt-3 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-xl border border-[var(--line)]">
+              <ul className="mt-3 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-xl border-[1.5px] border-[var(--line)]">
                 {results.map((result) => (
                   <li key={result.vocadbId}>
                     <button
@@ -345,7 +345,7 @@ export default function AlbumManagementClient({
                   onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
                   placeholder="자동"
                   inputMode="numeric"
-                  className="w-20 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none"
+                  className="w-20 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none"
                 />
               </label>
             </div>

@@ -26,7 +26,7 @@ export default function LogoutButton({ className, iconSize = 16, children }: Log
 
       {isModalOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-xl font-bold text-[var(--ink)]">로그아웃</h2>
               <button 
@@ -50,7 +50,7 @@ export default function LogoutButton({ className, iconSize = 16, children }: Log
               </button>
               <button
                 onClick={handleLogout}
-                className="rounded-xl bg-red-500/10 px-6 py-2.5 text-sm font-bold text-red-700 dark:text-red-400 hover:bg-red-500/20 transition-colors border border-red-500/20"
+                className="rounded-xl bg-red-500/10 px-6 py-2.5 text-sm font-bold text-red-700 dark:text-red-400 hover:bg-red-500/20 transition-colors border-[1.5px] border-red-500/20"
               >
                 로그아웃
               </button>

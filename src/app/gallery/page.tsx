@@ -337,7 +337,7 @@ export default function GalleryPage() {
                 </Link>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-300 px-4 py-3 font-bold text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-4 py-3 font-bold text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800"
                 >
                   <X size={18} aria-hidden />
                   <span>닫기</span>

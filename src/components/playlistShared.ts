@@ -17,7 +17,7 @@ interface PlaylistData {
 
 /** 추천/보카로 카드 공통 셸: 중립 서피스 · 얇은 테두리 · 둥근 모서리 · 부드러운 그림자 */
 export const PLAYLIST_CARD_SHELL =
-  'rounded-[1.25rem] border border-[var(--line)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]';
+  'rounded-[1.25rem] border-[1.5px] border-[var(--line)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]';
 
 /** 알약 버튼 (주요) */
 export const PLAYLIST_PILL_PRIMARY =
@@ -25,11 +25,11 @@ export const PLAYLIST_PILL_PRIMARY =
 
 /** 알약 버튼 (보조) */
 export const PLAYLIST_PILL_OUTLINE =
-  'flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400';
+  'flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400';
 
 /** 중립 배지 */
 export const PLAYLIST_BADGE =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]';
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]';
 
 /** 스켈레톤 블록 */
 export const PLAYLIST_SKELETON_BLOCK =
