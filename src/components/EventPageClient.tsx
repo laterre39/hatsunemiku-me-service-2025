@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Pagination from "@/components/Pagination";
-import { CalendarPlus, Check, ChevronRight } from "lucide-react";
+import { CalendarPlus, Check } from "lucide-react";
 import { format } from "date-fns";
 import { PageHeader } from "@/components/PageHeader";
 import { getTodayInKST } from "@/lib/dateUtils";
@@ -10,9 +10,7 @@ import { VocaEvent } from "@/types/event";
 import {
   EventModal,
   EventTicket,
-  eventDateDisplay,
   eventStatus,
-  eventWeekday,
   normalizeEvent,
   type NormalizedEvent,
 } from "@/components/EventSchedule";
@@ -59,74 +57,51 @@ function ddayChipClass(event: NormalizedEvent, today: Date) {
     : "bg-[var(--mint-band)] text-[#0b6e66] dark:text-[#39C5BB]";
 }
 
-/** 가장 가까운 이벤트 하이라이트: 티켓 형태를 유지하며 살짝 크게 */
-function EventHighlight({
-  event,
+/** 일정 요약 카드: 필터와 무관하게 항상 같은 자리에 표시 */
+function EventSummaryCard({
+  nextEvent,
   today,
-  onOpen,
+  upcomingCount,
+  ongoingCount,
+  pastCount,
 }: {
-  event: NormalizedEvent;
+  nextEvent?: NormalizedEvent;
   today: Date;
-  onOpen: (event: NormalizedEvent) => void;
+  upcomingCount: number;
+  ongoingCount: number;
+  pastCount: number;
 }) {
-  const { status } = eventStatus(event, today);
   return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      aria-label={`${event.name} 상세 보기`}
-      onClick={() => onOpen(event)}
-      className="group grid w-full grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl border-[1.5px] border-[#111] bg-white text-left text-[#111] shadow-[6px_6px_0_#39C5BB] transition duration-200 hover:-translate-y-0.5 hover:shadow-[8px_9px_0_#FF7BAC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] dark:shadow-[6px_6px_0_#177e75] dark:hover:shadow-[8px_9px_0_#a83a63] min-[480px]:grid-cols-[8.5rem_minmax(0,1fr)]"
-    >
-      <span className="relative flex flex-col justify-center self-stretch border-r-2 border-dashed border-[#04211e]/40 bg-[#39C5BB] px-3 py-6 text-center text-[#04211e] dark:border-white/40 dark:bg-[#177e75] dark:text-[#eafffb] min-[480px]:px-4">
-        <span
-          aria-hidden
-          className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]"
-        />
-        <span
-          aria-hidden
-          className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]"
-        />
-        <span className="block text-[11px] font-extrabold tracking-[.08em] tabular-nums opacity-70">
-          {format(event.startDate, "yyyy.MM")}
-        </span>
-        <span className="mt-0.5 block text-3xl font-black leading-none tracking-tight tabular-nums">
-          {format(event.startDate, "dd")}
-        </span>
-        <span className="mt-1.5 block text-xs font-semibold opacity-75">
-          {eventWeekday(event.startDate)}
-        </span>
-      </span>
-      <span className="flex min-w-0 items-center gap-3 px-4 py-5 min-[480px]:px-6">
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
+    <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3.5 sm:px-5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
+        {nextEvent ? (
+          <>
             <span
-              className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wide tabular-nums ${ddayChipClass(event, today)}`}
+              className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wide tabular-nums ${ddayChipClass(nextEvent, today)}`}
             >
-              {status}
+              {eventStatus(nextEvent, today).status}
             </span>
-            <span className="text-xs font-bold text-[var(--muted)]">
-              가장 가까운 이벤트
+            <span className="font-bold text-[var(--ink)]">
+              다음 이벤트
+              <span className="ml-1.5 font-extrabold [word-break:keep-all]">
+                {nextEvent.name}
+              </span>
             </span>
+          </>
+        ) : (
+          <span className="font-bold text-[var(--ink)]">
+            예정된 이벤트가 없습니다
           </span>
-          <span className="mt-2 block text-lg font-extrabold leading-snug tracking-tight [word-break:keep-all] min-[480px]:text-xl">
-            {event.name}
-          </span>
-          <span className="mt-1 block text-[13px] tabular-nums text-neutral-500 dark:text-neutral-400">
-            {eventDateDisplay(event)}
-          </span>
-          {event.comment && (
-            <span className="mt-2 line-clamp-1 block text-sm text-[var(--muted)] [word-break:keep-all]">
-              {event.comment}
-            </span>
-          )}
+        )}
+        <span aria-hidden className="text-[var(--muted)]">·</span>
+        <span className="tabular-nums text-[var(--muted)]">
+          예정 {upcomingCount}개 · 진행 중 {ongoingCount}개 · 종료 {pastCount}개
         </span>
-        <ChevronRight
-          className="h-5 w-5 shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:translate-x-0.5"
-          aria-hidden
-        />
       </span>
-    </button>
+      <span className="ml-auto">
+        <CalendarSubscribeButton />
+      </span>
+    </div>
   );
 }
 
@@ -224,8 +199,15 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
     }
   }
 
-  const showHighlight =
-    nearestEvent && filter !== "past" && currentPage === 1;
+  const countByFilter = (key: EventFilter) =>
+    sortedEvents.filter((event) => matchesFilter(event, today, key)).length;
+
+  // 월 헤더 개수는 현재 페이지가 아니라 필터 기준 해당 월 전체 개수다.
+  const monthTotals = new Map<string, number>();
+  for (const event of filteredEvents) {
+    const label = format(event.startDate, "yyyy년 M월");
+    monthTotals.set(label, (monthTotals.get(label) ?? 0) + 1);
+  }
 
   return (
     <div ref={mainRef} className="scroll-mt-20">
@@ -233,20 +215,19 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
         word="EVENT"
         title="보컬로이드 이벤트"
         description="보컬로이드 관련 전체 이벤트 목록입니다. 예정된 이벤트부터 순서대로 안내합니다."
-        aside={<CalendarSubscribeButton />}
       />
 
-      {showHighlight && (
-        <div className="mb-10">
-          <EventHighlight event={nearestEvent} today={today} onOpen={setSelected} />
-        </div>
-      )}
+      <EventSummaryCard
+        nextEvent={nearestEvent}
+        today={today}
+        upcomingCount={countByFilter("upcoming")}
+        ongoingCount={countByFilter("ongoing")}
+        pastCount={countByFilter("past")}
+      />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="이벤트 상태 필터">
         {FILTERS.map(({ key, label }) => {
-          const count = sortedEvents.filter((event) =>
-            matchesFilter(event, today, key),
-          ).length;
+          const count = countByFilter(key);
           const isActive = filter === key;
           return (
             <button
@@ -286,7 +267,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
             <h2 className="mt-10 flex items-baseline gap-2.5 text-lg font-extrabold tracking-tight text-[var(--ink)]">
               {group.label}
               <span className="text-sm font-bold tabular-nums text-[var(--muted)]">
-                {group.events.length}개
+                {monthTotals.get(group.label) ?? group.events.length}개
               </span>
             </h2>
             <ul>
