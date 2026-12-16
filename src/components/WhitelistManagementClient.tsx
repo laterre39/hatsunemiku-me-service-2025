@@ -10,6 +10,7 @@ import {
   AdminField,
   AdminPager,
   AdminPanel,
+  AdminSelectAllCheckbox,
   AdminRowActions,
   AdminToolbar,
   adminErrorMessage,
@@ -48,8 +49,11 @@ export default function WhitelistManagementClient({
   const isAllSelected =
     list.filtered.length > 0 && list.filtered.every((w) => selectedIds.has(w.id));
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedIds(e.target.checked ? new Set(list.filtered.map((w) => w.id)) : new Set());
+  const isSomeSelected =
+    list.filtered.some((w) => selectedIds.has(w.id)) && !isAllSelected;
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds(checked ? new Set(list.filtered.map((w) => w.id)) : new Set());
   };
 
   const handleSelectOne = (id: number) => {
@@ -166,11 +170,11 @@ export default function WhitelistManagementClient({
               <thead>
                 <tr>
                   <th className="w-12">
-                    <input
-                      type="checkbox"
+                    <AdminSelectAllCheckbox
                       checked={isAllSelected}
+                      indeterminate={isSomeSelected}
                       onChange={handleSelectAll}
-                      aria-label="전체 선택"
+                      ariaLabel="전체 선택"
                       className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                     />
                   </th>

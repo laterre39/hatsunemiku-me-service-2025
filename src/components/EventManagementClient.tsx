@@ -11,6 +11,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -105,6 +106,9 @@ export default function EventManagementClient({
   const isAllSelected =
     list.pageRows.length > 0 &&
     list.pageRows.every((event) => selectedIds.has(event.id));
+
+  const isSomeSelected =
+    list.pageRows.some((event) => selectedIds.has(event.id)) && !isAllSelected;
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
@@ -267,13 +271,12 @@ export default function EventManagementClient({
             <thead>
               <tr>
                 <th className="w-12">
-                  <input
-                    type="checkbox"
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                    aria-label="현재 페이지 전체 선택"
+                    indeterminate={isSomeSelected}
+                    onChange={handleSelectAll}
+                    ariaLabel="현재 페이지 전체 선택"
                     className={checkboxClass}
-                    style={{ accentColor: "var(--accent)" }}
                   />
                 </th>
                 <th>이벤트</th>

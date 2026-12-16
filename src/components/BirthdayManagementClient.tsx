@@ -10,6 +10,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -77,8 +78,11 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
   const isAllSelected =
     list.filtered.length > 0 && list.filtered.every((b) => selectedIds.has(b.id));
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedIds(e.target.checked ? new Set(list.filtered.map((b) => b.id)) : new Set());
+  const isSomeSelected =
+    list.filtered.some((b) => selectedIds.has(b.id)) && !isAllSelected;
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds(checked ? new Set(list.filtered.map((b) => b.id)) : new Set());
   };
 
   const handleSelectOne = (id: number) => {
@@ -206,11 +210,11 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
             <thead>
               <tr>
                 <th className="w-12">
-                  <input
-                    type="checkbox"
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
+                    indeterminate={isSomeSelected}
                     onChange={handleSelectAll}
-                    aria-label="전체 선택"
+                    ariaLabel="전체 선택"
                     className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                   />
                 </th>

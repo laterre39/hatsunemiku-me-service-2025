@@ -289,7 +289,7 @@
 @layer components {
   /* 어드민 공통 (목업 이식, 테두리 1.5px) */
   .admin-btn {
-    @apply inline-flex min-h-10 items-center gap-[7px] rounded-[10px] border-[1.5px] border-[var(--line)] bg-[var(--card)] px-4 text-sm font-bold text-[var(--ink)] transition-colors hover:border-[var(--border-hover)] disabled:opacity-50;
+    @apply inline-flex shrink-0 whitespace-nowrap min-h-10 items-center gap-[7px] rounded-[10px] border-[1.5px] border-[var(--line)] bg-[var(--card)] px-4 text-sm font-bold text-[var(--ink)] transition-colors hover:border-[var(--border-hover)] disabled:opacity-50;
   }
   .admin-btn-primary {
     @apply border-miku-400 bg-miku-400 text-miku-ink hover:border-miku-500 hover:bg-miku-500;
@@ -298,7 +298,7 @@
     @apply border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700 dark:border-red-500 dark:bg-red-500 dark:text-red-950;
   }
   .admin-small-btn {
-    @apply min-h-9 rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--card)] px-[11px] text-[13px] font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-[var(--accent)];
+    @apply min-h-9 shrink-0 whitespace-nowrap rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--card)] px-[11px] text-[13px] font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-[var(--accent)];
   }
   .admin-small-btn-danger:hover {
     @apply border-red-500 text-red-700 dark:text-red-400;

@@ -12,6 +12,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -65,6 +66,9 @@ export default function PickManagementClient({
   const isAllSelected =
     list.pageRows.length > 0 &&
     list.pageRows.every((pick) => selectedIds.has(pick.id));
+
+  const isSomeSelected =
+    list.pageRows.some((pick) => selectedIds.has(pick.id)) && !isAllSelected;
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
@@ -205,13 +209,12 @@ export default function PickManagementClient({
             <thead>
               <tr>
                 <th className="w-12">
-                  <input
-                    type="checkbox"
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                    aria-label="현재 페이지 전체 선택"
+                    indeterminate={isSomeSelected}
+                    onChange={handleSelectAll}
+                    ariaLabel="현재 페이지 전체 선택"
                     className={checkboxClass}
-                    style={{ accentColor: "var(--accent)" }}
                   />
                 </th>
                 <th className="w-36">썸네일</th>

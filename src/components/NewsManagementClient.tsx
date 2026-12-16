@@ -11,6 +11,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -79,6 +80,9 @@ export default function NewsManagementClient({
   const isAllSelected =
     list.pageRows.length > 0 &&
     list.pageRows.every((news) => selectedIds.has(news.id));
+
+  const isSomeSelected =
+    list.pageRows.some((news) => selectedIds.has(news.id)) && !isAllSelected;
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
@@ -240,13 +244,12 @@ export default function NewsManagementClient({
             <thead>
               <tr>
                 <th className="w-12">
-                  <input
-                    type="checkbox"
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                    aria-label="현재 페이지 전체 선택"
+                    indeterminate={isSomeSelected}
+                    onChange={handleSelectAll}
+                    ariaLabel="현재 페이지 전체 선택"
                     className={checkboxClass}
-                    style={{ accentColor: "var(--accent)" }}
                   />
                 </th>
                 <th className="w-32">날짜</th>

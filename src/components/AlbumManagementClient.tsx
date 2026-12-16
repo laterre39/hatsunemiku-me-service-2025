@@ -10,6 +10,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -83,6 +84,9 @@ export default function AlbumManagementClient({
   const isAllSelected =
     list.pageRows.length > 0 &&
     list.pageRows.every((album) => selectedIds.has(album.id));
+
+  const isSomeSelected =
+    list.pageRows.some((album) => selectedIds.has(album.id)) && !isAllSelected;
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
@@ -321,13 +325,12 @@ export default function AlbumManagementClient({
               <thead>
                 <tr>
                   <th className="w-12">
-                    <input
-                      type="checkbox"
+                    <AdminSelectAllCheckbox
                       checked={isAllSelected}
-                      onChange={(e) => handleSelectAll(e.target.checked)}
-                      aria-label="현재 페이지 전체 선택"
+                      indeterminate={isSomeSelected}
+                      onChange={handleSelectAll}
+                      ariaLabel="현재 페이지 전체 선택"
                       className={checkboxClass}
-                      style={{ accentColor: "var(--accent)" }}
                     />
                   </th>
                   <th className="w-20">순서</th>

@@ -279,6 +279,45 @@ export function AdminRowActions({
   );
 }
 
+
+/** 전체선택 체크박스: 일부만 선택되면 indeterminate(—) 표시 */
+export function AdminSelectAllCheckbox({
+  checked,
+  indeterminate,
+  onChange,
+  ariaLabel = "현재 페이지 전체 선택",
+  className = "h-[18px] w-[18px] cursor-pointer",
+}: {
+  checked: boolean;
+  indeterminate: boolean;
+  onChange: (checked: boolean) => void;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <input
+      type="checkbox"
+      ref={(el) => {
+        if (el) el.indeterminate = indeterminate && !checked;
+      }}
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+      aria-label={ariaLabel}
+      className={className}
+      style={{ accentColor: "var(--accent)" }}
+    />
+  );
+}
+
+function objectParticle(name: string): string {
+  const last = name.trim().slice(-1);
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    return (code - 0xac00) % 28 !== 0 ? "을" : "를";
+  }
+  return "를";
+}
+
 /** 삭제 확인 모달 (브라우저 confirm 대체) */
 export function AdminConfirmModal({
   open,
@@ -325,9 +364,14 @@ export function AdminConfirmModal({
       >
         <h2 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">{title}</h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--muted)]">
-          {targetName && <b className="text-[var(--ink)]">{targetName}</b>}
+          {targetName && (
+            <>
+              <b className="text-[var(--ink)]">{targetName}</b>
+              {objectParticle(targetName)}{" "}
+            </>
+          )}
           {description ??
-            "을(를) 삭제하시겠습니까? 삭제하면 사이트에서도 바로 사라집니다."}
+            "삭제하시겠습니까? 삭제하면 사이트에서도 바로 사라집니다."}
         </p>
         {error && (
           <p className="mt-3 rounded-[10px] bg-red-500/10 px-3.5 py-2.5 text-sm font-medium text-red-700 dark:text-red-400">

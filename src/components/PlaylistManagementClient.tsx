@@ -29,6 +29,7 @@ import {
   AdminField,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -246,6 +247,9 @@ export default function PlaylistManagementClient({
       playlists.filter((p) => p.is_slider && p.platform === "youtube").length,
     [playlists],
   );
+
+  const isSomeSelected =
+    list.pageRows.some((playlist) => selectedIds.has(playlist.id)) && !isAllSelected;
 
   const handleSelectAll = (checked: boolean) => {
     setSelectedIds((prev) => {
@@ -553,13 +557,11 @@ export default function PlaylistManagementClient({
                 <thead>
                   <tr>
                     <th className="w-[76px]">
-                      <input
-                        type="checkbox"
+                      <AdminSelectAllCheckbox
                         checked={isAllSelected}
-                        onChange={(e) => handleSelectAll(e.target.checked)}
-                        aria-label="현재 페이지 전체 선택"
+                        indeterminate={isSomeSelected}
+                        onChange={handleSelectAll}
                         className={`${checkboxClass} ml-[26px]`}
-                        style={{ accentColor: "var(--accent)" }}
                       />
                     </th>
                     <th className="w-32">플랫폼</th>

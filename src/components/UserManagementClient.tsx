@@ -13,6 +13,7 @@ import {
   AdminError,
   AdminFormModal,
   AdminPageHead,
+  AdminSelectAllCheckbox,
   AdminPager,
   AdminPanel,
   AdminRowActions,
@@ -103,8 +104,11 @@ export default function UserManagementClient({
   const isAllSelected =
     list.filtered.length > 0 && list.filtered.every((u) => selectedIds.has(u.id));
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedIds(e.target.checked ? new Set(list.filtered.map((u) => u.id)) : new Set());
+  const isSomeSelected =
+    list.filtered.some((u) => selectedIds.has(u.id)) && !isAllSelected;
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds(checked ? new Set(list.filtered.map((u) => u.id)) : new Set());
   };
 
   const handleSelectOne = (id: string) => {
@@ -224,11 +228,11 @@ export default function UserManagementClient({
             <thead>
               <tr>
                 <th className="w-12">
-                  <input
-                    type="checkbox"
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
+                    indeterminate={isSomeSelected}
                     onChange={handleSelectAll}
-                    aria-label="전체 선택"
+                    ariaLabel="전체 선택"
                     className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                   />
                 </th>
@@ -355,7 +359,7 @@ export default function UserManagementClient({
         open={deleteTarget !== null}
         title="유저 삭제"
         targetName={deleteTarget?.name}
-        description="을(를) 삭제하시겠습니까? 삭제하면 계정이 바로 사라집니다."
+        description="삭제하시겠습니까? 삭제하면 계정이 바로 사라집니다."
         loading={deleting}
         error={deleteError}
         onCancel={() => setDeleteTarget(null)}
