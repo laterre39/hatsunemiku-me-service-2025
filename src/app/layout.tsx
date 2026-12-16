@@ -8,6 +8,7 @@ import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
 import { PageShell } from "@/components/PageShell";
+import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
 
 // FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
@@ -93,12 +94,12 @@ export default async function RootLayout({
       <body>
         <AuthProvider>
           <div className="relative flex min-h-screen flex-col">
-            <Header />
+            <SiteChrome><Header /></SiteChrome>
             <main className="flex-1">
               <PageShell>{children}</PageShell>
             </main>
-            <Footer birthdays={birthdays} sites={sites} />
-            <ScrollToTopButton />
+            <SiteChrome><Footer birthdays={birthdays} sites={sites} /></SiteChrome>
+            <SiteChrome><ScrollToTopButton /></SiteChrome>
             <Analytics />
           </div>
         </AuthProvider>

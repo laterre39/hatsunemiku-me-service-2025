@@ -1,8 +1,23 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import {
+  AdminBadge,
+  AdminConfirmModal,
+  AdminEmpty,
+  AdminError,
+  AdminField,
+  AdminFormModal,
+  AdminPageHead,
+  AdminPager,
+  AdminPanel,
+  AdminRowActions,
+  AdminToolbar,
+  adminErrorMessage,
+  useAdminList,
+} from "@/components/admin/AdminUI";
 
 interface VocaEvent {
   id: number;
@@ -13,16 +28,52 @@ interface VocaEvent {
   comment: string | null;
 }
 
-interface EventManagementClientProps {
-  initialEvents: VocaEvent[];
+const checkboxClass = "h-[18px] w-[18px] cursor-pointer";
+
+type EventStatus = "예정" | "진행 중" | "종료";
+
+/** 한국 시간 기준 오늘 날짜 (YYYY-MM-DD) */
+function todayKst(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }
 
-export default function EventManagementClient({ initialEvents }: EventManagementClientProps) {
+function dateOnly(value: string): string {
+  return value.slice(0, 10);
+}
+
+function diffDays(from: string, to: string): number {
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = to.split("-").map(Number);
+  return Math.round(
+    (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000,
+  );
+}
+
+function eventStatus(event: VocaEvent, today: string): EventStatus {
+  if (today < dateOnly(event.start_date)) return "예정";
+  if (today > dateOnly(event.end_date)) return "종료";
+  return "진행 중";
+}
+
+function formatDate(value: string): string {
+  return dateOnly(value).replaceAll("-", ".");
+}
+
+export default function EventManagementClient({
+  initialEvents,
+}: {
+  initialEvents: VocaEvent[];
+}) {
+  const router = useRouter();
   const [events, setEvents] = useState(initialEvents);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentEvent, setCurrentEvent] = useState<VocaEvent | null>(null);
-  
   const [formData, setFormData] = useState({
     name: "",
     startDate: "",
@@ -30,331 +81,364 @@ export default function EventManagementClient({ initialEvents }: EventManagement
     url: "",
     comment: "",
   });
-  
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    ids: number[];
+    name: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const today = todayKst();
 
   useEffect(() => {
     setEvents(initialEvents);
   }, [initialEvents]);
 
-  const isAllSelected = useMemo(() => events.length > 0 && selectedIds.size === events.length, [selectedIds, events]);
+  const list = useAdminList(
+    events,
+    (event) => `${event.name} ${event.comment ?? ""} ${event.url}`,
+    (event, filter) =>
+      filter === "전체" || eventStatus(event, today) === filter,
+  );
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedIds(new Set(events.map(e => e.id)));
-    } else {
-      setSelectedIds(new Set());
-    }
+  const isAllSelected =
+    list.pageRows.length > 0 &&
+    list.pageRows.every((event) => selectedIds.has(event.id));
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      list.pageRows.forEach((event) =>
+        checked ? next.add(event.id) : next.delete(event.id),
+      );
+      return next;
+    });
   };
 
   const handleSelectOne = (id: number) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(id)) {
-      newSelectedIds.delete(id);
-    } else {
-      newSelectedIds.add(id);
-    }
-    setSelectedIds(newSelectedIds);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const openModal = (event?: VocaEvent) => {
-    if (event) {
-      setCurrentEvent(event);
-      setFormData({
-        name: event.name,
-        startDate: new Date(event.start_date).toISOString().split('T')[0],
-        endDate: new Date(event.end_date).toISOString().split('T')[0],
-        url: event.url,
-        comment: event.comment || "",
-      });
-    } else {
-      setCurrentEvent(null);
-      setFormData({
-        name: "",
-        startDate: "",
-        endDate: "",
-        url: "",
-        comment: "",
-      });
-    }
+    setCurrentEvent(event ?? null);
+    setFormData(
+      event
+        ? {
+            name: event.name,
+            startDate: new Date(event.start_date).toISOString().split("T")[0],
+            endDate: new Date(event.end_date).toISOString().split("T")[0],
+            url: event.url,
+            comment: event.comment ?? "",
+          }
+        : { name: "", startDate: "", endDate: "", url: "", comment: "" },
+    );
+    setFormError(null);
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setCurrentEvent(null);
-    setFormData({
-      name: "",
-      startDate: "",
-      endDate: "",
-      url: "",
-      comment: "",
-    });
+    setFormData({ name: "", startDate: "", endDate: "", url: "", comment: "" });
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-
+    setFormError(null);
     try {
-      const url = currentEvent ? `/api/events/${currentEvent.id}` : "/api/events";
-      const method = currentEvent ? "PATCH" : "POST";
-
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) throw new Error("Failed to save event");
-      
+      const response = await fetch(
+        currentEvent ? `/api/events/${currentEvent.id}` : "/api/events",
+        {
+          method: currentEvent ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        },
+      );
+      if (!response.ok) {
+        setFormError(
+          await adminErrorMessage(response, "저장에 실패했습니다."),
+        );
+        return;
+      }
+      const saved = (await response.json()) as VocaEvent;
+      setEvents((prev) =>
+        currentEvent
+          ? prev.map((event) => (event.id === saved.id ? saved : event))
+          : [saved, ...prev],
+      );
       closeModal();
       router.refresh();
-    } catch (error) {
-      console.error(error);
-      alert("저장에 실패했습니다.");
+    } catch {
+      setFormError("저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteMany = async () => {
-    if (selectedIds.size === 0) return;
-    if (!confirm(`${selectedIds.size}개의 항목을 정말로 삭제하시겠습니까?`)) return;
-    if (loading) return;
-    setLoading(true);
-
+  const handleDelete = async () => {
+    if (!deleteTarget || deleteLoading) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
     try {
-      const response = await fetch(`/api/events`, {
+      const response = await fetch("/api/events", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: Array.from(selectedIds) }),
+        body: JSON.stringify({ ids: deleteTarget.ids }),
       });
-
-      if (!response.ok) throw new Error("Failed to delete events");
-
-      setSelectedIds(new Set());
+      if (!response.ok) {
+        setDeleteError(
+          await adminErrorMessage(response, "삭제에 실패했습니다."),
+        );
+        return;
+      }
+      const removed = new Set(deleteTarget.ids);
+      setEvents((prev) => prev.filter((event) => !removed.has(event.id)));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        removed.forEach((id) => next.delete(id));
+        return next;
+      });
+      setDeleteTarget(null);
       router.refresh();
-    } catch (error) {
-      console.error(error);
-      alert("삭제에 실패했습니다.");
+    } catch {
+      setDeleteError("삭제에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
-      setLoading(false);
+      setDeleteLoading(false);
     }
+  };
+
+  const ddayBadge = (event: VocaEvent) => {
+    const status = eventStatus(event, today);
+    if (status === "종료") return <AdminBadge>종료</AdminBadge>;
+    if (dateOnly(event.start_date) === today)
+      return <AdminBadge tone="pink">D-DAY</AdminBadge>;
+    if (status === "진행 중")
+      return <AdminBadge tone="mint">진행 중</AdminBadge>;
+    const days = diffDays(today, dateOnly(event.start_date));
+    return (
+      <AdminBadge tone={days <= 30 ? "pink" : "mint"}>D-{days}</AdminBadge>
+    );
   };
 
   return (
     <div>
-      <div className="mb-6 flex justify-between items-center">
-        <div>
-          {selectedIds.size > 0 && (
-            <button
-              onClick={handleDeleteMany}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
-            >
-              <Trash2 size={16} />
-              {isAllSelected ? '모두 제거' : '선택 삭제'}
-            </button>
-          )}
-        </div>
-        <button
-          onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
-        >
-          <Plus size={20} />
-          이벤트 추가
-        </button>
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
-        <table className="min-w-full divide-y divide-[var(--line)] text-center">
-          <thead className="bg-[var(--surface)]">
-            <tr>
-              <th scope="col" className="px-4 py-3 w-20 align-middle text-center">
-                <div className="flex flex-col items-center justify-center gap-1">
+      <AdminPageHead
+        title="이벤트"
+        description="메인에는 종료되지 않은 이벤트가 시작일 순으로 최대 5개 표시됩니다."
+        addLabel="이벤트 등록"
+        onAdd={() => openModal()}
+      />
+      <AdminToolbar
+        query={list.query}
+        onQueryChange={list.setQuery}
+        placeholder="이벤트명·코멘트 검색"
+        filters={[
+          { value: "전체", label: "전체" },
+          { value: "예정", label: "예정" },
+          { value: "진행 중", label: "진행 중" },
+          { value: "종료", label: "종료" },
+        ]}
+        filter={list.filter}
+        onFilterChange={list.setFilter}
+        total={list.filtered.length}
+        selectedCount={selectedIds.size}
+        onDeleteSelected={() => {
+          setDeleteError(null);
+          setDeleteTarget({
+            ids: Array.from(selectedIds),
+            name: `선택한 ${selectedIds.size}개 항목`,
+          });
+        }}
+      />
+      <AdminPanel>
+        {list.pageRows.length === 0 ? (
+          <AdminEmpty message="표시할 이벤트가 없습니다" />
+        ) : (
+          <table className="admin-table min-w-[760px]">
+            <thead>
+              <tr>
+                <th className="w-12">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
-                    onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                    aria-label="현재 페이지 전체 선택"
+                    className={checkboxClass}
+                    style={{ accentColor: "var(--accent)" }}
                   />
-                  <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] min-w-[250px]">
-                이름
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-32">
-                개최일
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-48">
-                설명
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                링크
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                수정
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--line)]">
-            {events.map((event) => (
-              <tr 
-                key={event.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(event.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
-              >
-                <td className="px-4 py-4 text-center">
-                  <div className="flex justify-center">
+                </th>
+                <th>이벤트</th>
+                <th className="w-52">날짜</th>
+                <th className="w-24">D-day</th>
+                <th className="w-20">링크</th>
+                <th className="w-32 text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.pageRows.map((event) => (
+                <tr
+                  key={event.id}
+                  data-selected={selectedIds.has(event.id) || undefined}
+                >
+                  <td>
                     <input
                       type="checkbox"
                       checked={selectedIds.has(event.id)}
                       onChange={() => handleSelectOne(event.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                      aria-label={`${event.name} 선택`}
+                      className={checkboxClass}
+                      style={{ accentColor: "var(--accent)" }}
                     />
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-left">
-                  <span className="text-sm font-medium text-[var(--ink)] line-clamp-2">{event.name}</span>
-                </td>
-                <td className="px-6 py-4 text-left text-sm text-[var(--ink)]">
-                  <div className="flex flex-col gap-0.5">
-                    <span>{new Date(event.start_date).toLocaleDateString()}</span>
-                    <span className="text-xs text-[var(--muted)]">~ {new Date(event.end_date).toLocaleDateString()}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-left text-sm text-[var(--ink)]">
-                  <p className="line-clamp-1">{event.comment || "-"}</p>
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <a
-                    href={event.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-lg bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)] transition-colors"
-                  >
-                    <ExternalLink size={16} />
-                  </a>
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => openModal(event)}
-                    className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
-                    title="수정"
-                  >
-                    <Edit size={18} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  </td>
+                  <td>
+                    <span className="line-clamp-2 font-medium">
+                      {event.name}
+                    </span>
+                    {event.comment && (
+                      <span className="mt-0.5 line-clamp-1 text-xs text-[var(--muted)]">
+                        {event.comment}
+                      </span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap font-mono text-[13px]">
+                    {formatDate(event.start_date)}
+                    <span className="text-[var(--muted)]">
+                      {" "}
+                      ~ {formatDate(event.end_date)}
+                    </span>
+                  </td>
+                  <td>{ddayBadge(event)}</td>
+                  <td>
+                    <a
+                      href={event.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${event.name} 링크 열기`}
+                      className="admin-small-btn inline-flex items-center"
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden />
+                    </a>
+                  </td>
+                  <td>
+                    <AdminRowActions
+                      onEdit={() => openModal(event)}
+                      onDelete={() => {
+                        setDeleteError(null);
+                        setDeleteTarget({ ids: [event.id], name: event.name });
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </AdminPanel>
+      <AdminPager
+        page={list.page}
+        totalPages={list.totalPages}
+        onPageChange={list.setPage}
+      />
 
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[var(--ink)]">
-                {currentEvent ? "이벤트 수정" : "이벤트 추가"}
-              </h2>
-              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-                <X size={24} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  이름
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="이벤트 이름"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                    시작일
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                    종료일
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  URL
-                </label>
-                <input
-                  type="url"
-                  value={formData.url}
-                  onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="https://example.com"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  비고 (선택)
-                </label>
-                <textarea
-                  value={formData.comment}
-                  onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  rows={3}
-                  placeholder="이벤트 관련 메모"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
-                >
-                  {loading ? "저장 중..." : "저장"}
-                </button>
-              </div>
-            </form>
+      <AdminFormModal
+        open={isModalOpen}
+        title={currentEvent ? "이벤트 수정" : "이벤트 등록"}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit}>
+          <AdminField label="이벤트명">
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
+              className="admin-input"
+              placeholder="이벤트 이름"
+              required
+            />
+          </AdminField>
+          <div className="grid grid-cols-2 gap-3">
+            <AdminField label="시작일">
+              <input
+                type="date"
+                value={formData.startDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, startDate: e.target.value })
+                }
+                className="admin-input"
+                required
+              />
+            </AdminField>
+            <AdminField label="종료일">
+              <input
+                type="date"
+                value={formData.endDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, endDate: e.target.value })
+                }
+                className="admin-input"
+                required
+              />
+            </AdminField>
           </div>
-        </div>
-      )}
+          <AdminField label="URL">
+            <input
+              type="url"
+              value={formData.url}
+              onChange={(e) =>
+                setFormData({ ...formData, url: e.target.value })
+              }
+              className="admin-input"
+              placeholder="https://example.com"
+              required
+            />
+          </AdminField>
+          <AdminField label="코멘트" hint="(선택)">
+            <textarea
+              value={formData.comment}
+              onChange={(e) =>
+                setFormData({ ...formData, comment: e.target.value })
+              }
+              className="admin-input"
+              rows={3}
+              placeholder="이벤트 관련 메모"
+            />
+          </AdminField>
+          <AdminError error={formError} />
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={closeModal} className="admin-btn">
+              취소
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="admin-btn admin-btn-primary"
+            >
+              {loading ? "저장 중..." : "저장"}
+            </button>
+          </div>
+        </form>
+      </AdminFormModal>
+
+      <AdminConfirmModal
+        open={deleteTarget !== null}
+        title="이벤트 삭제"
+        targetName={deleteTarget?.name}
+        loading={deleteLoading}
+        error={deleteError}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

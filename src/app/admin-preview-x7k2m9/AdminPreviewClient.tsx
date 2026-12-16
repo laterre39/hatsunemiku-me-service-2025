@@ -16,8 +16,11 @@ import PickManagementClient from "@/components/PickManagementClient";
 import PlaylistManagementClient from "@/components/PlaylistManagementClient";
 import SiteManagementClient from "@/components/SiteManagementClient";
 import UserManagementClient from "@/components/UserManagementClient";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminPageHead } from "@/components/admin/AdminUI";
 
 const SECTIONS = [
+  { id: "dashboard", label: "대시보드" },
   { id: "picks", label: "추천곡" },
   { id: "albums", label: "앨범" },
   { id: "playlists", label: "플레이리스트" },
@@ -31,8 +34,20 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
+const SAMPLE_COUNTS: Record<string, number> = {
+  albums: 2,
+  playlists: 2,
+  events: 1,
+  news: 1,
+  picks: 3,
+  birthdays: 2,
+  communities: 1,
+  sites: 1,
+  users: 2,
+};
+
 export default function AdminPreviewClient() {
-  const [section, setSection] = useState<SectionId>("picks");
+  const [section, setSection] = useState<SectionId>("dashboard");
   const [log, setLog] = useState<string[]>([]);
 
   // 실제 API 호출 차단: /api/* 는 샘플 성공 응답으로 대체하고 로그에 남긴다.
@@ -63,7 +78,13 @@ export default function AdminPreviewClient() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <AdminShell
+      user={{ name: "샘플 관리자", roleLabel: "관리자", providerLabel: "Google" }}
+      counts={SAMPLE_COUNTS}
+      previewSection={section}
+      onPreviewNavigate={(id) => setSection(id as SectionId)}
+      showLogout={false}
+    >
       <div className="mb-6 rounded-2xl border-[1.5px] border-dashed border-miku-400 bg-[var(--mint-band)] p-4">
         <p className="font-bold text-[var(--ink)]">임시 어드민 미리보기 (샘플 데이터)</p>
         <p className="mt-1 text-sm text-[var(--muted)]">
@@ -78,22 +99,29 @@ export default function AdminPreviewClient() {
         )}
       </div>
 
-      <nav className="mb-6 flex flex-wrap gap-2" aria-label="미리보기 섹션">
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setSection(s.id)}
-            className={`rounded-full border-[1.5px] px-4 py-2 text-sm font-bold transition-colors ${
-              section === s.id
-                ? "border-miku-400 bg-miku-400 text-miku-ink"
-                : "border-[var(--line)] text-[var(--ink)] hover:bg-[var(--mint-band)]"
-            }`}
-          >
-            {s.label}
-          </button>
-        ))}
-      </nav>
-
+      {section === "dashboard" && (
+        <div>
+          <AdminPageHead
+            title="대시보드"
+            description="샘플 데이터 미리보기 · 카드를 누르면 해당 관리 화면으로 이동합니다."
+          />
+          <div className="grid grid-cols-2 gap-[9px] sm:gap-3 min-[1021px]:grid-cols-4">
+            {SECTIONS.filter((s) => s.id !== "dashboard").map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSection(s.id)}
+                className="rounded-[14px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-[15px] text-left transition-colors hover:border-miku-400 sm:p-[18px]"
+              >
+                <span className="text-[13px] font-bold text-[var(--muted)]">{s.label}</span>
+                <span className="mt-2 block text-[25px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[30px]">
+                  {SAMPLE_COUNTS[s.id] ?? 0}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {section === "picks" && (
         <PickManagementClient
           initialPicks={[
@@ -196,6 +224,6 @@ export default function AdminPreviewClient() {
           initialWhitelist={[{ id: 1, email: "invite@example.com", memo: "초대 예정" }]}
         />
       )}
-    </div>
+    </AdminShell>
   );
 }

@@ -282,26 +282,26 @@ export default function GalleryPage() {
         ref={dialogRef}
         onClose={() => setSelectedItem(null)}
         aria-label={selectedItem ? `${selectedItem.title} 상세 보기` : undefined}
-        className="m-auto bg-transparent p-0 backdrop:bg-black/80"
+        className="m-auto w-[min(42rem,92vw)] max-w-[92vw] bg-transparent p-0 backdrop:bg-black/80"
       >
         {selectedItem && (
-          <div ref={modalContentRef} tabIndex={-1} className="relative outline-none">
+          <div ref={modalContentRef} tabIndex={-1} className="relative w-full outline-none">
             <button
               onClick={handlePrevious}
               aria-label="이전 이미지"
-              className="fixed left-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
+              className="absolute left-2 top-1/2 z-50 sm:left-4 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
             >
               <ChevronLeft size={32} aria-hidden />
             </button>
             <button
               onClick={handleNext}
               aria-label="다음 이미지"
-              className="fixed right-4 top-1/2 z-50 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
+              className="absolute right-2 top-1/2 z-50 sm:right-4 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70"
             >
               <ChevronRight size={32} aria-hidden />
             </button>
 
-            <div className="flex max-h-[90vh] w-[min(42rem,92vw)] flex-col overflow-hidden rounded-2xl bg-white dark:bg-neutral-900">
+            <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-white dark:bg-neutral-900">
               <div className="shrink-0 p-4 pb-0 sm:p-6 sm:pb-0">
                 <Image
                   src={selectedItem.imageUrl}

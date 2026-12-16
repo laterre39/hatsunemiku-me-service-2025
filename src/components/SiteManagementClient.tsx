@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X, GripVertical, Save } from "lucide-react";
+import { GripVertical, Save } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -11,15 +11,31 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   useSortable,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  AdminConfirmModal,
+  AdminEmpty,
+  AdminError,
+  AdminField,
+  AdminFormModal,
+  AdminPageHead,
+  AdminPager,
+  AdminPanel,
+  AdminRowActions,
+  AdminSwitch,
+  AdminToggleField,
+  AdminToolbar,
+  adminErrorMessage,
+  useAdminList,
+} from "@/components/admin/AdminUI";
 
 interface VocaSite {
   id: number;
@@ -33,80 +49,82 @@ interface SiteManagementClientProps {
   initialSites: VocaSite[];
 }
 
-// Sortable Row Component
-function SortableRow({ site, selectedIds, handleSelectOne, openModal }: {
+function SortableRow({
+  site,
+  position,
+  selected,
+  toggling,
+  onSelect,
+  onToggleShow,
+  onEdit,
+  onDelete,
+}: {
   site: VocaSite;
-  selectedIds: Set<number>;
-  handleSelectOne: (id: number) => void;
-  openModal: (site: VocaSite) => void;
+  position: number;
+  selected: boolean;
+  toggling: boolean;
+  onSelect: (id: number) => void;
+  onToggleShow: (site: VocaSite, next: boolean) => void;
+  onEdit: (site: VocaSite) => void;
+  onDelete: (site: VocaSite) => void;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: site.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: site.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     zIndex: isDragging ? 10 : 1,
-    position: isDragging ? 'relative' as const : undefined,
+    position: isDragging ? ("relative" as const) : undefined,
   };
 
   return (
-    <tr
-      ref={setNodeRef}
-      style={style}
-      className={`transition-colors duration-200 ${selectedIds.has(site.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'} ${isDragging ? 'bg-[var(--surface)] shadow-xl' : ''}`}
-    >
-      <td className="px-4 py-4 text-center">
-        <div className="flex justify-center items-center gap-2">
+    <tr ref={setNodeRef} style={style} data-selected={selected}>
+      <td>
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing text-[var(--muted)] hover:text-[var(--ink)] p-1 rounded hover:bg-[var(--mint-band)]"
+            aria-label={`${site.name} 순서 이동`}
+            className="cursor-grab rounded-md p-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
           >
-            <GripVertical size={16} />
+            <GripVertical className="h-4 w-4" aria-hidden />
           </button>
           <input
             type="checkbox"
-            checked={selectedIds.has(site.id)}
-            onChange={() => handleSelectOne(site.id)}
-            className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+            checked={selected}
+            onChange={() => onSelect(site.id)}
+            aria-label={`${site.name} 선택`}
+            className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
           />
         </div>
       </td>
-      <td className="px-6 py-4 text-left">
-        <span className="text-sm font-medium text-[var(--ink)]">{site.name}</span>
+      <td>
+        <b className="font-bold">{site.name}</b>
       </td>
-      <td className="px-6 py-4 text-left">
+      <td>
         <a
           href={site.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm text-[var(--ink)] hover:text-[var(--accent)] hover:underline transition-colors truncate block max-w-xs"
+          className="break-all text-[var(--accent)] hover:underline"
         >
-          {site.url}
+          {site.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
         </a>
       </td>
-      <td className="px-6 py-4 text-center">
-        {site.show ? (
-          <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-400">ON</span>
-        ) : (
-          <span className="inline-flex items-center rounded-full bg-[var(--surface)] px-2 py-1 text-xs font-medium text-[var(--muted)]">OFF</span>
-        )}
+      <td className="font-mono">{position}</td>
+      <td>
+        <AdminSwitch
+          checked={site.show}
+          disabled={toggling}
+          onChange={(next) => onToggleShow(site, next)}
+          label={`${site.name} 공개 전환`}
+        />
       </td>
-      <td className="px-6 py-4 text-center">
-        <button
-          onClick={() => openModal(site)}
-          className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
-          title="수정"
-        >
-          <Edit size={18} />
-        </button>
+      <td>
+        <AdminRowActions onEdit={() => onEdit(site)} onDelete={() => onDelete(site)} />
       </td>
     </tr>
   );
@@ -119,23 +137,20 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   const [currentSite, setCurrentSite] = useState<VocaSite | null>(null);
   const [isOrderChanged, setIsOrderChanged] = useState(false);
   const [mounted, setMounted] = useState(false);
-  
-  const [formData, setFormData] = useState({
-    name: "",
-    url: "",
-    show: true,
-  });
-  
+  const [formData, setFormData] = useState({ name: "", url: "", show: true });
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [bannerError, setBannerError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ ids: number[]; name: string } | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
-  
-  const prevInitialSitesRef = useRef(initialSites);
+  const prevInitialRef = useRef(initialSites);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   useEffect(() => {
@@ -143,48 +158,45 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   }, []);
 
   useEffect(() => {
-    if (prevInitialSitesRef.current !== initialSites) {
+    if (prevInitialRef.current !== initialSites) {
       setSites(initialSites);
       setIsOrderChanged(false);
-      prevInitialSitesRef.current = initialSites;
+      prevInitialRef.current = initialSites;
     }
   }, [initialSites]);
 
-  const isAllSelected = useMemo(() => sites.length > 0 && selectedIds.size === sites.length, [selectedIds, sites]);
+  const list = useAdminList(
+    sites,
+    (s) => `${s.name} ${s.url}`,
+    (s, filter) => {
+      if (filter === "공개") return s.show;
+      if (filter === "비공개") return !s.show;
+      return true;
+    },
+  );
+
+  const isAllSelected =
+    list.filtered.length > 0 && list.filtered.every((s) => selectedIds.has(s.id));
 
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedIds(new Set(sites.map(s => s.id)));
-    } else {
-      setSelectedIds(new Set());
-    }
+    setSelectedIds(e.target.checked ? new Set(list.filtered.map((s) => s.id)) : new Set());
   };
 
   const handleSelectOne = (id: number) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(id)) {
-      newSelectedIds.delete(id);
-    } else {
-      newSelectedIds.add(id);
-    }
-    setSelectedIds(newSelectedIds);
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
   };
 
   const openModal = (site?: VocaSite) => {
+    setFormError(null);
     if (site) {
       setCurrentSite(site);
-      setFormData({
-        name: site.name,
-        url: site.url,
-        show: site.show,
-      });
+      setFormData({ name: site.name, url: site.url, show: site.show });
     } else {
       setCurrentSite(null);
-      setFormData({
-        name: "",
-        url: "",
-        show: true,
-      });
+      setFormData({ name: "", url: "", show: true });
     }
     setIsModalOpen(true);
   };
@@ -192,104 +204,137 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   const closeModal = () => {
     setIsModalOpen(false);
     setCurrentSite(null);
-    setFormData({
-      name: "",
-      url: "",
-      show: true,
-    });
+    setFormData({ name: "", url: "", show: true });
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-
+    setFormError(null);
     try {
       const url = currentSite ? `/api/sites/${currentSite.id}` : "/api/sites";
       const method = currentSite ? "PATCH" : "POST";
-
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
-      if (!response.ok) throw new Error("Failed to save site");
-      
+      if (!response.ok) {
+        setFormError(await adminErrorMessage(response, "저장에 실패했습니다."));
+        return;
+      }
+      const saved = (await response.json()) as VocaSite;
+      setSites((prev) =>
+        currentSite ? prev.map((s) => (s.id === saved.id ? saved : s)) : [...prev, saved],
+      );
       closeModal();
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("저장에 실패했습니다.");
+      setFormError("저장에 실패했습니다.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteMany = async () => {
-    if (selectedIds.size === 0) return;
-    if (!confirm(`${selectedIds.size}개의 항목을 정말로 삭제하시겠습니까?`)) return;
-    if (loading) return;
-    setLoading(true);
+  /** 행 공개 토글 — 기존 수정 API로 즉시 저장, 실패 시 되돌림 */
+  const handleToggleShow = async (site: VocaSite, next: boolean) => {
+    if (togglingId !== null) return;
+    setTogglingId(site.id);
+    setBannerError(null);
+    setSites((prev) => prev.map((s) => (s.id === site.id ? { ...s, show: next } : s)));
+    try {
+      const response = await fetch(`/api/sites/${site.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: site.name, url: site.url, show: next }),
+      });
+      if (!response.ok) {
+        setSites((prev) => prev.map((s) => (s.id === site.id ? { ...s, show: site.show } : s)));
+        setBannerError(await adminErrorMessage(response, "공개 여부 저장에 실패했습니다."));
+        return;
+      }
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      setSites((prev) => prev.map((s) => (s.id === site.id ? { ...s, show: site.show } : s)));
+      setBannerError("공개 여부 저장에 실패했습니다.");
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
+  const requestDelete = (ids: number[], name: string) => {
+    if (isOrderChanged) {
+      setBannerError("변경한 순서를 먼저 저장한 뒤 삭제하세요.");
+      return;
+    }
+    setBannerError(null);
+    setDeleteError(null);
+    setDeleteTarget({ ids, name });
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
     try {
       const response = await fetch(`/api/sites`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: Array.from(selectedIds) }),
+        body: JSON.stringify({ ids: deleteTarget.ids }),
       });
-
-      if (!response.ok) throw new Error("Failed to delete sites");
-
-      setSelectedIds(new Set());
+      if (!response.ok) {
+        setDeleteError(await adminErrorMessage(response, "삭제에 실패했습니다."));
+        return;
+      }
+      const removed = new Set(deleteTarget.ids);
+      setSites((prev) => prev.filter((s) => !removed.has(s.id)));
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !removed.has(id))));
+      setDeleteTarget(null);
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("삭제에 실패했습니다.");
+      setDeleteError("삭제에 실패했습니다.");
     } finally {
-      setLoading(false);
+      setDeleting(false);
     }
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-
     if (over && active.id !== over.id) {
       setSites((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
-        
-        const newItems = arrayMove(items, oldIndex, newIndex);
-        setIsOrderChanged(true);
-        return newItems;
+        return arrayMove(items, oldIndex, newIndex);
       });
+      setIsOrderChanged(true);
     }
   };
 
   const handleSaveOrder = async () => {
     if (loading) return;
     setLoading(true);
-
+    setBannerError(null);
     try {
-      const updatedSites = sites.map((item, index) => ({
-        id: item.id,
-        order: index,
-      }));
-
+      const updatedSites = sites.map((item, index) => ({ id: item.id, order: index }));
       const response = await fetch("/api/sites", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: updatedSites }),
       });
-
-      if (!response.ok) throw new Error("Failed to update order");
-      
+      if (!response.ok) {
+        setBannerError(await adminErrorMessage(response, "순서 저장에 실패했습니다."));
+        return;
+      }
       setIsOrderChanged(false);
       router.refresh();
-      alert("순서가 저장되었습니다.");
     } catch (error) {
       console.error(error);
-      alert("순서 저장에 실패했습니다.");
+      setBannerError("순서 저장에 실패했습니다.");
     } finally {
       setLoading(false);
     }
@@ -301,166 +346,150 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
 
   return (
     <div>
-      <div className="mb-6 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          {selectedIds.size > 0 && (
-            <button
-              onClick={handleDeleteMany}
-              disabled={isOrderChanged}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Trash2 size={16} />
-              {isAllSelected ? '모두 제거' : '선택 삭제'}
-            </button>
-          )}
-          {isOrderChanged && (
-            <button
-              onClick={handleSaveOrder}
-              className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-all hover:bg-miku-500"
-            >
-              <Save size={16} />
-              순서 저장
-            </button>
-          )}
+      <AdminPageHead
+        title="사이트"
+        description="푸터 사이트 위젯에 표시되는 링크입니다."
+        addLabel="사이트 등록"
+        onAdd={() => openModal()}
+      >
+        {isOrderChanged && (
+          <button
+            type="button"
+            onClick={handleSaveOrder}
+            disabled={loading}
+            className="admin-btn admin-btn-primary"
+          >
+            <Save className="h-4 w-4" aria-hidden />
+            순서 저장
+          </button>
+        )}
+      </AdminPageHead>
+      <AdminToolbar
+        query={list.query}
+        onQueryChange={list.setQuery}
+        placeholder="사이트 검색"
+        filters={[
+          { value: "전체", label: "전체" },
+          { value: "공개", label: "공개" },
+          { value: "비공개", label: "비공개" },
+        ]}
+        filter={list.filter}
+        onFilterChange={list.setFilter}
+        total={list.filtered.length}
+        selectedCount={selectedIds.size}
+        onDeleteSelected={() =>
+          requestDelete([...selectedIds], `선택한 ${selectedIds.size}개 항목`)
+        }
+      />
+      {bannerError && (
+        <div className="mb-3.5">
+          <AdminError error={bannerError} />
         </div>
-        <button
-          onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
-        >
-          <Plus size={20} />
-          사이트 추가
-        </button>
-      </div>
+      )}
 
-      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <table className="min-w-full divide-y divide-[var(--line)] text-center">
-            <thead className="bg-[var(--surface)]">
-              <tr>
-                <th scope="col" className="px-4 py-3 w-24 align-middle text-center">
-                  <div className="flex flex-col items-center justify-center gap-1 pl-8">
+      <AdminPanel>
+        {list.pageRows.length === 0 ? (
+          <AdminEmpty />
+        ) : (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th className="w-16">
                     <input
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                      aria-label="전체 선택"
+                      className="ml-[26px] h-[18px] w-[18px] cursor-pointer accent-miku-400"
                     />
-                    <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
-                  </div>
-                </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-48">
-                  이름
-                </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)]">
-                  URL
-                </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-32">
-                  위젯표시
-                </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                  수정
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--line)]">
-              <SortableContext
-                items={sites.map(s => s.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                {sites.map((site) => (
-                  <SortableRow
-                    key={site.id}
-                    site={site}
-                    selectedIds={selectedIds}
-                    handleSelectOne={handleSelectOne}
-                    openModal={openModal}
-                  />
-                ))}
-              </SortableContext>
-            </tbody>
-          </table>
-        </DndContext>
-      </div>
-
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[var(--ink)]">
-                {currentSite ? "사이트 수정" : "사이트 추가"}
-              </h2>
-              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-                <X size={24} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  이름
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="사이트 이름"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  URL
-                </label>
-                <input
-                  type="url"
-                  value={formData.url}
-                  onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="https://example.com"
-                  required
-                />
-              </div>
-
-              <div className="flex items-center gap-3 p-3 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)]">
-                <input
-                  type="checkbox"
-                  id="show"
-                  checked={formData.show}
-                  onChange={(e) => setFormData({ ...formData, show: e.target.checked })}
-                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--surface)] text-[var(--accent)] focus:ring-miku-400"
-                />
-                <label htmlFor="show" className="text-sm font-medium text-[var(--ink)] cursor-pointer select-none">
-                  푸터에 노출
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
+                  </th>
+                  <th>이름</th>
+                  <th>링크</th>
+                  <th>순서</th>
+                  <th>공개</th>
+                  <th className="text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                <SortableContext
+                  items={list.pageRows.map((s) => s.id)}
+                  strategy={verticalListSortingStrategy}
                 >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
-                >
-                  {loading ? "저장 중..." : "저장"}
-                </button>
-              </div>
-            </form>
+                  {list.pageRows.map((site) => (
+                    <SortableRow
+                      key={site.id}
+                      site={site}
+                      position={sites.findIndex((s) => s.id === site.id) + 1}
+                      selected={selectedIds.has(site.id)}
+                      toggling={togglingId === site.id}
+                      onSelect={handleSelectOne}
+                      onToggleShow={handleToggleShow}
+                      onEdit={openModal}
+                      onDelete={(s) => requestDelete([s.id], s.name)}
+                    />
+                  ))}
+                </SortableContext>
+              </tbody>
+            </table>
+          </DndContext>
+        )}
+      </AdminPanel>
+      <AdminPager page={list.page} totalPages={list.totalPages} onPageChange={list.setPage} />
+
+      <AdminFormModal
+        open={isModalOpen}
+        title={currentSite ? "사이트 수정" : "사이트 등록"}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit}>
+          <AdminField label="이름">
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="admin-input"
+              placeholder="사이트 이름"
+              required
+            />
+          </AdminField>
+          <AdminField label="URL">
+            <input
+              type="url"
+              value={formData.url}
+              onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+              className="admin-input"
+              placeholder="https://example.com"
+              required
+            />
+          </AdminField>
+          <AdminToggleField
+            label="공개"
+            hint="끄면 사이트에 표시되지 않음"
+            checked={formData.show}
+            onChange={(next) => setFormData({ ...formData, show: next })}
+          />
+          <AdminError error={formError} />
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={closeModal} className="admin-btn">
+              취소
+            </button>
+            <button type="submit" disabled={loading} className="admin-btn admin-btn-primary">
+              {loading ? "저장 중..." : "저장"}
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </AdminFormModal>
+
+      <AdminConfirmModal
+        open={deleteTarget !== null}
+        title="사이트 삭제"
+        targetName={deleteTarget?.name}
+        loading={deleting}
+        error={deleteError}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ImageOff, TriangleAlert } from 'lucide-react';
 import { PlayBadge } from './PlayBadge';
 import { RankChange } from './RankChange';
 import { buildArtistLine } from '@/lib/artistLine';
 import { fetchRankingWithRetry } from '@/lib/rankingFetch';
+import { isYouTubePlaceholderThumb, youTubeHqThumbUrl } from '@/lib/youtubeThumbnail';
 
 interface VocaDbPv {
   service: string;
@@ -127,6 +128,17 @@ function RankingCard({ song }: { song: RankingSong }) {
     setImageError(false);
   }, [song.thumbnailUrl]);
 
+  const handleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    // 회색 플레이스홀더(120px)면 hqdefault로 교체한다.
+    if (
+      song.platformId &&
+      isYouTubePlaceholderThumb(event.currentTarget) &&
+      !imageUrl.includes('hqdefault.jpg')
+    ) {
+      setImageUrl(youTubeHqThumbUrl(song.platformId));
+    }
+  };
+
   const handleImageError = () => {
     if (song.platformId && imageUrl.includes('mqdefault.jpg')) {
       setImageUrl(`https://i.ytimg.com/vi/${song.platformId}/hqdefault.jpg`);
@@ -156,6 +168,7 @@ function RankingCard({ song }: { song: RankingSong }) {
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             onError={handleImageError}
+          onLoad={handleImageLoad}
             unoptimized={imageUrl.includes('nicovideo') || imageUrl.includes('ytimg')}
           />
         ) : (

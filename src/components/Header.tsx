@@ -35,6 +35,16 @@ export function Header() {
     setIsMenuOpen(false);
   }, [pathname]);
 
+  // 모바일 메뉴 Esc 닫기
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
+
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -44,25 +54,25 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-300 bg-[var(--bg)]/95 backdrop-blur-md dark:border-[var(--line)]">
       <div
-        className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
+        className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 lg:grid-cols-[1fr_auto_1fr] lg:gap-4 ${
           isScrolled ? 'h-14' : 'h-16'
         }`}
       >
         {/* 로고 */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
+          className="flex min-w-0 items-center gap-2.5 justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
           aria-label="Hatsunemiku.me 홈"
         >
           <LogoMark className="h-8 w-8 shrink-0" />
-          <span><span className="font-extrabold">Hatsune</span>
+          <span className="hidden min-[400px]:inline"><span className="font-extrabold">Hatsune</span>
           <span className="font-light">miku</span>
           <span className="font-extrabold text-miku-400">.me</span>
           </span>
         </Link>
 
         {/* 데스크톱 메뉴: 화면 정중앙 */}
-        <nav aria-label="주 메뉴" className="hidden justify-self-center md:block">
+        <nav aria-label="주 메뉴" className="hidden justify-self-center lg:block">
           <ul className="flex items-center gap-1 lg:gap-2">
             {navItems.map((item) => (
               <li key={item.href}>
@@ -99,7 +109,7 @@ export function Header() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={isMenuOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-miku-400 hover:text-[var(--accent)] dark:border-[var(--line)] dark:text-neutral-200 md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-miku-400 hover:text-[var(--accent)] dark:border-[var(--line)] dark:text-neutral-200 lg:hidden"
           >
             {isMenuOpen ? (
               <X className="h-5 w-5" aria-hidden />
@@ -114,7 +124,7 @@ export function Header() {
       {isMenuOpen && (
         <nav
           aria-label="모바일 메뉴"
-          className="border-t border-neutral-200 dark:border-[var(--line)] md:hidden"
+          className="border-t border-neutral-200 dark:border-[var(--line)] lg:hidden"
         >
           <ul className="divide-y divide-neutral-200 dark:divide-[var(--line)]">
             {[{ href: '/', ko: '홈', en: 'Home' }, ...navItems].map((item) => (

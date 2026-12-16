@@ -8,6 +8,7 @@ import YouTube from 'react-youtube';
 import type { VocaPick } from '@/services/pickService';
 import { SectionHeader } from './SectionHeader';
 import { PlayBadge } from './PlayBadge';
+import { handleYouTubeThumbLoad, isYouTubePlaceholderThumb, youTubeHqThumbUrl } from '@/lib/youtubeThumbnail';
 
 import 'swiper/css';
 
@@ -234,6 +235,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     [-1, 0, 1].forEach((offset) => {
       const pick = shuffledPicks[(activeIndex + offset + count) % count];
       const img = new Image();
+      img.onload = () => {
+        // maxres가 없으면 회색 플레이스홀더(120px)가 오므로 hq를 미리 받는다.
+        if (isYouTubePlaceholderThumb(img)) img.src = youTubeHqThumbUrl(pick.videoId);
+      };
       img.src = `https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`;
     });
   }, [shuffledPicks, activeIndex]);
@@ -390,6 +395,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
             key={layer.key}
             src={`https://i.ytimg.com/vi/${layer.videoId}/maxresdefault.jpg`}
             onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${layer.videoId}/hqdefault.jpg`; }}
+            onLoad={(e) => handleYouTubeThumbLoad(e, layer.videoId)}
             alt=""
             draggable={false}
             className={`absolute inset-0 h-full w-full scale-125 object-cover blur-3xl saturate-[0.65] ${layer.animate ? 'pick-ambient-in' : ''}`}
@@ -460,6 +466,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                     <img
                       src={`https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`}
                       onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${pick.videoId}/hqdefault.jpg`; }}
+                      onLoad={(e) => handleYouTubeThumbLoad(e, pick.videoId)}
                       alt=""
                       loading={
                         Math.min(
