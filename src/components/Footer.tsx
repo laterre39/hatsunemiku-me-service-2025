@@ -7,6 +7,7 @@ import { LogoMark } from './LogoMark';
 import { BirthdayListItem, type VocaloidBirthday } from './BirthdayListItem';
 import type { VocaBirthday } from '@/services/birthdayService';
 import type { VocaSite } from '@/services/siteService';
+import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
 interface FooterProps {
   birthdays: VocaBirthday[];
@@ -46,6 +47,7 @@ function FooterModal({
   flushTop?: boolean;
   children: React.ReactNode;
 }) {
+  const trapRef = useModalFocusTrap<HTMLDivElement>();
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -55,7 +57,7 @@ function FooterModal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
+    <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
         className="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
         style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>

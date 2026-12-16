@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isValidIds, isYouTubeVideoId } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -17,7 +18,8 @@ export async function GET() {
     });
     return NextResponse.json(picks);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching picks", error }, { status: 500 });
+    console.error("Error fetching picks:", error);
+    return NextResponse.json({ message: "Error fetching picks" }, { status: 500 });
   }
 }
 
@@ -35,6 +37,9 @@ export async function POST(request: NextRequest) {
     if (!videoId) {
       return NextResponse.json({ message: "Video ID is required" }, { status: 400 });
     }
+    if (!isYouTubeVideoId(videoId)) {
+      return NextResponse.json({ message: "Invalid video ID" }, { status: 400 });
+    }
 
     const newPick = await prisma.vocaPick.create({
       data: {
@@ -49,7 +54,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newPick);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating pick", error }, { status: 500 });
+    console.error("Error creating pick:", error);
+    return NextResponse.json({ message: "Error creating pick" }, { status: 500 });
   }
 }
 
@@ -64,7 +70,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -80,6 +86,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Picks deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting picks", error }, { status: 500 });
+    console.error("Error deleting picks:", error);
+    return NextResponse.json({ message: "Error deleting picks" }, { status: 500 });
   }
 }

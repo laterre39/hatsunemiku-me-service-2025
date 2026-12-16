@@ -42,13 +42,10 @@ export async function GET(request: Request) {
       items,
     });
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'An unknown error occurred';
-    console.error('VocaDB API processing error:', errorMessage);
+    console.error('VocaDB API processing error:', error);
     return NextResponse.json(
       {
         message: 'VocaDB 랭킹을 불러오는 중 오류가 발생했습니다.',
-        error: errorMessage,
       },
       { status: 500 },
     );

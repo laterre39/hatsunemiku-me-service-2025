@@ -33,7 +33,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedCommunity);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating community", error }, { status: 500 });
+    console.error("Error updating community:", error);
+    return NextResponse.json({ message: "Error updating community" }, { status: 500 });
   }
 }
 
@@ -59,6 +60,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Community deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting community", error }, { status: 500 });
+    console.error("Error deleting community:", error);
+    return NextResponse.json({ message: "Error deleting community" }, { status: 500 });
   }
 }

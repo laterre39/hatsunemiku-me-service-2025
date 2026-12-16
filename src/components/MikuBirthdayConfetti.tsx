@@ -1,9 +1,10 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import type { VocaBirthday } from '@/services/birthdayService';
+import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
 interface BirthdayVocaloid {
   name: string;
@@ -15,6 +16,23 @@ interface BirthdayVocaloid {
  * 생일 팝업과 함께 양쪽에서 5초간 캐릭터 색상 폭죽을 터뜨린다.
  * "오늘 하루 그만보기" 쿠키가 있으면 표시하지 않는다.
  */
+
+/** 팝업이 실제로 표시될 때만 마운트되어 포커스 트랩을 건다. */
+function BirthdayPopupShell({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const trapRef = useModalFocusTrap<HTMLDivElement>();
+  return (
+    <div ref={trapRef} onClick={onClose} className="contents">
+      {children}
+    </div>
+  );
+}
+
 export function MikuBirthdayConfetti({
   birthdays,
 }: {
@@ -118,6 +136,7 @@ export function MikuBirthdayConfetti({
   );
 
   return (
+    <BirthdayPopupShell onClose={() => setShowBirthdayPopup(false)}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={() => setShowBirthdayPopup(false)}
@@ -173,5 +192,6 @@ export function MikuBirthdayConfetti({
         </button>
       </div>
     </div>
+    </BirthdayPopupShell>
   );
 }

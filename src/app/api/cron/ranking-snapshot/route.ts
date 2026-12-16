@@ -48,8 +48,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error ? error.message : '알 수 없는 에러',
+        message: '랭킹 스냅샷 저장에 실패했습니다.',
       },
       { status: 500 },
     );

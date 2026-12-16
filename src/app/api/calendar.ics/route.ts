@@ -11,6 +11,18 @@ import { getTodayInKST } from '@/lib/dateUtils';
 
 export const revalidate = 21600;
 
+/** iCal 줄 주입 방지: 개행·제어문자를 제거하고 https URL만 허용한다. */
+function sanitizeUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const cleaned = value.replace(/[\u0000-\u0020\u007f]/g, '');
+  try {
+    const url = new URL(cleaned);
+    return url.protocol === 'https:' ? encodeURI(url.toString()) : null;
+  } catch {
+    return null;
+  }
+}
+
 function escapeText(value: string): string {
   return value
     .replace(/\\/g, '\\\\')
@@ -103,8 +115,9 @@ export async function GET() {
     if (description) {
       lines.push(`DESCRIPTION:${escapeText(description)}`);
     }
-    if (event.url) {
-      lines.push(`URL:${event.url}`);
+    const safeUrl = sanitizeUrl(event.url);
+    if (safeUrl) {
+      lines.push(`URL:${safeUrl}`);
     }
     lines.push('END:VEVENT');
   }

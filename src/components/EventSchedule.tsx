@@ -6,6 +6,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { getTodayInKST } from "@/lib/dateUtils";
 import type { VocaEvent } from "@/types/event";
+import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
 
 export interface NormalizedEvent {
   id: number;
@@ -127,6 +128,7 @@ export function EventModal({
 }) {
   const { status, isOngoing, isPast } = eventStatus(event, today);
   const bc = barcode(event);
+  const trapRef = useModalFocusTrap<HTMLDivElement>();
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKeyDown);
@@ -140,7 +142,7 @@ export function EventModal({
       ? '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]'
       : '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]';
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
+    <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={event.name}
         className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_#39C5BB] dark:drop-shadow-[10px_12px_0_#177e75] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
         onClick={(e)=>e.stopPropagation()}>

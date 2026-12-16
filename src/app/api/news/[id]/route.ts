@@ -35,7 +35,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedNews);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating news", error }, { status: 500 });
+    console.error("Error updating news:", error);
+    return NextResponse.json({ message: "Error updating news" }, { status: 500 });
   }
 }
 
@@ -61,6 +62,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "News deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting news", error }, { status: 500 });
+    console.error("Error deleting news:", error);
+    return NextResponse.json({ message: "Error deleting news" }, { status: 500 });
   }
 }

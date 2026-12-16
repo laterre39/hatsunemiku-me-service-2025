@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isHttpsUrl, isValidDateValue, isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -17,7 +18,8 @@ export async function GET() {
     });
     return NextResponse.json(events);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching events", error }, { status: 500 });
+    console.error("Error fetching events:", error);
+    return NextResponse.json({ message: "Error fetching events" }, { status: 500 });
   }
 }
 
@@ -35,6 +37,15 @@ export async function POST(request: NextRequest) {
     if (!name || !startDate || !endDate || !url) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
     }
+    if (
+      typeof name !== "string" ||
+      !isValidDateValue(startDate) ||
+      !isValidDateValue(endDate) ||
+      new Date(endDate).getTime() < new Date(startDate).getTime() ||
+      !isHttpsUrl(url)
+    ) {
+      return NextResponse.json({ message: "Invalid event fields" }, { status: 400 });
+    }
 
     const newEvent = await prisma.vocaEvent.create({
       data: {
@@ -51,7 +62,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newEvent);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating event", error }, { status: 500 });
+    console.error("Error creating event:", error);
+    return NextResponse.json({ message: "Error creating event" }, { status: 500 });
   }
 }
 
@@ -66,7 +78,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -81,6 +93,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Events deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting events", error }, { status: 500 });
+    console.error("Error deleting events:", error);
+    return NextResponse.json({ message: "Error deleting events" }, { status: 500 });
   }
 }

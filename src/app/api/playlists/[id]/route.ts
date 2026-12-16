@@ -47,7 +47,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedPlaylist);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating playlist", error }, { status: 500 });
+    console.error("Error updating playlist:", error);
+    return NextResponse.json({ message: "Error updating playlist" }, { status: 500 });
   }
 }
 
@@ -73,6 +74,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Playlist deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting playlist", error }, { status: 500 });
+    console.error("Error deleting playlist:", error);
+    return NextResponse.json({ message: "Error deleting playlist" }, { status: 500 });
   }
 }
