@@ -149,7 +149,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
         </div>
         <button
           onClick={() => setIsWhitelistModalOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
+          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
         >
           <ListChecks size={20} />
           화이트리스트 관리
@@ -166,7 +166,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                   />
                   <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                 </div>
@@ -187,7 +187,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
             {users.map((user) => (
-              <tr key={user.id} className={`transition-colors duration-200 ${selectedIds.has(user.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
+              <tr key={user.id} className={`transition-colors duration-200 ${selectedIds.has(user.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
               >
                 <td className="px-4 py-4">
                   <div className="flex justify-center">
@@ -195,7 +195,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
                       type="checkbox"
                       checked={selectedIds.has(user.id)}
                       onChange={() => handleSelectOne(user.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </td>
@@ -256,7 +256,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
                     key={role}
                     className={`flex items-center justify-between rounded-xl border-[1.5px] p-3 cursor-pointer transition-all ${
                       selectedRole === role
-                        ? 'border-[#39C5BB] bg-[#39C5BB]/10'
+                        ? 'border-miku-400 bg-miku-400/10'
                         : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--mint-band)]'
                     }`}
                   >
@@ -267,7 +267,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
                         value={role}
                         checked={selectedRole === role}
                         onChange={(e) => setSelectedRole(e.target.value)}
-                        className="h-4 w-4 border-[var(--line)] bg-[var(--surface)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB]"
+                        className="h-4 w-4 border-[var(--line)] bg-[var(--surface)] text-[var(--accent)] focus:ring-miku-400"
                       />
                       <span className={`text-sm font-medium ${selectedRole === role ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
                         {getRoleLabel(role)}
@@ -290,7 +290,7 @@ export default function UserManagementClient({ initialUsers, initialWhitelist }:
               <button
                 onClick={handleRoleUpdate}
                 disabled={loading}
-                className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
+                className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
               >
                 {loading ? "저장 중..." : "저장"}
               </button>

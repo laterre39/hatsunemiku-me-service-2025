@@ -37,7 +37,7 @@ export default function AccessDenied() {
         ) : (
           <button
             onClick={() => signIn()}
-            className="flex items-center gap-2 rounded-xl bg-[#39C5BB] px-6 py-3 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
+            className="flex items-center gap-2 rounded-xl bg-miku-400 px-6 py-3 font-bold text-miku-ink transition-colors hover:bg-miku-500"
           >
             <LogIn size={18} />
             로그인

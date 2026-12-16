@@ -18,7 +18,7 @@ export const BirthdayListItem = ({
   vocaloid: VocaloidBirthday;
 }) => (
   <li
-    className={`grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#d3dada] py-2 text-sm last:border-b-0 dark:border-[#3a3a3a] ${
+    className={`grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[var(--line)] py-2 text-sm last:border-b-0 ${
       vocaloid.isHighlight ? 'bg-miku-pink/10' : ''
     }`}
   >
@@ -27,7 +27,7 @@ export const BirthdayListItem = ({
         {String(vocaloid.month).padStart(2, '0')}.
         {String(vocaloid.day).padStart(2, '0')}
       </span>
-      <span className="flex min-w-0 items-center gap-2 font-semibold leading-snug text-[#111] dark:text-[#f1f1f1]">
+      <span className="flex min-w-0 items-center gap-2 font-semibold leading-snug text-[var(--ink-strong)]">
         <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full ring-[1.5px] ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
         <span className="min-w-0 [overflow-wrap:anywhere]">{vocaloid.name}</span>
       </span>
@@ -38,7 +38,7 @@ export const BirthdayListItem = ({
           ? 'text-miku-pink'
           : vocaloid.sortKey <= 7
             ? 'text-miku-600 dark:text-miku-400'
-            : 'text-[#526161] dark:text-[#b3b3b3]'
+            : 'text-[var(--muted-strong)]'
       }`}
     >
       {vocaloid.isHighlight ? `${vocaloid.anniversary}주년` : vocaloid.dDayText}

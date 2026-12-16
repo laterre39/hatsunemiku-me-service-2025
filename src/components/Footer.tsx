@@ -59,9 +59,9 @@ function FooterModal({
   return (
     <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[#111] bg-[#fffef9] text-[#111] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] dark:border-[#f1f1f1] dark:bg-[#1e2120] dark:text-[#f1f1f1] sm:rounded-[18px]"
+        className="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[var(--ink-strong)] bg-[var(--ticket-paper)] text-[var(--ink-strong)] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] sm:rounded-[18px]"
         style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>
-        <div className="shrink-0 border-b-2 border-dashed border-[#bfe6e1] bg-[#39C5BB] px-6 py-5 text-[#04211e] dark:border-[#2c4a46] dark:bg-[#177e75] dark:text-[#eafffb]">
+        <div className="shrink-0 border-b-2 border-dashed border-[var(--mint-dashed)] bg-[var(--mint-head)] px-6 py-5 text-[var(--mint-head-ink)]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[11px] font-black tracking-[.22em] opacity-70">{eyebrow}</p>
@@ -73,15 +73,15 @@ function FooterModal({
               </p>
             </div>
             <button type="button" onClick={onClose} aria-label="닫기"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#111] bg-white/70 transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1] dark:bg-black/20">
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--ink-strong)] bg-white/70 transition hover:bg-miku-400 hover:text-miku-ink dark:bg-black/20">
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
         </div>
         <div className="relative flex min-h-0 flex-col">
-          <div className={`min-h-0 overflow-y-auto overscroll-contain px-6 ${flushTop ? 'pb-4' : 'py-4'} [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent`}>{children}</div>
+          <div className={`min-h-0 overflow-y-auto overscroll-contain px-6 ${flushTop ? 'pb-4' : 'py-4'} [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-miku-400 [&::-webkit-scrollbar-track]:bg-transparent`}>{children}</div>
           {/* 스크롤 가능 힌트: 하단 페이드 (본문 배경색으로 녹임) */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#fffef9] to-transparent dark:from-[#1e2120]" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--ticket-paper)] to-transparent" />
         </div>
       </div>
     </div>
@@ -157,34 +157,34 @@ export function Footer({ birthdays, sites }: FooterProps) {
   })).filter((group) => group.items.length > 0);
 
   const columnTitleClass =
-    'border-b border-[#d3dada] pb-2.5 text-sm font-extrabold text-[#111] dark:border-[#3a3a3a] dark:text-[#f1f1f1]';
+    'border-b border-[var(--line)] pb-2.5 text-sm font-extrabold text-[var(--ink-strong)]';
   const moreButtonClass =
     'mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-neutral-600 transition-colors hover:text-miku-600 dark:text-neutral-300 dark:hover:text-miku-400';
 
   return (
-    <footer className="border-t-2 border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]">
+    <footer className="border-t-2 border-[var(--ink-strong)] bg-[var(--bg)]">
       <div className="site-container">
         <div className="grid grid-cols-1 items-start gap-8 py-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-8">
           {/* 소개 */}
           <div>
-            <h3 className="flex items-center gap-2.5 text-lg leading-none tracking-tight text-[#111] dark:text-[#f1f1f1]">
+            <h3 className="flex items-center gap-2.5 text-lg leading-none tracking-tight text-[var(--ink-strong)]">
               <LogoMark className="h-8 w-8 shrink-0" />
               <span><span className="font-extrabold">Hatsune</span>
               <span className="font-light">miku</span>
-              <span className="font-extrabold text-[#39C5BB]">.me</span>
+              <span className="font-extrabold text-miku-400">.me</span>
               </span>
             </h3>
-            <p className="mt-3.5 text-sm leading-[1.75] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
+            <p className="mt-3.5 text-sm leading-[1.75] text-[var(--ink-body)] [word-break:keep-all]">
               Created by MIKUMIKU. 하츠네 미쿠를 향한 팬심을 담아 한줄 한줄 정성스럽게 개발했습니다. 문의·건의사항·편집자 지원 환영합니다.
             </p>
-            <p className="mt-2 font-bold text-[#0b6e66] dark:text-[#39C5BB]">
-              <span className="tracking-wide text-[#111] dark:text-[#f1f1f1]">39AREA</span> · 미쿠미쿠하게 해줄게 ♪
+            <p className="mt-2 font-bold text-[var(--accent)]">
+              <span className="tracking-wide text-[var(--ink-strong)]">39AREA</span> · 미쿠미쿠하게 해줄게 ♪
               <NegiIcon className="ml-1 inline h-[15px] w-[15px] rotate-[14deg] align-[-2px]" />
             </p>
             <div className="mt-[1.125rem] flex flex-wrap gap-2.5">
               <a
                 href="mailto:contact@hatsunemiku.me"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[#d3dada] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink-body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Send className="h-4 w-4" aria-hidden />
                 문의하기
@@ -193,7 +193,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
                 href="https://www.buymeacoffee.com/mikumiku"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[#d3dada] px-3.5 text-[13px] font-bold text-[#333] transition-colors hover:border-[#0b6e66] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-[#e5e5e5] dark:hover:border-[#39C5BB] dark:hover:text-[#39C5BB]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink-body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Coffee className="h-4 w-4" aria-hidden />
                 개발자에게 커피 사주기
@@ -209,14 +209,14 @@ export function Footer({ birthdays, sites }: FooterProps) {
               {sortedBirthdays.slice(0, 4).map((vocaloid) => (
                 <li
                   key={vocaloid.name}
-                  className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[#d3dada] px-3 py-2.5 dark:border-[#3a3a3a]"
+                  className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[var(--line)] px-3 py-2.5"
                   style={vocaloid.isHighlight
                     ? { borderColor: vocaloid.color, backgroundColor: `${vocaloid.color}1f` }
                     : undefined}
                 >
                   <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-[1.5px] ring-black/15 dark:ring-white/50" style={{ backgroundColor: vocaloid.color }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{vocaloid.name}</span>
+                    <span className="block text-sm font-bold leading-snug text-[var(--ink-strong)] [overflow-wrap:anywhere]">{vocaloid.name}</span>
                     <span className="block text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
                       {String(vocaloid.month).padStart(2, '0')}.{String(vocaloid.day).padStart(2, '0')}
                       {vocaloid.isHighlight ? ` · ${vocaloid.anniversary}주년` : ''}
@@ -224,10 +224,10 @@ export function Footer({ birthdays, sites }: FooterProps) {
                   </span>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold tabular-nums ${
                     vocaloid.isHighlight
-                      ? 'bg-[#FF7BAC] text-[#2b0a18]'
+                      ? 'bg-miku-pink text-miku-pink-ink'
                       : vocaloid.sortKey <= 7
-                        ? 'bg-[#39C5BB] text-[#04211e]'
-                        : 'bg-[#f0f3f3] text-[#526161] dark:bg-[#232323] dark:text-[#b3b3b3]'
+                        ? 'bg-miku-400 text-miku-ink'
+                        : 'bg-[var(--chip-bg)] text-[var(--muted-strong)]'
                   }`}>
                     {vocaloid.isHighlight ? '오늘' : vocaloid.dDayText}
                   </span>
@@ -250,7 +250,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h4 className={columnTitleClass}>Vocaloid Sites</h4>
             {/* 행 리스트: 2열, 많으면 내부 스크롤. 마지막 행은 구분선 제외 */}
-            <ul className="mt-2 grid max-h-[16rem] grid-cols-2 content-start gap-x-5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#39C5BB] [&::-webkit-scrollbar-track]:bg-transparent">
+            <ul className="mt-2 grid max-h-[16rem] grid-cols-2 content-start gap-x-5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-miku-400 [&::-webkit-scrollbar-track]:bg-transparent">
               {sitesForFooter.map((site, i) => (
                 <li key={site.name}>
                   <LinkedSiteCard
@@ -273,8 +273,8 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </div>
         </div>
 
-        <div className="border-t border-[#d3dada] pb-7 pt-5 text-xs leading-[1.7] text-[#526161] dark:border-[#3a3a3a] dark:text-[#b3b3b3]">
-          <p className="font-bold text-[#333] dark:text-[#e5e5e5]">
+        <div className="border-t border-[var(--line)] pb-7 pt-5 text-xs leading-[1.7] text-[var(--muted-strong)]">
+          <p className="font-bold text-[var(--ink-body)]">
             &copy; {currentYear} Hatsunemiku.me
           </p>
           <p>
@@ -288,7 +288,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
               href="https://wiki.vocadb.net/docs/license"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#0b6e66] hover:underline dark:text-[#39C5BB]"
+              className="text-[var(--accent)] hover:underline"
             >
               Creative Commons Attribution license
             </a>{' '}
@@ -297,7 +297,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
               href="https://vocadb.net/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#0b6e66] hover:underline dark:text-[#39C5BB]"
+              className="text-[var(--accent)] hover:underline"
             >
               VocaDB
             </a>
@@ -316,7 +316,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             {birthdaysByMonth.map((group) => (
               <section key={group.month} aria-label={`${group.month}월 생일`}>
-                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 border-b border-[#d3dada] bg-[#fffef9] px-6 pb-2 pt-4 text-sm font-extrabold text-[#111] dark:border-[#3a3a3a] dark:bg-[#1e2120] dark:text-[#f1f1f1]">
+                <h4 className="sticky top-0 z-10 -mx-6 flex items-baseline gap-2 border-b border-[var(--line)] bg-[var(--ticket-paper)] px-6 pb-2 pt-4 text-sm font-extrabold text-[var(--ink-strong)]">
                   {group.month}월
                   <span className="text-xs font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">{group.items.length}명</span>
                 </h4>

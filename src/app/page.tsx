@@ -43,7 +43,7 @@ export default async function Home() {
   return (
     <>
       {/* 오늘의 추천곡: 현재 곡 썸네일을 블러해 까는 앰비언트 배경 (YouTubeSlider 내부) */}
-      <section className="relative overflow-hidden bg-white dark:bg-[#0f0f0f]">
+      <section className="relative overflow-hidden bg-[var(--bg)]">
         <YouTubeSlider picks={picks} />
       </section>
 
@@ -66,7 +66,7 @@ export default async function Home() {
       </section>
 
       {/* 전체 보카로곡 랭킹: 테마 연동 배경 (라이트 옅은 민트 / 다크 짙은 청록) */}
-      <section className="bg-[#e9f7f5] dark:bg-[#0d2422]">
+      <section className="bg-[var(--mint-band)]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader
@@ -122,7 +122,7 @@ export default async function Home() {
                       ) : (
                         <div
                           aria-hidden
-                          className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#e9f7f5] text-3xl font-black text-[#0b6e66] transition-transform duration-200 group-hover:-translate-y-1 dark:bg-[#0d2422] dark:text-[#39c5bb]"
+                          className="flex aspect-square w-full items-center justify-center rounded-xl bg-[var(--mint-band)] text-3xl font-black text-[var(--accent)] transition-transform duration-200 group-hover:-translate-y-1"
                         >
                           ♪
                         </div>
@@ -145,7 +145,7 @@ export default async function Home() {
               <div className="mt-8 flex justify-end">
                 <Link
                   href="/albums"
-                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-100 dark:hover:text-miku-400"
+                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-100 dark:hover:text-miku-400"
                 >
                   앨범 보기
                   <ArrowRight className="h-4 w-4" aria-hidden />
@@ -157,7 +157,7 @@ export default async function Home() {
       )}
 
       {/* 이벤트: 전체 너비 섹션 */}
-      <section className="border-t border-[#d3dada] dark:border-[#3a3a3a]">
+      <section className="border-t border-[var(--line)]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader
@@ -171,7 +171,7 @@ export default async function Home() {
       </section>
 
       {/* 커뮤니티: 전체 너비 섹션 (이벤트와 분리) */}
-      <section className="border-t border-[#d3dada] bg-white dark:border-[#3a3a3a] dark:bg-[#0f0f0f]">
+      <section className="border-t border-[var(--line)] bg-[var(--bg)]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader
@@ -185,11 +185,11 @@ export default async function Home() {
       </section>
 
       {/* 소개: 타이틀 → 일러스트 → 콘텐츠 */}
-      <section className="bg-[#e9f7f5] dark:bg-[#0d2422]">
+      <section className="bg-[var(--mint-band)]">
         <div className="site-container py-6 md:py-8">
           <Reveal>
-            <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#0b6e66] dark:text-[#39C5BB]">
-              CV01<span className="mx-1.5 text-[#39C5BB]">/</span>VIRTUAL SINGER<span className="mx-1.5 text-[#39C5BB]">/</span>2007.08.31
+            <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[var(--accent)]">
+              CV01<span className="mx-1.5 text-miku-400">/</span>VIRTUAL SINGER<span className="mx-1.5 text-miku-400">/</span>2007.08.31
             </p>
             <h2 className="text-[1.375rem] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-2xl">미쿠를 소개합니다</h2>
             <MikuIntroduction />

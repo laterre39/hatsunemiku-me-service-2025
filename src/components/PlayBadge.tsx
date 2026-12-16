@@ -23,7 +23,7 @@ export function PlayBadge({
   return (
     <span
       aria-hidden
-      className={`flex items-center justify-center rounded-full border-[1.5px] border-[#111] bg-[#39C5BB] text-[#111] transition-transform dark:border-black ${box} ${shadow} ${className}`}
+      className={`flex items-center justify-center rounded-full border-[1.5px] border-ink-900 bg-miku-400 text-ink-900 transition-transform dark:border-black ${box} ${shadow} ${className}`}
     >
       <Play className={`${icon} ml-0.5 fill-current`} />
     </span>

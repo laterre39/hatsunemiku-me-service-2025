@@ -59,7 +59,7 @@ export function SongList({ song, metaTrailing }: SongListProps) {
         href={song.mainUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative block aspect-video w-full overflow-hidden rounded-xl bg-neutral-200 dark:bg-[#1c1c1c]"
+        className="relative block aspect-video w-full overflow-hidden rounded-xl bg-neutral-200 dark:bg-[var(--surface)]"
         aria-label={`${song.rank}위 ${song.title} - ${song.artist} (새 창)`}
       >
         {!imageError && imageUrl ? (
@@ -73,7 +73,7 @@ export function SongList({ song, metaTrailing }: SongListProps) {
             unoptimized={imageUrl.includes('nicovideo') || imageUrl.includes('ytimg')}
           />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center bg-neutral-200 dark:bg-[#1c1c1c]">
+          <span className="absolute inset-0 flex items-center justify-center bg-neutral-200 dark:bg-[var(--surface)]">
             <ImageOff className="h-8 w-8 text-neutral-400" aria-hidden />
           </span>
         )}

@@ -185,7 +185,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
             onClick={() => handleTabChange('hatsuneMiku')}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
               activeTab === 'hatsuneMiku' 
-                ? 'bg-[#39C5BB] text-[#04211e]'
+                ? 'bg-miku-400 text-miku-ink'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
             }`}
           >
@@ -195,7 +195,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
             onClick={() => handleTabChange('vocaloid')}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
               activeTab === 'vocaloid' 
-                ? 'bg-[#39C5BB] text-[#04211e]'
+                ? 'bg-miku-400 text-miku-ink'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
             }`}
           >
@@ -216,7 +216,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
           )}
           <button
             onClick={() => openModal()}
-            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
+            className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
           >
             <Plus size={20} />
             뉴스 추가
@@ -234,7 +234,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                   />
                   <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                 </div>
@@ -257,7 +257,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
             {paginatedNews.map((news) => (
               <tr 
                 key={news.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(news.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
+                className={`transition-colors duration-200 ${selectedIds.has(news.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
               >
                 <td className="px-4 py-4 text-center">
                   <div className="flex justify-center">
@@ -265,7 +265,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                       type="checkbox"
                       checked={selectedIds.has(news.id)}
                       onChange={() => handleSelectOne(news.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </td>
@@ -365,7 +365,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   required
                 />
               </div>
@@ -378,7 +378,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                   type="url"
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="https://example.com"
                   required
                 />
@@ -391,7 +391,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <textarea
                   value={formData.title_jp}
                   onChange={(e) => setFormData({ ...formData, title_jp: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   rows={2}
                   placeholder="뉴스 원문 제목"
                   required
@@ -405,7 +405,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <textarea
                   value={formData.title_kr}
                   onChange={(e) => setFormData({ ...formData, title_kr: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   rows={2}
                   placeholder="뉴스 번역 제목"
                 />
@@ -422,7 +422,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>

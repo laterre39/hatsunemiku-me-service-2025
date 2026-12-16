@@ -133,7 +133,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
               placeholder="example@email.com"
               required
             />
@@ -144,7 +144,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
               type="text"
               value={formData.memo}
               onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
-              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
               placeholder="메모 입력"
             />
           </div>
@@ -153,7 +153,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
           >
             <Plus size={16} />
             추가
@@ -186,7 +186,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </th>
@@ -212,7 +212,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                 whitelist.map((entry) => (
                   <tr 
                     key={entry.id} 
-                    className={`transition-colors duration-200 ${selectedIds.has(entry.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
+                    className={`transition-colors duration-200 ${selectedIds.has(entry.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
                   >
                     <td className="px-4 py-3">
                       <div className="flex justify-center">
@@ -220,7 +220,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                           type="checkbox"
                           checked={selectedIds.has(entry.id)}
                           onChange={() => handleSelectOne(entry.id)}
-                          className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                          className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                         />
                       </div>
                     </td>

@@ -10,7 +10,7 @@ import { VocaPlaylist } from '@/services/playlistService';
 const ITEMS_PER_PAGE = 5;
 const HIGHLIGHT_CLASSES = [
   'ring-2',
-  'ring-[#39c5bb]',
+  'ring-miku-400',
   'ring-offset-2',
   'ring-offset-white',
   'dark:ring-offset-neutral-900',

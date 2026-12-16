@@ -151,7 +151,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
         </div>
         <button
           onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
+          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
         >
           <Plus size={20} />
           생일 정보 추가
@@ -168,7 +168,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                   />
                   <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                 </div>
@@ -191,7 +191,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
             {birthdays.map((birthday) => (
               <tr 
                 key={birthday.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(birthday.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
+                className={`transition-colors duration-200 ${selectedIds.has(birthday.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
               >
                 <td className="px-4 py-4">
                   <div className="flex justify-center">
@@ -199,7 +199,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                       type="checkbox"
                       checked={selectedIds.has(birthday.id)}
                       onChange={() => handleSelectOne(birthday.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </td>
@@ -255,7 +255,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="캐릭터 이름"
                   required
                 />
@@ -269,7 +269,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   required
                 />
               </div>
@@ -289,7 +289,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                     type="text"
                     value={formData.color}
                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="flex-1 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all font-mono"
+                    className="flex-1 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all font-mono"
                     placeholder="#000000"
                     required
                   />
@@ -307,7 +307,7 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>

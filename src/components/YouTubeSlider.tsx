@@ -258,7 +258,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
 
   if (shuffledPicks.length === 0) {
     return (
-      <p className="site-container my-12 border-[1.5px] border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400 md:my-16">
+      <p className="site-container my-12 border-[1.5px] border-dashed border-neutral-300 py-16 text-center text-sm text-neutral-500 dark:border-[var(--line)] dark:text-neutral-400 md:my-16">
         아직 등록된 추천곡이 없습니다.
       </p>
     );
@@ -297,8 +297,8 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           />
         ))}
         <div className="absolute inset-0 bg-white/[0.82] dark:bg-black/[0.72]" />
-        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent dark:from-[#0f0f0f]" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-white dark:to-[#0f0f0f]" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[var(--bg)] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[var(--bg)]" />
       </div>
       <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
       {/* 제목: 다른 섹션과 동일한 SectionHeader + 카운터.
@@ -317,9 +317,9 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
             <button key={pick.id} type="button" aria-label={`${i + 1}번째 추천곡으로 이동`}
               onClick={() => { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); }}
               className="group -my-[18px] flex-1 py-[18px]">
-              <span className="block h-1 overflow-hidden rounded-full bg-neutral-300/70 transition-colors group-hover:bg-neutral-300 dark:bg-[#2c2c2c] dark:group-hover:bg-[#3a3a3a]">
+              <span className="block h-1 overflow-hidden rounded-full bg-[var(--segment-track)] transition-colors group-hover:bg-[var(--segment-track-hover)]">
                 <span ref={(el) => { fillRefs.current[i] = el; }}
-                  className="block h-full w-full origin-left rounded-full bg-[#39C5BB] will-change-transform"
+                  className="block h-full w-full origin-left rounded-full bg-miku-400 will-change-transform"
                   style={{ transform: reducedMotion && i <= activeIndex ? 'scaleX(1)' : 'scaleX(0)' }} />
               </span>
             </button>
@@ -404,11 +404,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
             {/* 중앙 영상 영역 바깥(peek 썸네일 위)에 배치해 재생 중에도 가려지지 않는다.
                 숨은 동안에는 클릭도 막지 않는다. */}
             <button type="button" onClick={() => goTo(-1)} aria-label="이전 추천곡"
-              className="absolute left-[max(0.5rem,calc(10%-3rem))] top-1/2 z-40 hidden h-11 w-11 -translate-x-1 -translate-y-1/2 scale-95 items-center justify-center text-[#111] opacity-0 drop-shadow-[0_2px_6px_rgba(255,255,255,.9)] dark:text-white dark:drop-shadow-[0_2px_6px_rgba(0,0,0,.8)] transition-all duration-200 [pointer-events:none] hover:text-[#39C5BB] focus-visible:-translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:-translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:left-[max(0.5rem,calc(8%-3rem))] md:left-[calc(16%-3rem)] [@media(pointer:fine)]:flex">
+              className="absolute left-[max(0.5rem,calc(10%-3rem))] top-1/2 z-40 hidden h-11 w-11 -translate-x-1 -translate-y-1/2 scale-95 items-center justify-center text-[var(--arrow-ink)] opacity-0 drop-shadow-[0_2px_6px_rgba(255,255,255,.9)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,.8)] transition-all duration-200 [pointer-events:none] hover:text-miku-400 focus-visible:-translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:-translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:left-[max(0.5rem,calc(8%-3rem))] md:left-[calc(16%-3rem)] [@media(pointer:fine)]:flex">
               <ChevronLeft className="h-11 w-11" strokeWidth={2.6} aria-hidden />
             </button>
             <button type="button" onClick={() => goTo(1)} aria-label="다음 추천곡"
-              className="absolute right-[max(0.5rem,calc(10%-3rem))] top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 translate-x-1 scale-95 items-center justify-center text-[#111] opacity-0 drop-shadow-[0_2px_6px_rgba(255,255,255,.9)] dark:text-white dark:drop-shadow-[0_2px_6px_rgba(0,0,0,.8)] transition-all duration-200 [pointer-events:none] hover:text-[#39C5BB] focus-visible:translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:right-[max(0.5rem,calc(8%-3rem))] md:right-[calc(16%-3rem)] [@media(pointer:fine)]:flex">
+              className="absolute right-[max(0.5rem,calc(10%-3rem))] top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 translate-x-1 scale-95 items-center justify-center text-[var(--arrow-ink)] opacity-0 drop-shadow-[0_2px_6px_rgba(255,255,255,.9)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,.8)] transition-all duration-200 [pointer-events:none] hover:text-miku-400 focus-visible:translate-x-0 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:[pointer-events:auto] group-hover/slider:translate-x-0 group-hover/slider:scale-100 group-hover/slider:opacity-100 group-hover/slider:[pointer-events:auto] motion-reduce:transition-none sm:right-[max(0.5rem,calc(8%-3rem))] md:right-[calc(16%-3rem)] [@media(pointer:fine)]:flex">
               <ChevronRight className="h-11 w-11" strokeWidth={2.6} aria-hidden />
             </button>
           </>

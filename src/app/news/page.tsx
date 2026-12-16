@@ -59,7 +59,7 @@ export default function NewsPage() {
                 href={item.href}
                 className={
                   index === 0
-                    ? 'group inline-flex h-11 items-center gap-1.5 rounded-full bg-miku-400 px-5 text-sm font-bold text-[#04211e] transition-colors hover:bg-miku-300'
+                    ? 'group inline-flex h-11 items-center gap-1.5 rounded-full bg-miku-400 px-5 text-sm font-bold text-miku-ink transition-colors hover:bg-miku-300'
                     : 'group inline-flex h-11 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-miku-600 dark:hover:text-miku-400'
                 }
               >

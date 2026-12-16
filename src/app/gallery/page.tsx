@@ -335,7 +335,7 @@ export default function GalleryPage() {
                   href={selectedItem.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#39C5BB] px-4 py-3 font-bold text-[#04211e] transition-colors hover:bg-miku-300"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-miku-400 px-4 py-3 font-bold text-miku-ink transition-colors hover:bg-miku-300"
                 >
                   <ExternalLink size={18} aria-hidden />
                   <span>원본 보기</span>

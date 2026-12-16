@@ -27,7 +27,7 @@ const PLATFORM_META: Record<
   Youtube: {
     name: 'YouTube',
     icon: <FaYoutube className="h-5 w-5" aria-hidden />,
-    hoverClassName: 'hover:text-[#ff0033] focus-visible:text-[#ff0033]',
+    hoverClassName: 'hover:text-brand-youtube focus-visible:text-brand-youtube',
   },
   NicoNicoDouga: {
     name: 'NicoNico',
@@ -38,12 +38,12 @@ const PLATFORM_META: Record<
   Spotify: {
     name: 'Spotify',
     icon: <FaSpotify className="h-5 w-5" aria-hidden />,
-    hoverClassName: 'hover:text-[#1db954] focus-visible:text-[#1db954]',
+    hoverClassName: 'hover:text-brand-spotify focus-visible:text-brand-spotify',
   },
   Bilibili: {
     name: 'Bilibili',
     icon: <SiBilibili className="h-5 w-5" aria-hidden />,
-    hoverClassName: 'hover:text-[#00a1d6] focus-visible:text-[#00a1d6]',
+    hoverClassName: 'hover:text-brand-bilibili focus-visible:text-brand-bilibili',
   },
 };
 

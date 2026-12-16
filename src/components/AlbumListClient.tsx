@@ -93,7 +93,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
             <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
               앨범 목록
             </h2>
-            <span className="inline-flex items-center rounded-full bg-[#e9f7f5] px-2.5 py-1 text-xs font-extrabold text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]">
+            <span className="inline-flex items-center rounded-full bg-[var(--mint-band)] px-2.5 py-1 text-xs font-extrabold text-[var(--accent)]">
               총 {albums.length}장
             </span>
           </div>
@@ -115,7 +115,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
               ) : (
                 <div
                   aria-hidden
-                  className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#e9f7f5] text-2xl font-black text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]"
+                  className="flex aspect-square w-full items-center justify-center rounded-xl bg-[var(--mint-band)] text-2xl font-black text-[var(--accent)]"
                 >
                   ♪
                 </div>
@@ -156,7 +156,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-[#39c5bb] hover:text-[#0b6e66] dark:hover:text-[#39c5bb]"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-[var(--accent)]"
                       >
                         {link.description}
                         <ExternalLink size={13} aria-hidden />

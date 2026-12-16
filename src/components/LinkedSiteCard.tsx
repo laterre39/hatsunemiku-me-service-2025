@@ -38,12 +38,12 @@ export const LinkedSiteCard = ({ site, className = '' }: {
   const Icon = siteIcon(site.name, site.url);
   return (
     <a href={site.url} target="_blank" rel="noopener noreferrer"
-      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[#d3dada] px-1.5 py-1.5 transition-colors hover:bg-[#e9f7f5]/70 dark:border-[#3a3a3a] dark:hover:bg-[#12332f]/60 ${className}`}>
-      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e9f7f5] text-[#0b6e66] dark:bg-[#12332f] dark:text-[#39C5BB]">
+      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[var(--line)] px-1.5 py-1.5 transition-colors hover:bg-[var(--mint-chip)]/70 ${className}`}>
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--mint-chip)] text-[var(--accent)]">
         <Icon size={15} />
       </span>
-      <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#111] [overflow-wrap:anywhere] dark:text-[#f1f1f1]">{site.name}</span>
-      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[#0b6e66] dark:text-neutral-500 dark:group-hover:text-[#39C5BB]" />
+      <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[var(--ink-strong)] [overflow-wrap:anywhere]">{site.name}</span>
+      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[var(--accent)] dark:text-neutral-500" />
     </a>
   );
 };

@@ -106,7 +106,7 @@ export default function PlaylistCard({
 
   const PlatformIcon = FaYoutube;
   const platformName = 'YouTube';
-  const iconColor = 'text-[#ff0033]';
+  const iconColor = 'text-brand-youtube';
   const playlistUrl = `https://www.youtube.com/playlist?list=${playlistId}`;
   const trackListId = `playlist-tracks-${platform}-${playlistId}`;
 

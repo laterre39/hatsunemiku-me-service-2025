@@ -36,7 +36,7 @@ export function RankChange({
       className={`mt-1 block text-[11px] font-bold tabular-nums ${
         isUp
           ? 'text-miku-600 dark:text-miku-400'
-          : 'text-[#e0527f] dark:text-miku-pink'
+          : 'text-[var(--rank-down)]'
       }`}
       aria-label={`순위 ${Math.abs(rankChange)}계단 ${isUp ? '상승' : '하락'}`}
     >

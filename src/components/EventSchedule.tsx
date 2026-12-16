@@ -84,19 +84,19 @@ export function EventTicket({
     ? 'border-dashed border-neutral-400 bg-transparent text-neutral-500 dark:border-neutral-500'
     : pageVariant
       ? isOngoing || status === 'D-DAY'
-        ? 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]'
+        ? 'border-[var(--ink-strong)] bg-miku-pink text-miku-pink-ink'
         : diffDays <= 7
-          ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
-          : 'border-[#39C5BB] bg-[var(--mint-band)] text-[#0b6e66] dark:text-[#39C5BB]'
+          ? 'border-[var(--ink-strong)] bg-miku-400 text-miku-ink'
+          : 'border-miku-400 bg-[var(--mint-band)] text-[var(--accent)]'
       : isOngoing || status === 'D-DAY'
-        ? 'border-[#111] bg-[#39C5BB] text-[#04211e] dark:border-[#f1f1f1]'
-        : 'border-[#111] bg-[#FF7BAC] text-[#2b0a18] dark:border-[#f1f1f1]';
+        ? 'border-[var(--ink-strong)] bg-miku-400 text-miku-ink'
+        : 'border-[var(--ink-strong)] bg-miku-pink text-miku-pink-ink';
   return (
     <li onClick={() => onOpen(event)}
-      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[#111] bg-white text-[#111] transition duration-200 dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:text-[#f1f1f1] ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_#39C5BB] hover:-translate-y-0.5 hover:shadow-[8px_9px_0_#FF7BAC] dark:shadow-[6px_6px_0_#177e75] dark:hover:shadow-[8px_9px_0_#a83a63]'}`}>
-      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-[#04211e]/40 px-2 py-5 dark:border-white/40 min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[#e9e9e6] text-neutral-500 dark:bg-[#232323] dark:text-neutral-400' : 'bg-[#39C5BB] text-[#04211e] dark:bg-[#177e75] dark:text-[#eafffb]'}`}>
-        <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
-        <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[#111] bg-white dark:border-[#f1f1f1] dark:bg-[#0f0f0f]" />
+      className={`relative mt-5 flex min-h-[7.75rem] cursor-pointer min-[480px]:min-h-[9rem]  overflow-hidden rounded-[14px] border-[1.5px] border-[var(--ink-strong)] bg-[var(--card)] text-[var(--ink-strong)] transition duration-200 ${isPast ? 'opacity-60' : 'shadow-[6px_6px_0_var(--shadow-accent)] hover:-translate-y-0.5 hover:shadow-[8px_9px_0_var(--shadow-pink)]'}`}>
+      <p className={`relative flex w-[5.5rem] shrink-0 flex-col justify-center self-stretch border-r-2 border-dashed border-miku-ink/40 px-2 py-5 dark:border-white/40 min-[480px]:w-[8.5rem] min-[480px]:px-4 min-[480px]:py-6 ${isPast ? 'bg-[var(--ticket-past-head)] text-neutral-500 dark:text-neutral-400' : 'bg-[var(--mint-head)] text-[var(--mint-head-ink)]'}`}>
+        <span aria-hidden className="absolute -right-2 -top-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[var(--ink-strong)] bg-[var(--bg)]" />
+        <span aria-hidden className="absolute -bottom-2 -right-2 z-[2] h-3.5 w-3.5 rounded-full border-[1.5px] border-[var(--ink-strong)] bg-[var(--bg)]" />
         <span className="block text-[11px] font-extrabold tracking-[.08em] tabular-nums opacity-70">{format(event.startDate,'yyyy')}</span>
         <span className="mt-0.5 block whitespace-nowrap text-xl font-black leading-[1.15] tracking-tight tabular-nums min-[480px]:text-[1.625rem]">{format(event.startDate,'MM.dd')}</span>
         <span className="mt-1 block text-xs font-semibold opacity-75">{eventWeekday(event.startDate)} 시작</span>
@@ -110,7 +110,7 @@ export function EventTicket({
       </div>
       <button type="button" aria-haspopup="dialog" aria-label={`${event.name} 상세 보기`}
         onClick={(e)=>{e.stopPropagation();onOpen(event);}}
-        className="mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border-[1.5px] border-[#111] bg-white text-[13px] font-extrabold transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1] dark:bg-[#1c1c1c] dark:hover:text-[#04211e] min-[480px]:mr-4 min-[480px]:w-auto min-[480px]:px-3.5">
+        className="mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border-[1.5px] border-[var(--ink-strong)] bg-[var(--card)] text-[13px] font-extrabold transition hover:bg-miku-400 hover:text-miku-ink dark:hover:text-miku-ink min-[480px]:mr-4 min-[480px]:w-auto min-[480px]:px-3.5">
         <span className="hidden min-[480px]:inline">상세 보기</span>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -139,18 +139,18 @@ export function EventModal({
   const stampClass = isPast
     ? '-rotate-8 border-neutral-400 text-neutral-500 outline outline-[1.5px] outline-offset-2 outline-neutral-400'
     : isOngoing || status==='D-DAY'
-      ? '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]'
-      : '-rotate-6 border-[#04211e] bg-[#FF7BAC] text-[#2b0a18]';
+      ? '-rotate-6 border-miku-ink bg-miku-pink text-miku-pink-ink'
+      : '-rotate-6 border-miku-ink bg-miku-pink text-miku-pink-ink';
   return (
     <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={event.name}
-        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[#111] drop-shadow-[10px_12px_0_#39C5BB] dark:drop-shadow-[10px_12px_0_#177e75] dark:text-[#f1f1f1] ${isPast?'saturate-[.3]':''}`}
+        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[var(--ink-strong)] drop-shadow-[10px_12px_0_var(--shadow-accent)] ${isPast?'saturate-[.3]':''}`}
         onClick={(e)=>e.stopPropagation()}>
         <div className="grid grid-cols-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[#111] px-5 py-5 dark:border-[#f1f1f1] sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[#e9e9e6] text-neutral-500 dark:bg-[#232323] dark:text-neutral-400':'bg-[#39C5BB] text-[#04211e] dark:bg-[#177e75] dark:text-[#eafffb]'}`}>
+          <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[var(--ink-strong)] px-5 py-5 sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[var(--ticket-past-head)] text-neutral-500 dark:text-neutral-400':'bg-[var(--mint-head)] text-[var(--mint-head-ink)]'}`}>
             <p className="text-[11px] font-black tracking-[.22em] opacity-70 [grid-area:eyebrow]">EVENT TICKET</p>
             <p className="whitespace-nowrap [grid-area:bigdate] text-[clamp(2rem,10vw,2.625rem)] sm:text-[clamp(2.25rem,8vw,3rem)] font-black leading-none tracking-tight tabular-nums">
-              {format(event.startDate,'MM')}<span className="text-[#FF7BAC]">.</span>{format(event.startDate,'dd')}
+              {format(event.startDate,'MM')}<span className="text-miku-pink">.</span>{format(event.startDate,'dd')}
             </p>
             <p className="whitespace-nowrap text-sm font-extrabold tabular-nums [grid-area:year] opacity-80">{format(event.startDate,'yyyy')} · {eventWeekday(event.startDate)}</p>
             <p className="flex flex-col items-end gap-[0.125rem] text-right text-[clamp(11.5px,3.4vw,12.5px)] leading-[1.55] tabular-nums opacity-80 [grid-area:period] sm:items-start sm:text-left sm:text-[13px]">
@@ -159,39 +159,39 @@ export function EventModal({
             </p>
             <p className={`justify-self-end self-start whitespace-nowrap rounded border-2 px-3 py-1.5 [grid-area:stamp] sm:mt-3 sm:justify-self-auto text-sm font-black tracking-wide tabular-nums ${stampClass}`}>{status}</p>
           </div>
-          <div className={`relative min-w-0 border-[1.5px] border-t-0 border-[#111] px-5 py-[1.375rem] dark:border-[#f1f1f1] sm:px-7 sm:py-7 sm:pb-6 sm:rounded-tr-[18px] sm:[mask-image:radial-gradient(circle_12px_at_0_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-l-0 sm:border-t-[1.5px] sm:border-b-2 sm:border-dashed ${isPast?'bg-[#f2f2ef] dark:bg-[#191919]':'bg-[#fffef9] dark:bg-[#1e2120]'}`}
+          <div className={`relative min-w-0 border-[1.5px] border-t-0 border-[var(--ink-strong)] px-5 py-[1.375rem] sm:px-7 sm:py-7 sm:pb-6 sm:rounded-tr-[18px] sm:[mask-image:radial-gradient(circle_12px_at_0_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-l-0 sm:border-t-[1.5px] sm:border-b-2 sm:border-dashed ${isPast?'bg-[var(--ticket-past)]':'bg-[var(--ticket-paper)]'}`}
             style={{backgroundImage:'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.07) 27px 28px)'}}>
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-black tracking-[.22em] text-[#0b6e66] dark:text-[#39C5BB]">HATSUNEMIKU.ME EVENT</p>
+                <p className="text-[11px] font-black tracking-[.22em] text-[var(--accent)]">HATSUNEMIKU.ME EVENT</p>
                 <h3 className="mt-2 text-[1.375rem] font-black leading-snug tracking-tight [word-break:keep-all] sm:text-[1.625rem]">{event.name}</h3>
               </div>
               <button type="button" onClick={onClose} aria-label="이벤트 티켓 닫기"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#111] transition hover:bg-[#39C5BB] hover:text-[#04211e] dark:border-[#f1f1f1]">
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--ink-strong)] transition hover:bg-miku-400 hover:text-miku-ink">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            {event.comment && <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.8] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">{event.comment}</p>}
+            {event.comment && <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.8] text-[var(--ink-body)] [word-break:keep-all]">{event.comment}</p>}
             <dl className="mt-[1.375rem]">
-              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#3a3a3a]">
-                <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[#526161] dark:text-[#b3b3b3]">기간</dt>
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[var(--line-soft)] py-2.5">
+                <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[var(--muted-strong)]">기간</dt>
                 <dd className="text-[14.5px] font-extrabold tabular-nums [word-break:keep-all]">{eventDateDisplay(event)}</dd>
               </div>
-              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[#d8e0e0] py-2.5 dark:border-[#3a3a3a]">
-                <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[#526161] dark:text-[#b3b3b3]">상태</dt>
+              <div className="flex items-baseline gap-4 border-t-[1.5px] border-dotted border-[var(--line-soft)] py-2.5">
+                <dt className="w-14 shrink-0 text-xs font-black tracking-[0.1em] text-[var(--muted-strong)]">상태</dt>
                 <dd className="text-[14.5px] font-extrabold tabular-nums">{status}{!isPast && !isOngoing ? ` · ${format(event.startDate,'yyyy.MM.dd')} 시작` : ''}</dd>
               </div>
             </dl>
           </div>
         </div>
-        <div className={`flex flex-wrap items-center gap-x-6 gap-y-4 border-[1.5px] border-t-0 border-[#111] px-5 py-5 sm:px-7 dark:border-[#f1f1f1] sm:rounded-b-[18px] sm:[mask-image:radial-gradient(circle_12px_at_0_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px)] sm:[mask-composite:intersect] ${isPast?'bg-[#f2f2ef] dark:bg-[#191919]':'bg-[#eef6f4] dark:bg-[#12211f]'}`}>
+        <div className={`flex flex-wrap items-center gap-x-6 gap-y-4 border-[1.5px] border-t-0 border-[var(--ink-strong)] px-5 py-5 sm:px-7 sm:rounded-b-[18px] sm:[mask-image:radial-gradient(circle_12px_at_0_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px)] sm:[mask-composite:intersect] ${isPast?'bg-[var(--ticket-past)]':'bg-[var(--ticket-foot)]'}`}>
           <div aria-hidden className="shrink-0">
             <div className="h-[42px]" style={{width:bc.width,background:bc.background}} />
-            <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold tracking-[.24em] tabular-nums text-[#526161] dark:text-[#b3b3b3]">{bc.code}</p>
+            <p className="mt-1.5 whitespace-nowrap text-[11.5px] font-bold tracking-[.24em] tabular-nums text-[var(--muted-strong)]">{bc.code}</p>
           </div>
           {event.url && (
             <a href={event.url} target="_blank" rel="noopener noreferrer"
-              className={`ml-auto inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-black transition sm:flex-none ${isPast?'border-[1.5px] border-[#111] bg-transparent hover:bg-[#f7f8f8] dark:border-[#f1f1f1] dark:hover:bg-[#1c1c1c]':'bg-[#39C5BB] text-[#04211e] hover:bg-[#5fd8cf]'}`}>
+              className={`ml-auto inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-black transition sm:flex-none ${isPast?'border-[1.5px] border-[var(--ink-strong)] bg-transparent hover:bg-[var(--hover-surface)]':'bg-miku-400 text-miku-ink hover:bg-miku-hover'}`}>
               공식 사이트 보기<ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           )}
@@ -218,7 +218,7 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
 
   if (upcomingEvents.length === 0) {
     return (
-      <div className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center dark:border-[#3a3a3a]">
+      <div className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center dark:border-[var(--line)]">
         <CalendarX2 className="mx-auto mb-3 h-8 w-8 text-neutral-400" aria-hidden />
         <p className="font-bold text-neutral-900 dark:text-neutral-50">
           예정된 이벤트가 없습니다
@@ -247,7 +247,7 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
       <div className="mt-8 flex justify-end">
         <Link
           href="/event"
-          className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-[#39C5BB] hover:text-[#1f7a73] dark:border-[#3a3a3a] dark:text-neutral-100 dark:hover:text-[#39C5BB]"
+          className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-100 dark:hover:text-miku-400"
         >
           전체 이벤트 보기
           <ArrowRight className="h-4 w-4" aria-hidden />

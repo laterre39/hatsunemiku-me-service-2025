@@ -41,7 +41,7 @@ function AuthErrorContent() {
         </Link>
         <a
           href="mailto:contact@hatsunemiku.me"
-          className="flex items-center gap-2 rounded-xl bg-[#39C5BB] px-6 py-3 font-bold text-white transition-colors hover:bg-[#2fa098]"
+          className="flex items-center gap-2 rounded-xl bg-miku-400 px-6 py-3 font-bold text-white transition-colors hover:bg-miku-500"
         >
           <Mail size={18} />
           문의하기

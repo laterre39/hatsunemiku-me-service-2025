@@ -12,7 +12,7 @@ function Spinner() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div
-        className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-300 border-t-[#39C5BB] dark:border-neutral-700 dark:border-t-[#39C5BB]"
+        className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-300 border-t-miku-400 dark:border-neutral-700 dark:border-t-miku-400"
         role="status"
         aria-label="로딩 중"
       />
@@ -44,8 +44,8 @@ function SignInContent() {
             <LogoMark className="h-8 w-8 shrink-0" />
             <span>Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span></span>
           </p>
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#39C5BB]/10 ring-[1.5px] ring-[#39C5BB]/30">
-            <LockKeyhole className="h-8 w-8 text-[#39C5BB]" aria-hidden />
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-miku-400/10 ring-[1.5px] ring-miku-400/30">
+            <LockKeyhole className="h-8 w-8 text-miku-400" aria-hidden />
           </div>
           <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">관리자 로그인</h1>
           <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
@@ -64,7 +64,7 @@ function SignInContent() {
 
           <button
             onClick={() => signIn("naver", { callbackUrl })}
-            className="flex w-full items-center justify-center gap-3 rounded-full bg-[#03C75A] px-4 py-3.5 font-semibold text-white transition-colors hover:bg-[#02b351] active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-3 rounded-full bg-brand-naver px-4 py-3.5 font-semibold text-white transition-colors hover:bg-brand-naver-hover active:scale-[0.99]"
           >
             <SiNaver className="text-xl" aria-hidden />
             <span>네이버 계정으로 계속하기</span>

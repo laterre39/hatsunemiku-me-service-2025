@@ -21,8 +21,8 @@ export function Marquee({
 }) {
   const row = [...items, ...items, ...items];
   const tone = variant === 'mint'
-    ? 'bg-[#39C5BB] text-[#04211e] dark:bg-[#177e75] dark:text-[#eafffb]'
-    : 'bg-[#FF7BAC] text-[#2b0a18] dark:bg-[#a83a63] dark:text-[#fff0f6]';
+    ? 'bg-[var(--mint-head)] text-[var(--mint-head-ink)]'
+    : 'bg-[var(--marquee-pink-bg)] text-[var(--marquee-pink-ink)]';
   const rising = tilt.trim().startsWith('-');
   const angle = Number(tilt.match(/([\d.]+)deg/)?.[1] ?? 1);
   // 경계 상승폭 = 화면 폭 * tan(각도) → 경계 기울기 == 텍스트 회전 각도

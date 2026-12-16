@@ -60,7 +60,7 @@ function SortableRow({ site, selectedIds, handleSelectOne, openModal }: {
     <tr
       ref={setNodeRef}
       style={style}
-      className={`transition-colors duration-200 ${selectedIds.has(site.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'} ${isDragging ? 'bg-[var(--surface)] shadow-xl' : ''}`}
+      className={`transition-colors duration-200 ${selectedIds.has(site.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'} ${isDragging ? 'bg-[var(--surface)] shadow-xl' : ''}`}
     >
       <td className="px-4 py-4 text-center">
         <div className="flex justify-center items-center gap-2">
@@ -75,7 +75,7 @@ function SortableRow({ site, selectedIds, handleSelectOne, openModal }: {
             type="checkbox"
             checked={selectedIds.has(site.id)}
             onChange={() => handleSelectOne(site.id)}
-            className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+            className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
           />
         </div>
       </td>
@@ -87,7 +87,7 @@ function SortableRow({ site, selectedIds, handleSelectOne, openModal }: {
           href={site.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm text-[var(--ink)] hover:text-[#0b6e66] dark:hover:text-[#39C5BB] hover:underline transition-colors truncate block max-w-xs"
+          className="text-sm text-[var(--ink)] hover:text-[var(--accent)] hover:underline transition-colors truncate block max-w-xs"
         >
           {site.url}
         </a>
@@ -316,7 +316,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
           {isOrderChanged && (
             <button
               onClick={handleSaveOrder}
-              className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-all hover:bg-[#2fa098]"
+              className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-all hover:bg-miku-500"
             >
               <Save size={16} />
               순서 저장
@@ -325,7 +325,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
         </div>
         <button
           onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
+          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
         >
           <Plus size={20} />
           사이트 추가
@@ -347,7 +347,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
                     <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                   </div>
@@ -408,7 +408,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="사이트 이름"
                   required
                 />
@@ -422,7 +422,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                   type="url"
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="https://example.com"
                   required
                 />
@@ -434,7 +434,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                   id="show"
                   checked={formData.show}
                   onChange={(e) => setFormData({ ...formData, show: e.target.checked })}
-                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--surface)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB]"
+                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--surface)] text-[var(--accent)] focus:ring-miku-400"
                 />
                 <label htmlFor="show" className="text-sm font-medium text-[var(--ink)] cursor-pointer select-none">
                   푸터에 노출
@@ -452,7 +452,7 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>

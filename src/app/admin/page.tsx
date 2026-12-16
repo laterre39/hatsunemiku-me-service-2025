@@ -45,7 +45,7 @@ export default async function AdminDashboard() {
         <header className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
-              <LayoutDashboard className="text-[#0b6e66] dark:text-[#39C5BB]" size={28} />
+              <LayoutDashboard className="text-[var(--accent)]" size={28} />
               관리자 대시보드
             </h1>
             <p className="mt-1 text-sm text-[var(--muted)]">환영합니다, <span className="font-semibold text-[var(--ink)]">{session.user.name}</span>님.</p>
@@ -58,7 +58,7 @@ export default async function AdminDashboard() {
             <Link
               key={item.name}
               href={item.href}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#39C5BB] ${item.size}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-miku-400 ${item.size}`}
             >
 
               {/* 아이콘 (좌측 상단) */}

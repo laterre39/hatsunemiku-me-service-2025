@@ -147,7 +147,7 @@ function RankingCard({ song }: { song: RankingSong }) {
       aria-label={`${song.rank}위 ${song.title} - ${song.artistLine} (새 창)`}
     >
       {/* 썸네일: 재생시간만 표시 */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-200 dark:bg-[#1c1c1c]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-200 dark:bg-[var(--surface)]">
         {!imageError && imageUrl ? (
           <Image
             src={imageUrl}
@@ -159,7 +159,7 @@ function RankingCard({ song }: { song: RankingSong }) {
             unoptimized={imageUrl.includes('nicovideo') || imageUrl.includes('ytimg')}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-neutral-200 dark:bg-[#1c1c1c]">
+          <div className="absolute inset-0 flex items-center justify-center bg-neutral-200 dark:bg-[var(--surface)]">
             <ImageOff className="h-8 w-8 text-neutral-400" aria-hidden />
           </div>
         )}
@@ -183,7 +183,7 @@ function RankingCard({ song }: { song: RankingSong }) {
             aria-hidden
             className="block text-[32px] font-black leading-none tabular-nums sm:text-4xl ${
               song.rank === 1
-                ? 'text-[#39C5BB]'
+                ? 'text-miku-400'
                 : 'text-neutral-900 dark:text-neutral-50'
             }"
           >
@@ -251,18 +251,18 @@ export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingPro
         {Array.from({ length: limit }).map((_, i) => (
           <div key={i} aria-hidden>
             <div
-              className="aspect-video w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-[#1c1c1c]"
+              className="aspect-video w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-[var(--surface)]"
             />
             <div className="flex gap-3 pt-3">
               <div
-                className="h-9 w-9 shrink-0 animate-pulse sm:w-11 bg-neutral-200 dark:bg-[#1c1c1c]"
+                className="h-9 w-9 shrink-0 animate-pulse sm:w-11 bg-neutral-200 dark:bg-[var(--surface)]"
               />
               <div className="min-w-0 flex-1">
                 <div
-                  className="h-4 w-4/5 animate-pulse bg-neutral-200 dark:bg-[#1c1c1c]"
+                  className="h-4 w-4/5 animate-pulse bg-neutral-200 dark:bg-[var(--surface)]"
                 />
                 <div
-                  className="mt-1.5 h-3.5 w-1/2 animate-pulse bg-neutral-200 dark:bg-[#1c1c1c]"
+                  className="mt-1.5 h-3.5 w-1/2 animate-pulse bg-neutral-200 dark:bg-[var(--surface)]"
                 />
               </div>
             </div>
@@ -275,9 +275,9 @@ export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingPro
   if (error) {
     return (
       <div
-        className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-10 text-center text-neutral-700 dark:border-[#3a3a3a] dark:text-neutral-200"
+        className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-10 text-center text-neutral-700 dark:border-[var(--line)] dark:text-neutral-200"
       >
-        <TriangleAlert className="mb-2 h-7 w-7 text-[#FF7BAC]" aria-hidden />
+        <TriangleAlert className="mb-2 h-7 w-7 text-miku-pink" aria-hidden />
         <p className="font-bold">랭킹을 불러오지 못했습니다</p>
         <p
           className="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
@@ -287,7 +287,7 @@ export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingPro
         <button
           type="button"
           onClick={fetchSongs}
-          className="mt-4 rounded-full border-[1.5px] border-[#39C5BB] px-4 py-2 text-sm font-bold text-[#1f7a73] transition-colors hover:bg-[#39C5BB] hover:text-neutral-900 dark:text-[#39C5BB]"
+          className="mt-4 rounded-full border-[1.5px] border-miku-400 px-4 py-2 text-sm font-bold text-miku-600 transition-colors hover:bg-miku-400 hover:text-neutral-900 dark:text-miku-400"
         >
           다시 시도
         </button>
@@ -298,7 +298,7 @@ export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingPro
   if (songs.length === 0) {
     return (
       <p
-        className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400"
+        className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[var(--line)] dark:text-neutral-400"
       >
         표시할 랭킹 곡이 없습니다.
       </p>

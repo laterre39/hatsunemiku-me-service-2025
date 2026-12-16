@@ -22,7 +22,7 @@ interface SearchResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none";
+  "w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-miku-400 focus:outline-none";
 
 export default function AlbumManagementClient({
   initialAlbums,
@@ -153,7 +153,7 @@ export default function AlbumManagementClient({
         </p>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#39C5BB] px-4 py-2.5 text-sm font-bold text-[#04211e] transition hover:bg-[#4fd0c6]"
+          className="inline-flex items-center gap-2 rounded-xl bg-miku-400 px-4 py-2.5 text-sm font-bold text-miku-ink transition hover:bg-miku-soft"
         >
           <Plus size={16} /> 앨범 추가
         </button>
@@ -186,7 +186,7 @@ export default function AlbumManagementClient({
                     href={`https://vocadb.net/Al/${album.vocadb_id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#0b6e66] dark:hover:text-[#39C5BB]"
+                    className="hover:text-[var(--accent)]"
                   >
                     #{album.vocadb_id}
                   </a>
@@ -279,7 +279,7 @@ export default function AlbumManagementClient({
                         }))
                       }
                       className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[var(--surface)] ${
-                        form.vocadbId === String(result.vocadbId) ? "bg-[#39C5BB]/10" : ""
+                        form.vocadbId === String(result.vocadbId) ? "bg-miku-400/10" : ""
                       }`}
                     >
                       {result.coverUrl && (
@@ -334,7 +334,7 @@ export default function AlbumManagementClient({
                   type="checkbox"
                   checked={form.isFeatured}
                   onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))}
-                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB]"
+                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400"
                 />
                 추천 노출
               </label>
@@ -345,7 +345,7 @@ export default function AlbumManagementClient({
                   onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
                   placeholder="자동"
                   inputMode="numeric"
-                  className="w-20 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none"
+                  className="w-20 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-miku-400 focus:outline-none"
                 />
               </label>
             </div>
@@ -362,7 +362,7 @@ export default function AlbumManagementClient({
               <button
                 onClick={save}
                 disabled={saving}
-                className="rounded-xl bg-[#39C5BB] px-4 py-2.5 text-sm font-bold text-[#04211e] transition hover:bg-[#4fd0c6] disabled:opacity-50"
+                className="rounded-xl bg-miku-400 px-4 py-2.5 text-sm font-bold text-miku-ink transition hover:bg-miku-soft disabled:opacity-50"
               >
                 {saving ? "저장 중" : "저장"}
               </button>

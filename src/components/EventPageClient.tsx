@@ -47,14 +47,14 @@ function ddayChipClass(event: NormalizedEvent, today: Date) {
     return "border-[1.5px] border-dashed border-neutral-400 text-neutral-500 dark:border-neutral-500";
   }
   if (isOngoing || status === "D-DAY") {
-    return "bg-[#FF7BAC] text-[#2b0a18]";
+    return "bg-miku-pink text-miku-pink-ink";
   }
   const diffDays = Math.ceil(
     (event.startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
   return diffDays <= 7
-    ? "bg-[#39C5BB] text-[#04211e]"
-    : "bg-[var(--mint-band)] text-[#0b6e66] dark:text-[#39C5BB]";
+    ? "bg-miku-400 text-miku-ink"
+    : "bg-[var(--mint-band)] text-[var(--accent)]";
 }
 
 /** 일정 요약 카드: 필터와 무관하게 항상 같은 자리에 표시 */
@@ -240,7 +240,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
               }}
               className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${
                 isActive
-                  ? "border-[#39C5BB] bg-[#39C5BB] text-[#04211e]"
+                  ? "border-miku-400 bg-miku-400 text-miku-ink"
                   : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-miku-400 hover:bg-[var(--mint-band)]"
               }`}
             >
@@ -256,7 +256,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
       </div>
 
       {displayedEvents.length === 0 ? (
-        <p className="mt-8 rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400">
+        <p className="mt-8 rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[var(--line)] dark:text-neutral-400">
           {filter === "all"
             ? "등록된 이벤트가 없습니다."
             : "해당 상태의 이벤트가 없습니다."}

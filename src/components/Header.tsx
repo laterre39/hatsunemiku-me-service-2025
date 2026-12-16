@@ -42,7 +42,7 @@ export function Header() {
     language === 'en' ? item.en : item.ko;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-300 bg-white/95 backdrop-blur-md dark:border-[#3a3a3a] dark:bg-[#0f0f0f]/95">
+    <header className="sticky top-0 z-50 border-b border-neutral-300 bg-[var(--bg)]/95 backdrop-blur-md dark:border-[var(--line)]">
       <div
         className={`site-container grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 md:grid-cols-[1fr_auto_1fr] md:gap-4 ${
           isScrolled ? 'h-14' : 'h-16'
@@ -57,7 +57,7 @@ export function Header() {
           <LogoMark className="h-8 w-8 shrink-0" />
           <span><span className="font-extrabold">Hatsune</span>
           <span className="font-light">miku</span>
-          <span className="font-extrabold text-[#39C5BB]">.me</span>
+          <span className="font-extrabold text-miku-400">.me</span>
           </span>
         </Link>
 
@@ -69,7 +69,7 @@ export function Header() {
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={`group relative whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-[#e6f7f4] dark:hover:bg-white/10 lg:px-3.5 ${
+                  className={`group relative whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-[var(--nav-hover)] lg:px-3.5 ${
                     isActive(item.href)
                       ? 'text-neutral-900 dark:text-white'
                       : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
@@ -78,7 +78,7 @@ export function Header() {
                   {label(item)}
                   <span
                     aria-hidden
-                    className={`absolute inset-x-3 bottom-0.5 h-[3px] origin-left rounded-full bg-[#39C5BB] transition-transform duration-300 ${
+                    className={`absolute inset-x-3 bottom-0.5 h-[3px] origin-left rounded-full bg-miku-400 transition-transform duration-300 ${
                       isActive(item.href)
                         ? 'scale-x-100'
                         : 'scale-x-0 group-hover:scale-x-100'
@@ -99,7 +99,7 @@ export function Header() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={isMenuOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-miku-400 hover:text-[var(--accent)] dark:border-[var(--line)] dark:text-neutral-200 md:hidden"
           >
             {isMenuOpen ? (
               <X className="h-5 w-5" aria-hidden />
@@ -114,9 +114,9 @@ export function Header() {
       {isMenuOpen && (
         <nav
           aria-label="모바일 메뉴"
-          className="border-t border-neutral-200 dark:border-[#3a3a3a] md:hidden"
+          className="border-t border-neutral-200 dark:border-[var(--line)] md:hidden"
         >
-          <ul className="divide-y divide-neutral-200 dark:divide-[#3a3a3a]">
+          <ul className="divide-y divide-neutral-200 dark:divide-[var(--line)]">
             {[{ href: '/', ko: '홈', en: 'Home' }, ...navItems].map((item) => (
               <li key={item.href}>
                 <Link
@@ -124,12 +124,12 @@ export function Header() {
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={`flex items-center gap-2 px-4 py-3.5 text-[15px] font-semibold ${
                     isActive(item.href)
-                      ? 'text-[#1f7a73] dark:text-[#39C5BB]'
+                      ? 'text-miku-600 dark:text-miku-400'
                       : 'text-neutral-700 dark:text-neutral-200'
                   }`}
                 >
                   {isActive(item.href) && (
-                    <span className="h-2 w-2 rounded-full bg-[#39C5BB]" aria-hidden />
+                    <span className="h-2 w-2 rounded-full bg-miku-400" aria-hidden />
                   )}
                   {label(item)}
                 </Link>
