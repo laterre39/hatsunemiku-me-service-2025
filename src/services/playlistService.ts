@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { unstable_cache } from "next/cache";
+import { normalizeYouTubePlaylistId } from "@/lib/validation";
 
 export interface VocaPlaylist {
   id: string; // playlist_id (외부 ID)
@@ -23,7 +24,7 @@ export const getVocaPlaylists = unstable_cache(
     });
 
     return playlists.map((pl) => ({
-      id: pl.playlist_id,
+      id: normalizeYouTubePlaylistId(pl.playlist_id) ?? pl.playlist_id,
       platform: 'youtube',
       title: pl.name,
       description: pl.description || undefined,
@@ -31,7 +32,7 @@ export const getVocaPlaylists = unstable_cache(
       isSlider: pl.is_slider,
     }));
   },
-  ['voca-playlists-list-youtube-only'],
+  ['voca-playlists-list-youtube-only-v2'],
   { 
     revalidate: 21600,
     tags: ['voca-playlists']

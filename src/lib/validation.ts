@@ -40,3 +40,23 @@ export function isValidIds(
       : typeof id === 'string' && id.length > 0,
   );
 }
+
+/**
+ * YouTube 플레이리스트 ID 정규화.
+ * 전체 URL(https://www.youtube.com/playlist?list=PL...&si=...)이나
+ * "PL...&si=..."처럼 쿼리 꼬리가 붙은 값을 붙여넣어도 ID만 뽑는다.
+ * 정규화할 수 없으면 null.
+ */
+export function normalizeYouTubePlaylistId(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  let candidate = value.trim();
+  if (!candidate) return null;
+  try {
+    const url = new URL(candidate);
+    candidate = url.searchParams.get('list') ?? '';
+  } catch {
+    // URL이 아니면 ID 뒤에 붙은 쿼리 꼬리(&si=..., ?...)를 잘라낸다.
+    candidate = candidate.split(/[&?#\s]/)[0];
+  }
+  return /^[A-Za-z0-9_-]{10,}$/.test(candidate) ? candidate : null;
+}

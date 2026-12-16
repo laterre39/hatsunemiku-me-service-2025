@@ -56,7 +56,7 @@ export function usePlaylistTracks(
       setError(null);
       try {
         const response = await fetch(
-          `/api/playlist?platform=${platform}&playlistId=${playlistId}`,
+          `/api/playlist?platform=${platform}&playlistId=${encodeURIComponent(playlistId)}`,
         );
         if (!response.ok) throw new Error('Failed to fetch playlist');
         const json = (await response.json()) as PlaylistData;

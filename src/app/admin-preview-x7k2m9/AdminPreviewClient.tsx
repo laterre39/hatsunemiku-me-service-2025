@@ -1,0 +1,201 @@
+"use client";
+
+/**
+ * ⚠️ 임시 어드민 미리보기 클라이언트 (브랜치 프리뷰 전용, 점검 후 폴더째 삭제)
+ * 실제 관리 컴포넌트에 샘플 데이터를 넣고, /api/* 호출은 가로채서
+ * 성공 응답으로 대체한다. 호출 내역은 상단 로그에 표시된다.
+ */
+
+import { useEffect, useState } from "react";
+import AlbumManagementClient from "@/components/AlbumManagementClient";
+import BirthdayManagementClient from "@/components/BirthdayManagementClient";
+import CommunityManagementClient from "@/components/CommunityManagementClient";
+import EventManagementClient from "@/components/EventManagementClient";
+import NewsManagementClient from "@/components/NewsManagementClient";
+import PickManagementClient from "@/components/PickManagementClient";
+import PlaylistManagementClient from "@/components/PlaylistManagementClient";
+import SiteManagementClient from "@/components/SiteManagementClient";
+import UserManagementClient from "@/components/UserManagementClient";
+
+const SECTIONS = [
+  { id: "picks", label: "추천곡" },
+  { id: "albums", label: "앨범" },
+  { id: "playlists", label: "플레이리스트" },
+  { id: "events", label: "이벤트" },
+  { id: "news", label: "뉴스" },
+  { id: "birthdays", label: "생일" },
+  { id: "communities", label: "커뮤니티" },
+  { id: "sites", label: "사이트" },
+  { id: "users", label: "유저" },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+export default function AdminPreviewClient() {
+  const [section, setSection] = useState<SectionId>("picks");
+  const [log, setLog] = useState<string[]>([]);
+
+  // 실제 API 호출 차단: /api/* 는 샘플 성공 응답으로 대체하고 로그에 남긴다.
+  useEffect(() => {
+    const originalFetch = window.fetch;
+    window.fetch = async (input, init) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.includes("/api/")) {
+        const method = init?.method ?? "GET";
+        setLog((prev) =>
+          [`${method} ${url} ${init?.body ? String(init.body) : ""}`.trim(), ...prev].slice(0, 8),
+        );
+        return new Response(JSON.stringify({ message: "preview mock ok", items: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return originalFetch(input, init);
+    };
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-6 rounded-2xl border-[1.5px] border-dashed border-miku-400 bg-[var(--mint-band)] p-4">
+        <p className="font-bold text-[var(--ink)]">임시 어드민 미리보기 (샘플 데이터)</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          실제 관리 컴포넌트를 그대로 렌더링합니다. API 호출은 가로채져 DB에 영향이 없습니다.
+        </p>
+        {log.length > 0 && (
+          <ul className="mt-3 space-y-1 font-mono text-xs text-[var(--ink)]">
+            {log.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <nav className="mb-6 flex flex-wrap gap-2" aria-label="미리보기 섹션">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => setSection(s.id)}
+            className={`rounded-full border-[1.5px] px-4 py-2 text-sm font-bold transition-colors ${
+              section === s.id
+                ? "border-miku-400 bg-miku-400 text-miku-ink"
+                : "border-[var(--line)] text-[var(--ink)] hover:bg-[var(--mint-band)]"
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </nav>
+
+      {section === "picks" && (
+        <PickManagementClient
+          initialPicks={[
+            { id: 1, video_id: "dQw4w9WgXcQ", comment: "샘플 추천곡 1" },
+            { id: 2, video_id: "aqz-KE-bpKQ", comment: "샘플 추천곡 2" },
+            { id: 3, video_id: "e-ORhEE9VVg", comment: null },
+          ]}
+        />
+      )}
+      {section === "albums" && (
+        <AlbumManagementClient
+          initialAlbums={[
+            { id: 1, vocadb_id: 79, comment: "샘플 코멘트", is_featured: true, order: 1 },
+            { id: 2, vocadb_id: 6213, comment: null, is_featured: false, order: 2 },
+          ]}
+        />
+      )}
+      {section === "playlists" && (
+        <PlaylistManagementClient
+          initialPlaylists={[
+            {
+              id: 1,
+              playlist_id: "PLsample1234567890",
+              platform: "youtube",
+              name: "샘플 플레이리스트",
+              description: "설명",
+              creator: "큐레이터",
+              is_slider: true,
+              order: 1,
+            },
+            {
+              id: 2,
+              playlist_id: "PLsample0987654321",
+              platform: "spotify",
+              name: "스포티파이 샘플",
+              description: null,
+              creator: null,
+              is_slider: false,
+              order: 2,
+            },
+          ]}
+        />
+      )}
+      {section === "events" && (
+        <EventManagementClient
+          initialEvents={[
+            {
+              id: 1,
+              name: "샘플 이벤트",
+              start_date: "2027-01-01",
+              end_date: "2027-01-02",
+              url: "https://example.com",
+              comment: "코멘트",
+            },
+          ]}
+        />
+      )}
+      {section === "news" && (
+        <NewsManagementClient
+          initialNews={[
+            {
+              id: 1,
+              category: "sample",
+              date: "2026-12-16",
+              url: "https://example.com",
+              title_jp: "サンプルニュース",
+              title_kr: "샘플 뉴스",
+            },
+          ]}
+        />
+      )}
+      {section === "birthdays" && (
+        <BirthdayManagementClient
+          initialBirthdays={[
+            { id: 1, name: "하츠네 미쿠", date: new Date("2007-08-31"), color: "#39C5BB" },
+            { id: 2, name: "카가미네 린", date: new Date("2007-12-27"), color: "#F2C94C" },
+          ]}
+        />
+      )}
+      {section === "communities" && (
+        <CommunityManagementClient
+          initialCommunities={[
+            { id: 1, name: "샘플 커뮤니티", description: "설명", url: "https://example.com", order: 1 },
+          ]}
+        />
+      )}
+      {section === "sites" && (
+        <SiteManagementClient
+          initialSites={[
+            { id: 1, name: "샘플 사이트", url: "https://example.com", show: true, order: 1 },
+          ]}
+        />
+      )}
+      {section === "users" && (
+        <UserManagementClient
+          initialUsers={[
+            { id: "user1", name: "샘플 관리자", email: "admin@example.com", image: null, role: "ADMIN" },
+            { id: "user2", name: "샘플 편집자", email: "staff@example.com", image: null, role: "STAFF" },
+          ]}
+          initialWhitelist={[{ id: 1, email: "invite@example.com", memo: "초대 예정" }]}
+        />
+      )}
+    </div>
+  );
+}

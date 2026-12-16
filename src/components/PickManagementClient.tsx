@@ -105,13 +105,23 @@ export default function PickManagementClient({ initialPicks }: PickManagementCli
         body: JSON.stringify({ ids: Array.from(selectedIds) }),
       });
 
-      if (!response.ok) throw new Error("Failed to delete picks");
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.message || "Failed to delete picks");
+      }
 
+      // router.refresh() 반영을 기다리지 않고 로컬 목록에서도 바로 제거한다.
+      // (refresh가 늦거나 실패하면 삭제됐는데도 화면에 남아 동작 안 한 것처럼 보였다)
+      setPicks((prev) => prev.filter((pick) => !selectedIds.has(pick.id)));
       setSelectedIds(new Set());
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("삭제에 실패했습니다.");
+      alert(
+        error instanceof Error && error.message !== "Failed to delete picks"
+          ? `삭제에 실패했습니다. (${error.message})`
+          : "삭제에 실패했습니다.",
+      );
     } finally {
       setLoading(false);
     }
