@@ -117,7 +117,16 @@ export default async function AlbumsPage() {
           아직 소개할 앨범이 없습니다.
         </p>
       ) : (
-        <ul>
+        <>
+          <div className="mb-2 flex items-baseline gap-2.5 border-t border-[var(--line)] pt-10">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">
+              앨범 목록
+            </h2>
+            <span className="text-sm font-bold text-[var(--muted)]">
+              {albums.length}장
+            </span>
+          </div>
+          <ul>
           {albums.map((album) => (
             <li
               key={album.id}
@@ -188,7 +197,8 @@ export default async function AlbumsPage() {
               </div>
             </li>
           ))}
-        </ul>
+          </ul>
+        </>
       )}
     </main>
   );
