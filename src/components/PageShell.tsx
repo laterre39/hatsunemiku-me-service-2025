@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 export function PageShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  if (pathname === '/' || pathname === '/auth/signin') {
+  if (pathname === '/' || pathname === '/auth/signin' || pathname.startsWith('/admin')) {
     return <>{children}</>;
   }
 

@@ -2,7 +2,24 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import {
+  AdminConfirmModal,
+  AdminEmpty,
+  AdminError,
+  AdminField,
+  AdminFormModal,
+  AdminPageHead,
+  AdminSelectAllCheckbox,
+  AdminPager,
+  AdminPanel,
+  AdminRowActions,
+  AdminSwitch,
+  AdminToggleField,
+  AdminToolbar,
+  adminErrorMessage,
+  useAdminList,
+} from "@/components/admin/AdminUI";
 
 export interface AlbumRow {
   id: number;
@@ -21,8 +38,7 @@ interface SearchResult {
   coverUrl: string | null;
 }
 
-const inputClass =
-  "w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-miku-400 focus:outline-none";
+const checkboxClass = "h-[18px] w-[18px] cursor-pointer";
 
 export default function AlbumManagementClient({
   initialAlbums,
@@ -31,6 +47,7 @@ export default function AlbumManagementClient({
 }) {
   const router = useRouter();
   const [albums, setAlbums] = useState(initialAlbums);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [editing, setEditing] = useState<AlbumRow | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -44,7 +61,51 @@ export default function AlbumManagementClient({
     order: "",
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    ids: number[];
+    name: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const list = useAdminList(
+    albums,
+    (album) => `#${album.vocadb_id} ${album.vocadb_id} ${album.comment ?? ""}`,
+    (album, filter) => {
+      if (filter === "추천 노출") return album.is_featured;
+      if (filter === "미노출") return !album.is_featured;
+      return true;
+    },
+  );
+
+  const isAllSelected =
+    list.pageRows.length > 0 &&
+    list.pageRows.every((album) => selectedIds.has(album.id));
+
+  const isSomeSelected =
+    list.pageRows.some((album) => selectedIds.has(album.id)) && !isAllSelected;
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      list.pageRows.forEach((album) =>
+        checked ? next.add(album.id) : next.delete(album.id),
+      );
+      return next;
+    });
+  };
+
+  const handleSelectOne = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const refresh = async () => {
     const res = await fetch("/api/albums");
@@ -57,7 +118,7 @@ export default function AlbumManagementClient({
     setForm({ vocadbId: "", label: "", comment: "", isFeatured: false, order: "" });
     setResults([]);
     setQuery("");
-    setError("");
+    setError(null);
     setIsModalOpen(true);
   };
 
@@ -72,7 +133,7 @@ export default function AlbumManagementClient({
     });
     setResults([]);
     setQuery("");
-    setError("");
+    setError(null);
     setIsModalOpen(true);
   };
 
@@ -80,7 +141,9 @@ export default function AlbumManagementClient({
     if (!query.trim()) return;
     setSearching(true);
     try {
-      const res = await fetch(`/api/albums/search?q=${encodeURIComponent(query.trim())}`);
+      const res = await fetch(
+        `/api/albums/search?q=${encodeURIComponent(query.trim())}`,
+      );
       setResults(res.ok ? await res.json() : []);
     } finally {
       setSearching(false);
@@ -94,7 +157,7 @@ export default function AlbumManagementClient({
       return;
     }
     setSaving(true);
-    setError("");
+    setError(null);
     try {
       const body = {
         vocadbId,
@@ -114,262 +177,372 @@ export default function AlbumManagementClient({
             body: JSON.stringify(body),
           });
       if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setError(data?.message ?? "저장에 실패했습니다.");
+        setError(await adminErrorMessage(res, "저장에 실패했습니다."));
         return;
       }
+      const saved = (await res.json()) as AlbumRow;
+      setAlbums((prev) =>
+        (editing
+          ? prev.map((album) => (album.id === saved.id ? saved : album))
+          : [...prev, saved]
+        ).sort((a, b) => a.order - b.order),
+      );
       setIsModalOpen(false);
       await refresh();
+    } catch {
+      setError("저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
       setSaving(false);
     }
   };
 
-  const remove = async (album: AlbumRow) => {
-    if (!confirm(`VocaDB #${album.vocadb_id} 앨범 큐레이션을 삭제할까요?`)) return;
-    const res = await fetch(`/api/albums/${album.id}`, { method: "DELETE" });
-    if (res.ok) await refresh();
+  const handleDelete = async () => {
+    if (!deleteTarget || deleteLoading) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    // 앨범은 일괄 삭제 API가 없어 단건 삭제를 항목별로 호출한다.
+    const results = await Promise.all(
+      deleteTarget.ids.map(async (id) => {
+        try {
+          const res = await fetch(`/api/albums/${id}`, { method: "DELETE" });
+          return {
+            id,
+            ok: res.ok,
+            message: res.ok
+              ? null
+              : await adminErrorMessage(res, "삭제에 실패했습니다."),
+          };
+        } catch {
+          return {
+            id,
+            ok: false,
+            message: "삭제에 실패했습니다. 네트워크 상태를 확인해 주세요.",
+          };
+        }
+      }),
+    );
+    const removed = new Set(results.filter((r) => r.ok).map((r) => r.id));
+    if (removed.size > 0) {
+      setAlbums((prev) => prev.filter((album) => !removed.has(album.id)));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        removed.forEach((id) => next.delete(id));
+        return next;
+      });
+      router.refresh();
+    }
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length > 0) {
+      setDeleteError(
+        `${failed.length}개 항목 삭제에 실패했습니다. (${failed[0].message})`,
+      );
+      setDeleteTarget((prev) =>
+        prev ? { ...prev, ids: failed.map((r) => r.id) } : prev,
+      );
+    } else {
+      setDeleteTarget(null);
+    }
+    setDeleteLoading(false);
   };
 
   const toggleFeatured = async (album: AlbumRow) => {
-    const res = await fetch(`/api/albums/${album.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        vocadbId: album.vocadb_id,
-        comment: album.comment ?? "",
-        isFeatured: !album.is_featured,
-        order: album.order,
-      }),
-    });
-    if (res.ok) await refresh();
+    if (togglingId !== null) return;
+    setTogglingId(album.id);
+    setPageError(null);
+    // 낙관적 반영 후 실패하면 되돌린다.
+    setAlbums((prev) =>
+      prev.map((a) =>
+        a.id === album.id ? { ...a, is_featured: !a.is_featured } : a,
+      ),
+    );
+    try {
+      const res = await fetch(`/api/albums/${album.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vocadbId: album.vocadb_id,
+          comment: album.comment ?? "",
+          isFeatured: !album.is_featured,
+          order: album.order,
+        }),
+      });
+      if (!res.ok) {
+        setAlbums((prev) =>
+          prev.map((a) => (a.id === album.id ? album : a)),
+        );
+        setPageError(
+          await adminErrorMessage(res, "추천 노출 변경에 실패했습니다."),
+        );
+        return;
+      }
+      router.refresh();
+    } catch {
+      setAlbums((prev) => prev.map((a) => (a.id === album.id ? album : a)));
+      setPageError(
+        "추천 노출 변경에 실패했습니다. 네트워크 상태를 확인해 주세요.",
+      );
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <p className="text-sm text-[var(--muted)]">
-          메타데이터는 VocaDB에서 가져오고, 여기서는 코멘트와 노출만 관리합니다.
-        </p>
-        <button
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-miku-400 px-4 py-2.5 text-sm font-bold text-miku-ink transition hover:bg-miku-soft"
-        >
-          <Plus size={16} /> 앨범 추가
-        </button>
-      </div>
-
-      <div className="overflow-x-auto rounded-2xl border-[1.5px] border-[var(--line)]">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[var(--surface)] text-[var(--muted)]">
-            <tr>
-              <th className="px-4 py-3 font-medium">순서</th>
-              <th className="px-4 py-3 font-medium">VocaDB ID</th>
-              <th className="px-4 py-3 font-medium">추천 코멘트</th>
-              <th className="px-4 py-3 text-center font-medium">추천 노출</th>
-              <th className="px-4 py-3 text-center font-medium">관리</th>
-            </tr>
-          </thead>
-          <tbody>
-            {albums.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-[var(--muted)]">
-                  등록된 앨범이 없습니다.
-                </td>
-              </tr>
-            )}
-            {albums.map((album) => (
-              <tr key={album.id} className="border-t border-[var(--line)] hover:bg-[var(--surface)]">
-                <td className="px-4 py-3 text-[var(--ink)]">{album.order}</td>
-                <td className="px-4 py-3 font-mono text-[var(--ink)]">
-                  <a
-                    href={`https://vocadb.net/Al/${album.vocadb_id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[var(--accent)]"
+      <AdminPageHead
+        title="앨범"
+        description="VocaDB 앨범 ID와 추천 코멘트를 등록합니다. 추천 노출은 메인 앞 4장과 앨범 페이지 쇼케이스 앞 5장을 결정합니다."
+        addLabel="앨범 등록"
+        onAdd={openCreate}
+      />
+      <AdminToolbar
+        query={list.query}
+        onQueryChange={list.setQuery}
+        placeholder="VocaDB ID·추천 코멘트 검색"
+        filters={[
+          { value: "전체", label: "전체" },
+          { value: "추천 노출", label: "추천 노출" },
+          { value: "미노출", label: "미노출" },
+        ]}
+        filter={list.filter}
+        onFilterChange={list.setFilter}
+        total={list.filtered.length}
+        selectedCount={selectedIds.size}
+        onDeleteSelected={() => {
+          setDeleteError(null);
+          setDeleteTarget({
+            ids: Array.from(selectedIds),
+            name: `선택한 ${selectedIds.size}개 항목`,
+          });
+        }}
+      />
+      <AdminError error={pageError} />
+      <div className={pageError ? "mt-3.5" : undefined}>
+        <AdminPanel>
+          {list.pageRows.length === 0 ? (
+            <AdminEmpty message="표시할 앨범이 없습니다" />
+          ) : (
+            <table className="admin-table min-w-[680px]">
+              <thead>
+                <tr>
+                  <th className="w-12">
+                    <AdminSelectAllCheckbox
+                      checked={isAllSelected}
+                      indeterminate={isSomeSelected}
+                      onChange={handleSelectAll}
+                      ariaLabel="현재 페이지 전체 선택"
+                      className={checkboxClass}
+                    />
+                  </th>
+                  <th className="w-20">순서</th>
+                  <th className="w-32">VocaDB ID</th>
+                  <th>추천 코멘트</th>
+                  <th className="w-28">추천 노출</th>
+                  <th className="w-32 text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.pageRows.map((album) => (
+                  <tr
+                    key={album.id}
+                    data-selected={selectedIds.has(album.id) || undefined}
                   >
-                    #{album.vocadb_id}
-                  </a>
-                </td>
-                <td className="max-w-md px-4 py-3 text-[var(--ink)]">
-                  <span className="line-clamp-2">{album.comment || "-"}</span>
-                </td>
-                <td className="px-4 py-3 text-center">
-                  <button
-                    onClick={() => toggleFeatured(album)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                      album.is_featured
-                        ? "bg-green-500/10 text-green-700 dark:text-green-400"
-                        : "bg-[var(--surface)] text-[var(--muted)]"
-                    }`}
-                    title="추천 노출 토글"
-                  >
-                    {album.is_featured ? "ON" : "OFF"}
-                  </button>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-center gap-1">
-                    <button
-                      onClick={() => openEdit(album)}
-                      className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--mint-band)] hover:text-[var(--ink)]"
-                      title="수정"
-                    >
-                      <Edit size={16} />
-                    </button>
-                    <button
-                      onClick={() => remove(album)}
-                      className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-red-500/10 hover:text-red-700 dark:text-red-400"
-                      title="삭제"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--ink)]">
-                {editing ? "앨범 수정" : "앨범 추가"}
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)]"
-                aria-label="닫기"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <label className="mb-2 block text-sm font-medium text-[var(--ink)]">
-              VocaDB 앨범 검색
-            </label>
-            <div className="flex gap-2">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && search()}
-                placeholder="앨범명 검색"
-                className={inputClass}
-              />
-              <button
-                onClick={search}
-                disabled={searching}
-                className="inline-flex flex-none items-center gap-1.5 rounded-xl bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mint-band)] disabled:opacity-50"
-              >
-                <Search size={15} /> {searching ? "검색 중" : "검색"}
-              </button>
-            </div>
-            {results.length > 0 && (
-              <ul className="mt-3 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-xl border-[1.5px] border-[var(--line)]">
-                {results.map((result) => (
-                  <li key={result.vocadbId}>
-                    <button
-                      onClick={() =>
-                        setForm((f) => ({
-                          ...f,
-                          vocadbId: String(result.vocadbId),
-                          label: `${result.name} — ${result.artistString}`,
-                        }))
-                      }
-                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[var(--surface)] ${
-                        form.vocadbId === String(result.vocadbId) ? "bg-miku-400/10" : ""
-                      }`}
-                    >
-                      {result.coverUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={result.coverUrl}
-                          alt=""
-                          className="h-10 w-10 flex-none rounded-md object-cover"
-                        />
-                      )}
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-[var(--ink)]">
-                          {result.name}
-                        </span>
-                        <span className="block truncate text-xs text-[var(--muted)]">
-                          {result.artistString}
-                          {result.releaseYear ? ` · ${result.releaseYear}` : ""} · #
-                          {result.vocadbId}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(album.id)}
+                        onChange={() => handleSelectOne(album.id)}
+                        aria-label={`VocaDB #${album.vocadb_id} 선택`}
+                        className={checkboxClass}
+                        style={{ accentColor: "var(--accent)" }}
+                      />
+                    </td>
+                    <td className="font-mono">{album.order}</td>
+                    <td className="font-mono">
+                      <a
+                        href={`https://vocadb.net/Al/${album.vocadb_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-[var(--accent)] hover:underline"
+                      >
+                        #{album.vocadb_id}
+                      </a>
+                    </td>
+                    <td>
+                      <span className="line-clamp-2">{album.comment || "-"}</span>
+                    </td>
+                    <td>
+                      <AdminSwitch
+                        checked={album.is_featured}
+                        onChange={() => toggleFeatured(album)}
+                        label={`VocaDB #${album.vocadb_id} 추천 노출`}
+                        disabled={togglingId === album.id}
+                      />
+                    </td>
+                    <td>
+                      <AdminRowActions
+                        onEdit={() => openEdit(album)}
+                        onDelete={() => {
+                          setDeleteError(null);
+                          setDeleteTarget({
+                            ids: [album.id],
+                            name: `VocaDB #${album.vocadb_id} 앨범`,
+                          });
+                        }}
+                      />
+                    </td>
+                  </tr>
                 ))}
-              </ul>
-            )}
+              </tbody>
+            </table>
+          )}
+        </AdminPanel>
+      </div>
+      <AdminPager
+        page={list.page}
+        totalPages={list.totalPages}
+        onPageChange={list.setPage}
+      />
 
-            <label className="mt-5 mb-2 block text-sm font-medium text-[var(--ink)]">
-              VocaDB 앨범 ID {form.label && <span className="text-[var(--muted)]">({form.label})</span>}
-            </label>
+      <AdminFormModal
+        open={isModalOpen}
+        title={editing ? "앨범 수정" : "앨범 등록"}
+        description="메타데이터는 VocaDB에서 가져오고, 여기서는 코멘트와 노출만 관리합니다."
+        onClose={() => setIsModalOpen(false)}
+      >
+        <AdminField label="VocaDB 앨범 검색">
+          <div className="flex gap-2">
             <input
-              value={form.vocadbId}
-              onChange={(e) => setForm((f) => ({ ...f, vocadbId: e.target.value, label: "" }))}
-              placeholder="예: 47"
-              inputMode="numeric"
-              className={inputClass}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && search()}
+              placeholder="앨범명 검색"
+              className="admin-input"
             />
-
-            <label className="mt-5 mb-2 block text-sm font-medium text-[var(--ink)]">
-              추천 코멘트
-            </label>
-            <textarea
-              value={form.comment}
-              onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
-              placeholder="왜 이 앨범을 추천하는지 한국어로 적어주세요"
-              rows={4}
-              className={inputClass}
-            />
-
-            <div className="mt-5 flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))}
-                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400"
-                />
-                추천 노출
-              </label>
-              <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
-                순서
-                <input
-                  value={form.order}
-                  onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
-                  placeholder="자동"
-                  inputMode="numeric"
-                  className="w-20 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-miku-400 focus:outline-none"
-                />
-              </label>
-            </div>
-
-            {error && <p className="mt-4 text-sm text-red-700 dark:text-red-400">{error}</p>}
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-xl bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mint-band)]"
-              >
-                취소
-              </button>
-              <button
-                onClick={save}
-                disabled={saving}
-                className="rounded-xl bg-miku-400 px-4 py-2.5 text-sm font-bold text-miku-ink transition hover:bg-miku-soft disabled:opacity-50"
-              >
-                {saving ? "저장 중" : "저장"}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={search}
+              disabled={searching}
+              className="admin-btn flex-none"
+            >
+              <Search className="h-4 w-4" aria-hidden />
+              {searching ? "검색 중" : "검색"}
+            </button>
           </div>
+          {results.length > 0 && (
+            <ul className="mt-3 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-[11px] border-[1.5px] border-[var(--line)]">
+              {results.map((result) => (
+                <li key={result.vocadbId}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        vocadbId: String(result.vocadbId),
+                        label: `${result.name} — ${result.artistString}`,
+                      }))
+                    }
+                    className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[var(--hover-surface)] ${
+                      form.vocadbId === String(result.vocadbId)
+                        ? "bg-[var(--mint-chip)]"
+                        : ""
+                    }`}
+                  >
+                    {result.coverUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={result.coverUrl}
+                        alt=""
+                        className="h-10 w-10 flex-none rounded-md object-cover"
+                      />
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-[var(--ink)]">
+                        {result.name}
+                      </span>
+                      <span className="block truncate text-xs text-[var(--muted)]">
+                        {result.artistString}
+                        {result.releaseYear ? ` · ${result.releaseYear}` : ""} · #
+                        {result.vocadbId}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminField>
+
+        <AdminField
+          label="VocaDB 앨범 ID"
+          hint={form.label ? `(${form.label})` : undefined}
+        >
+          <input
+            value={form.vocadbId}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, vocadbId: e.target.value, label: "" }))
+            }
+            placeholder="예: 47"
+            inputMode="numeric"
+            className="admin-input"
+          />
+        </AdminField>
+
+        <AdminField label="추천 코멘트">
+          <textarea
+            value={form.comment}
+            onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
+            placeholder="왜 이 앨범을 추천하는지 한국어로 적어주세요"
+            rows={4}
+            className="admin-input"
+          />
+        </AdminField>
+
+        <AdminToggleField
+          label="추천 노출"
+          hint="메인 앞 4장·앨범 페이지 쇼케이스 앞 5장에 노출"
+          checked={form.isFeatured}
+          onChange={(next) => setForm((f) => ({ ...f, isFeatured: next }))}
+        />
+
+        <AdminField label="순서" hint="(비우면 자동)">
+          <input
+            value={form.order}
+            onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
+            placeholder="자동"
+            inputMode="numeric"
+            className="admin-input"
+          />
+        </AdminField>
+
+        <AdminError error={error} />
+        <div className="mt-6 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(false)}
+            className="admin-btn"
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="admin-btn admin-btn-primary"
+          >
+            {saving ? "저장 중..." : "저장"}
+          </button>
         </div>
-      )}
+      </AdminFormModal>
+
+      <AdminConfirmModal
+        open={deleteTarget !== null}
+        title="앨범 삭제"
+        targetName={deleteTarget?.name}
+        loading={deleteLoading}
+        error={deleteError}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

@@ -1,8 +1,23 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X } from "lucide-react";
+import {
+  AdminBadge,
+  AdminConfirmModal,
+  AdminEmpty,
+  AdminError,
+  AdminField,
+  AdminFormModal,
+  AdminPageHead,
+  AdminSelectAllCheckbox,
+  AdminPager,
+  AdminPanel,
+  AdminRowActions,
+  AdminToolbar,
+  adminErrorMessage,
+  useAdminList,
+} from "@/components/admin/AdminUI";
 
 interface VocaBirthday {
   id: number;
@@ -15,60 +30,80 @@ interface BirthdayManagementClientProps {
   initialBirthdays: VocaBirthday[];
 }
 
+/** 저장된 날짜(UTC 자정)에서 월/일만 뽑아 다음 생일 D-day를 계산 */
+function birthdayInfo(date: Date) {
+  const d = new Date(date);
+  const month = d.getUTCMonth();
+  const day = d.getUTCDate();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let next = new Date(today.getFullYear(), month, day);
+  if (next < today) next = new Date(today.getFullYear() + 1, month, day);
+  const diff = Math.round((next.getTime() - today.getTime()) / 86400000);
+  return {
+    mmdd: `${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    month: month + 1,
+    diff,
+    label: diff === 0 ? "오늘 생일" : `D-${diff}`,
+  };
+}
+
 export default function BirthdayManagementClient({ initialBirthdays }: BirthdayManagementClientProps) {
   const [birthdays, setBirthdays] = useState(initialBirthdays);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentBirthday, setCurrentBirthday] = useState<VocaBirthday | null>(null);
-  
-  const [formData, setFormData] = useState({
-    name: "",
-    date: "",
-    color: "#39C5BB",
-  });
-  
+  const [formData, setFormData] = useState({ name: "", date: "", color: "#39C5BB" });
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ ids: number[]; name: string } | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     setBirthdays(initialBirthdays);
   }, [initialBirthdays]);
 
-  const isAllSelected = useMemo(() => birthdays.length > 0 && selectedIds.size === birthdays.length, [selectedIds, birthdays]);
+  const list = useAdminList(
+    birthdays,
+    (b) => `${b.name} ${birthdayInfo(b.date).mmdd}`,
+    (b, filter) => {
+      if (filter === "오늘 생일") return birthdayInfo(b.date).diff === 0;
+      if (filter === "이번 달") return birthdayInfo(b.date).month === new Date().getMonth() + 1;
+      return true;
+    },
+  );
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedIds(new Set(birthdays.map(b => b.id)));
-    } else {
-      setSelectedIds(new Set());
-    }
+  const isAllSelected =
+    list.filtered.length > 0 && list.filtered.every((b) => selectedIds.has(b.id));
+
+  const isSomeSelected =
+    list.filtered.some((b) => selectedIds.has(b.id)) && !isAllSelected;
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds(checked ? new Set(list.filtered.map((b) => b.id)) : new Set());
   };
 
   const handleSelectOne = (id: number) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(id)) {
-      newSelectedIds.delete(id);
-    } else {
-      newSelectedIds.add(id);
-    }
-    setSelectedIds(newSelectedIds);
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
   };
 
   const openModal = (birthday?: VocaBirthday) => {
+    setFormError(null);
     if (birthday) {
       setCurrentBirthday(birthday);
       setFormData({
         name: birthday.name,
-        date: new Date(birthday.date).toISOString().split('T')[0],
+        date: new Date(birthday.date).toISOString().split("T")[0],
         color: birthday.color,
       });
     } else {
       setCurrentBirthday(null);
-      setFormData({
-        name: "",
-        date: "",
-        color: "#39C5BB",
-      });
+      setFormData({ name: "", date: "", color: "#39C5BB" });
     }
     setIsModalOpen(true);
   };
@@ -76,246 +111,235 @@ export default function BirthdayManagementClient({ initialBirthdays }: BirthdayM
   const closeModal = () => {
     setIsModalOpen(false);
     setCurrentBirthday(null);
-    setFormData({
-      name: "",
-      date: "",
-      color: "#39C5BB",
-    });
+    setFormData({ name: "", date: "", color: "#39C5BB" });
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-
+    setFormError(null);
     try {
       const url = currentBirthday ? `/api/birthdays/${currentBirthday.id}` : "/api/birthdays";
       const method = currentBirthday ? "PATCH" : "POST";
-
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-
-      if (!response.ok) throw new Error("Failed to save birthday");
-      
+      if (!response.ok) {
+        setFormError(await adminErrorMessage(response, "저장에 실패했습니다."));
+        return;
+      }
+      const saved = (await response.json()) as VocaBirthday;
+      setBirthdays((prev) =>
+        currentBirthday
+          ? prev.map((b) => (b.id === saved.id ? saved : b))
+          : [...prev, saved],
+      );
       closeModal();
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("저장에 실패했습니다.");
+      setFormError("저장에 실패했습니다.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteMany = async () => {
-    if (selectedIds.size === 0) return;
-    if (!confirm(`${selectedIds.size}개의 항목을 정말로 삭제하시겠습니까?`)) return;
-    if (loading) return;
-    setLoading(true);
-
+  const handleDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
     try {
       const response = await fetch(`/api/birthdays`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: Array.from(selectedIds) }),
+        body: JSON.stringify({ ids: deleteTarget.ids }),
       });
-
-      if (!response.ok) throw new Error("Failed to delete birthdays");
-
-      setSelectedIds(new Set());
+      if (!response.ok) {
+        setDeleteError(await adminErrorMessage(response, "삭제에 실패했습니다."));
+        return;
+      }
+      const removed = new Set(deleteTarget.ids);
+      setBirthdays((prev) => prev.filter((b) => !removed.has(b.id)));
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !removed.has(id))));
+      setDeleteTarget(null);
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("삭제에 실패했습니다.");
+      setDeleteError("삭제에 실패했습니다.");
     } finally {
-      setLoading(false);
+      setDeleting(false);
     }
   };
 
   return (
     <div>
-      <div className="mb-6 flex justify-between items-center">
-        <div>
-          {selectedIds.size > 0 && (
-            <button
-              onClick={handleDeleteMany}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
-            >
-              <Trash2 size={16} />
-              {isAllSelected ? '모두 제거' : '선택 삭제'}
-            </button>
-          )}
-        </div>
-        <button
-          onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
-        >
-          <Plus size={20} />
-          생일 정보 추가
-        </button>
-      </div>
+      <AdminPageHead
+        title="생일"
+        description="오늘 생일인 보컬로이드가 있으면 생일 팝업과 폭죽 효과가 표시됩니다."
+        addLabel="생일 등록"
+        onAdd={() => openModal()}
+      />
+      <AdminToolbar
+        query={list.query}
+        onQueryChange={list.setQuery}
+        placeholder="생일 검색"
+        filters={[
+          { value: "전체", label: "전체" },
+          { value: "오늘 생일", label: "오늘 생일" },
+          { value: "이번 달", label: "이번 달" },
+        ]}
+        filter={list.filter}
+        onFilterChange={list.setFilter}
+        total={list.filtered.length}
+        selectedCount={selectedIds.size}
+        onDeleteSelected={() => {
+          setDeleteError(null);
+          setDeleteTarget({ ids: [...selectedIds], name: `선택한 ${selectedIds.size}개 항목` });
+        }}
+      />
 
-      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
-        <table className="min-w-full divide-y divide-[var(--line)] text-center">
-          <thead className="bg-[var(--surface)]">
-            <tr>
-              <th scope="col" className="px-4 py-3 w-20 align-middle">
-                <div className="flex flex-col items-center justify-center gap-1">
-                  <input
-                    type="checkbox"
+      <AdminPanel>
+        {list.pageRows.length === 0 ? (
+          <AdminEmpty />
+        ) : (
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th className="w-12">
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
+                    indeterminate={isSomeSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                    ariaLabel="전체 선택"
+                    className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                   />
-                  <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-48">
-                이름
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-40">
-                생일
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-32">
-                색상
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                수정
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--line)]">
-            {birthdays.map((birthday) => (
-              <tr 
-                key={birthday.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(birthday.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
-              >
-                <td className="px-4 py-4">
-                  <div className="flex justify-center">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(birthday.id)}
-                      onChange={() => handleSelectOne(birthday.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
-                    />
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-left">
-                  <span className="text-sm font-medium text-[var(--ink)]">{birthday.name}</span>
-                </td>
-                <td className="px-6 py-4 text-left text-sm text-[var(--ink)]">
-                  {new Date(birthday.date).toLocaleDateString()}
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <div className="flex justify-center items-center gap-2">
-                    <div 
-                      className="w-6 h-6 rounded-full border-[1.5px] border-[var(--line)]"
-                      style={{ backgroundColor: birthday.color }}
-                    />
-                    <span className="text-xs text-[var(--muted)] font-mono">{birthday.color}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => openModal(birthday)}
-                    className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
-                    title="수정"
-                  >
-                    <Edit size={18} />
-                  </button>
-                </td>
+                </th>
+                <th>캐릭터</th>
+                <th>생일</th>
+                <th>다음 생일</th>
+                <th className="text-right">관리</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {list.pageRows.map((birthday) => {
+                const info = birthdayInfo(birthday.date);
+                return (
+                  <tr key={birthday.id} data-selected={selectedIds.has(birthday.id)}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(birthday.id)}
+                        onChange={() => handleSelectOne(birthday.id)}
+                        aria-label={`${birthday.name} 선택`}
+                        className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
+                      />
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="h-2.5 w-2.5 flex-none rounded-full"
+                          style={{ backgroundColor: birthday.color }}
+                          aria-hidden
+                        />
+                        <div>
+                          <b className="font-bold">{birthday.name}</b>
+                          <span className="ml-2 font-mono text-xs text-[var(--muted)]">
+                            {birthday.color}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="font-mono">{info.mmdd}</td>
+                    <td>
+                      <AdminBadge tone={info.diff === 0 ? "pink" : "mint"}>{info.label}</AdminBadge>
+                    </td>
+                    <td>
+                      <AdminRowActions
+                        onEdit={() => openModal(birthday)}
+                        onDelete={() => {
+                          setDeleteError(null);
+                          setDeleteTarget({ ids: [birthday.id], name: birthday.name });
+                        }}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </AdminPanel>
+      <AdminPager page={list.page} totalPages={list.totalPages} onPageChange={list.setPage} />
 
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[var(--ink)]">
-                {currentBirthday ? "생일 정보 수정" : "생일 정보 추가"}
-              </h2>
-              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-                <X size={24} />
-              </button>
+      <AdminFormModal
+        open={isModalOpen}
+        title={currentBirthday ? "생일 수정" : "생일 등록"}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit}>
+          <AdminField label="캐릭터명">
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="admin-input"
+              placeholder="캐릭터 이름"
+              required
+            />
+          </AdminField>
+          <AdminField label="생일 (출시일)">
+            <input
+              type="date"
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              className="admin-input"
+              required
+            />
+          </AdminField>
+          <AdminField label="캐릭터 컬러" hint="예: #39C5BB">
+            <div className="flex gap-2.5">
+              <input
+                type="color"
+                value={formData.color}
+                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                aria-label="컬러 선택"
+                className="h-10 w-12 flex-none cursor-pointer rounded-[10px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-1"
+              />
+              <input
+                type="text"
+                value={formData.color}
+                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                className="admin-input font-mono"
+                placeholder="#000000"
+                required
+              />
             </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  이름
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="캐릭터 이름"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  생일 (출시일)
-                </label>
-                <input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  대표 색상
-                </label>
-                <div className="flex gap-3">
-                  <input
-                    type="color"
-                    value={formData.color}
-                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="h-12 w-12 rounded-lg border-0 bg-transparent p-0 cursor-pointer"
-                  />
-                  <input
-                    type="text"
-                    value={formData.color}
-                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                    className="flex-1 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all font-mono"
-                    placeholder="#000000"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
-                >
-                  {loading ? "저장 중..." : "저장"}
-                </button>
-              </div>
-            </form>
+          </AdminField>
+          <AdminError error={formError} />
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={closeModal} className="admin-btn">
+              취소
+            </button>
+            <button type="submit" disabled={loading} className="admin-btn admin-btn-primary">
+              {loading ? "저장 중..." : "저장"}
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </AdminFormModal>
+
+      <AdminConfirmModal
+        open={deleteTarget !== null}
+        title="생일 삭제"
+        targetName={deleteTarget?.name}
+        loading={deleting}
+        error={deleteError}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

@@ -285,3 +285,49 @@
     }
   }
 }
+
+@layer components {
+  /* 어드민 공통 (목업 이식, 테두리 1.5px) */
+  .admin-btn {
+    @apply inline-flex shrink-0 whitespace-nowrap min-h-10 items-center gap-[7px] rounded-[10px] border-[1.5px] border-[var(--line)] bg-[var(--card)] px-4 text-sm font-bold text-[var(--ink)] transition-colors hover:border-[var(--border-hover)] disabled:opacity-50;
+  }
+  .admin-btn-primary {
+    @apply border-miku-400 bg-miku-400 text-miku-ink hover:border-miku-500 hover:bg-miku-500;
+  }
+  .admin-btn-danger {
+    @apply border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700 dark:border-red-500 dark:bg-red-500 dark:text-red-950;
+  }
+  .admin-small-btn {
+    @apply min-h-9 shrink-0 whitespace-nowrap rounded-lg border-[1.5px] border-[var(--line)] bg-[var(--card)] px-[11px] text-[13px] font-semibold text-[var(--ink)] transition-colors hover:border-miku-400 hover:text-[var(--accent)];
+  }
+  .admin-small-btn-danger:hover {
+    @apply border-red-500 text-red-700 dark:text-red-400;
+  }
+  .admin-input {
+    @apply h-10 w-full rounded-[10px] border-[1.5px] border-[var(--line)] bg-[var(--card)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-miku-400 focus:outline-none;
+  }
+  textarea.admin-input {
+    @apply h-auto px-[13px] py-[11px] leading-[1.55];
+  }
+  select.admin-input {
+    @apply h-[42px];
+  }
+  .admin-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .admin-table thead th {
+    @apply whitespace-nowrap border-b-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left text-xs font-bold tracking-[0.04em] text-[var(--muted)];
+  }
+  .admin-table tbody td {
+    @apply border-b border-[var(--line)] px-4 py-[13px] align-middle text-[var(--ink)];
+  }
+  .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .admin-table tbody tr:hover {
+    background: var(--hover-surface);
+  }
+  .admin-table tbody tr[data-selected="true"] {
+    background: var(--mint-chip);
+  }
+}

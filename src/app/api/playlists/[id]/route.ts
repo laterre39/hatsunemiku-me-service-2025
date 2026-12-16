@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { normalizeYouTubePlaylistId } from "@/lib/validation";
 
 // 플레이리스트 수정
 export async function PATCH(
@@ -30,10 +31,21 @@ export async function PATCH(
       }
     }
 
+    // 유튜브 항목은 URL/쿼리 꼬리가 붙은 ID를 정규화해 저장한다.
+    // 기존 스포티파이 항목은 값을 그대로 유지한다.
+    let normalizedId = playlistId;
+    if (platform === "youtube") {
+      const parsed = normalizeYouTubePlaylistId(playlistId);
+      if (!parsed) {
+        return NextResponse.json({ message: "Invalid YouTube playlist ID" }, { status: 400 });
+      }
+      normalizedId = parsed;
+    }
+
     const updatedPlaylist = await prisma.vocaPlaylist.update({
       where: { id: Number(id) },
       data: {
-        playlist_id: playlistId,
+        playlist_id: normalizedId,
         platform,
         name,
         description,
@@ -43,6 +55,7 @@ export async function PATCH(
     });
 
     revalidateTag("voca-playlists");
+    revalidateTag("playlist-tracks");
     revalidatePath("/playlists");
 
     return NextResponse.json(updatedPlaylist);
@@ -70,6 +83,7 @@ export async function DELETE(
     });
 
     revalidateTag("voca-playlists");
+    revalidateTag("playlist-tracks");
     revalidatePath("/playlists");
 
     return NextResponse.json({ message: "Playlist deleted successfully" });

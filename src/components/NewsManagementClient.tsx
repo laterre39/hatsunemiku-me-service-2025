@@ -1,9 +1,24 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X, ExternalLink } from "lucide-react";
-import Pagination from "./Pagination";
+import { ExternalLink } from "lucide-react";
+import {
+  AdminBadge,
+  AdminConfirmModal,
+  AdminEmpty,
+  AdminError,
+  AdminField,
+  AdminFormModal,
+  AdminPageHead,
+  AdminSelectAllCheckbox,
+  AdminPager,
+  AdminPanel,
+  AdminRowActions,
+  AdminToolbar,
+  adminErrorMessage,
+  useAdminList,
+} from "@/components/admin/AdminUI";
 
 interface VocaNews {
   id: number;
@@ -14,22 +29,27 @@ interface VocaNews {
   title_kr: string;
 }
 
-interface NewsManagementClientProps {
-  initialNews: VocaNews[];
+const checkboxClass = "h-[18px] w-[18px] cursor-pointer";
+
+const CATEGORIES = [
+  { value: "hatsuneMiku", label: "하츠네 미쿠" },
+  { value: "vocaloid", label: "보컬로이드" },
+] as const;
+
+function categoryLabel(category: string): string {
+  return CATEGORIES.find((c) => c.value === category)?.label ?? category;
 }
 
-const ITEMS_PER_PAGE = 10;
-
-export default function NewsManagementClient({ initialNews }: NewsManagementClientProps) {
+export default function NewsManagementClient({
+  initialNews,
+}: {
+  initialNews: VocaNews[];
+}) {
+  const router = useRouter();
   const [newsList, setNewsList] = useState(initialNews);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentNews, setCurrentNews] = useState<VocaNews | null>(null);
-  
-  // 탭 및 페이지네이션 상태
-  const [activeTab, setActiveTab] = useState<'hatsuneMiku' | 'vocaloid'>('hatsuneMiku');
-  const [currentPage, setCurrentPage] = useState(1);
-
   const [formData, setFormData] = useState({
     category: "hatsuneMiku",
     date: "",
@@ -37,78 +57,74 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
     title_jp: "",
     title_kr: "",
   });
-  
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    ids: number[];
+    name: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     setNewsList(initialNews);
   }, [initialNews]);
 
-  // 필터링된 뉴스 목록
-  const filteredNews = useMemo(() => {
-    return newsList.filter(news => news.category === activeTab);
-  }, [newsList, activeTab]);
+  const list = useAdminList(
+    newsList,
+    (news) =>
+      `${news.title_kr} ${news.title_jp} ${news.url} ${categoryLabel(news.category)}`,
+    (news, filter) => filter === "전체" || news.category === filter,
+  );
 
-  // 페이지네이션된 뉴스 목록
-  const paginatedNews = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredNews.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredNews, currentPage]);
+  const isAllSelected =
+    list.pageRows.length > 0 &&
+    list.pageRows.every((news) => selectedIds.has(news.id));
 
-  const totalPages = Math.ceil(filteredNews.length / ITEMS_PER_PAGE);
+  const isSomeSelected =
+    list.pageRows.some((news) => selectedIds.has(news.id)) && !isAllSelected;
 
-  // 탭 변경 시 페이지 초기화 및 선택 초기화
-  const handleTabChange = (tab: 'hatsuneMiku' | 'vocaloid') => {
-    setActiveTab(tab);
-    setCurrentPage(1);
-    setSelectedIds(new Set());
-  };
-
-  const isAllSelected = useMemo(() => paginatedNews.length > 0 && paginatedNews.every(n => selectedIds.has(n.id)), [selectedIds, paginatedNews]);
-
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      const newSelectedIds = new Set(selectedIds);
-      paginatedNews.forEach(n => newSelectedIds.add(n.id));
-      setSelectedIds(newSelectedIds);
-    } else {
-      const newSelectedIds = new Set(selectedIds);
-      paginatedNews.forEach(n => newSelectedIds.delete(n.id));
-      setSelectedIds(newSelectedIds);
-    }
+  const handleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      list.pageRows.forEach((news) =>
+        checked ? next.add(news.id) : next.delete(news.id),
+      );
+      return next;
+    });
   };
 
   const handleSelectOne = (id: number) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(id)) {
-      newSelectedIds.delete(id);
-    } else {
-      newSelectedIds.add(id);
-    }
-    setSelectedIds(newSelectedIds);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const openModal = (news?: VocaNews) => {
-    if (news) {
-      setCurrentNews(news);
-      setFormData({
-        category: news.category,
-        date: new Date(news.date).toISOString().split('T')[0],
-        url: news.url,
-        title_jp: news.title_jp,
-        title_kr: news.title_kr,
-      });
-    } else {
-      setCurrentNews(null);
-      setFormData({
-        category: activeTab, // 현재 탭의 카테고리로 기본 설정
-        date: new Date().toISOString().split('T')[0],
-        url: "",
-        title_jp: "",
-        title_kr: "",
-      });
-    }
+    setCurrentNews(news ?? null);
+    setFormData(
+      news
+        ? {
+            category: news.category,
+            date: new Date(news.date).toISOString().split("T")[0],
+            url: news.url,
+            title_jp: news.title_jp,
+            title_kr: news.title_kr,
+          }
+        : {
+            // 카테고리 필터가 걸려 있으면 그 카테고리로 기본 설정
+            category:
+              list.filter === "전체" ? "hatsuneMiku" : list.filter,
+            date: new Date().toISOString().split("T")[0],
+            url: "",
+            title_jp: "",
+            title_kr: "",
+          },
+    );
+    setFormError(null);
     setIsModalOpen(true);
   };
 
@@ -122,315 +138,306 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
       title_jp: "",
       title_kr: "",
     });
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-
+    setFormError(null);
     try {
-      const url = currentNews ? `/api/news/${currentNews.id}` : "/api/news";
-      const method = currentNews ? "PATCH" : "POST";
-
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) throw new Error("Failed to save news");
-      
+      const response = await fetch(
+        currentNews ? `/api/news/${currentNews.id}` : "/api/news",
+        {
+          method: currentNews ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        },
+      );
+      if (!response.ok) {
+        setFormError(
+          await adminErrorMessage(response, "저장에 실패했습니다."),
+        );
+        return;
+      }
+      const saved = (await response.json()) as VocaNews;
+      setNewsList((prev) =>
+        currentNews
+          ? prev.map((news) => (news.id === saved.id ? saved : news))
+          : [saved, ...prev],
+      );
       closeModal();
       router.refresh();
-    } catch (error) {
-      console.error(error);
-      alert("저장에 실패했습니다.");
+    } catch {
+      setFormError("저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteMany = async () => {
-    if (selectedIds.size === 0) return;
-    if (!confirm(`${selectedIds.size}개의 항목을 정말로 삭제하시겠습니까?`)) return;
-    if (loading) return;
-    setLoading(true);
-
+  const handleDelete = async () => {
+    if (!deleteTarget || deleteLoading) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
     try {
-      const response = await fetch(`/api/news`, {
+      const response = await fetch("/api/news", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: Array.from(selectedIds) }),
+        body: JSON.stringify({ ids: deleteTarget.ids }),
       });
-
-      if (!response.ok) throw new Error("Failed to delete news");
-
-      setSelectedIds(new Set());
+      if (!response.ok) {
+        setDeleteError(
+          await adminErrorMessage(response, "삭제에 실패했습니다."),
+        );
+        return;
+      }
+      const removed = new Set(deleteTarget.ids);
+      setNewsList((prev) => prev.filter((news) => !removed.has(news.id)));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        removed.forEach((id) => next.delete(id));
+        return next;
+      });
+      setDeleteTarget(null);
       router.refresh();
-    } catch (error) {
-      console.error(error);
-      alert("삭제에 실패했습니다.");
+    } catch {
+      setDeleteError("삭제에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
-      setLoading(false);
+      setDeleteLoading(false);
     }
   };
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row justify-between items-end md:items-center mb-4 gap-4">
-        {/* 탭 메뉴 (좌측 하단 배치 -> 테이블 바로 위) */}
-        <div className="flex gap-1 bg-[var(--surface)] p-1 rounded-lg">
-          <button
-            onClick={() => handleTabChange('hatsuneMiku')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-              activeTab === 'hatsuneMiku' 
-                ? 'bg-miku-400 text-miku-ink'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
-            }`}
-          >
-            하츠네 미쿠
-          </button>
-          <button
-            onClick={() => handleTabChange('vocaloid')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-              activeTab === 'vocaloid' 
-                ? 'bg-miku-400 text-miku-ink'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
-            }`}
-          >
-            보컬로이드
-          </button>
-        </div>
-
-        {/* 버튼 그룹 (우측) */}
-        <div className="flex items-center gap-3">
-          {selectedIds.size > 0 && (
-            <button
-              onClick={handleDeleteMany}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
-            >
-              <Trash2 size={16} />
-              {isAllSelected ? '모두 제거' : '선택 삭제'}
-            </button>
-          )}
-          <button
-            onClick={() => openModal()}
-            className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
-          >
-            <Plus size={20} />
-            뉴스 추가
-          </button>
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
-        <table className="min-w-full divide-y divide-[var(--line)] text-center">
-          <thead className="bg-[var(--surface)]">
-            <tr>
-              <th scope="col" className="px-4 py-3 w-20 align-middle text-center">
-                <div className="flex flex-col items-center justify-center gap-1">
-                  <input
-                    type="checkbox"
+      <AdminPageHead
+        title="뉴스"
+        description="수집된 뉴스를 카테고리별로 관리합니다."
+        addLabel="뉴스 등록"
+        onAdd={() => openModal()}
+      />
+      <AdminToolbar
+        query={list.query}
+        onQueryChange={list.setQuery}
+        placeholder="제목 검색"
+        filters={[
+          { value: "전체", label: "전체" },
+          ...CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+        ]}
+        filter={list.filter}
+        onFilterChange={list.setFilter}
+        total={list.filtered.length}
+        selectedCount={selectedIds.size}
+        onDeleteSelected={() => {
+          setDeleteError(null);
+          setDeleteTarget({
+            ids: Array.from(selectedIds),
+            name: `선택한 ${selectedIds.size}개 항목`,
+          });
+        }}
+      />
+      <AdminPanel>
+        {list.pageRows.length === 0 ? (
+          <AdminEmpty message="표시할 뉴스가 없습니다" />
+        ) : (
+          <table className="admin-table min-w-[760px]">
+            <thead>
+              <tr>
+                <th className="w-12">
+                  <AdminSelectAllCheckbox
                     checked={isAllSelected}
+                    indeterminate={isSomeSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                    ariaLabel="현재 페이지 전체 선택"
+                    className={checkboxClass}
                   />
-                  <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-32">
-                날짜
-              </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)]">
-                제목
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                링크
-              </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
-                수정
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--line)]">
-            {paginatedNews.map((news) => (
-              <tr 
-                key={news.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(news.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'}`}
-              >
-                <td className="px-4 py-4 text-center">
-                  <div className="flex justify-center">
+                </th>
+                <th className="w-32">날짜</th>
+                <th className="w-32">카테고리</th>
+                <th>제목</th>
+                <th className="w-20">링크</th>
+                <th className="w-32 text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.pageRows.map((news) => (
+                <tr
+                  key={news.id}
+                  data-selected={selectedIds.has(news.id) || undefined}
+                >
+                  <td>
                     <input
                       type="checkbox"
                       checked={selectedIds.has(news.id)}
                       onChange={() => handleSelectOne(news.id)}
-                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
+                      aria-label={`${news.title_kr || news.title_jp} 선택`}
+                      className={checkboxClass}
+                      style={{ accentColor: "var(--accent)" }}
                     />
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-left text-sm text-[var(--ink)] whitespace-nowrap">
-                  {new Date(news.date).toLocaleDateString()}
-                </td>
-                <td className="px-6 py-4 text-left">
-                  <span className="text-sm font-medium text-[var(--ink)] line-clamp-2">
-                    {news.title_kr || news.title_jp}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <a
-                    href={news.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-lg bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)] transition-colors"
-                  >
-                    <ExternalLink size={16} />
-                  </a>
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => openModal(news)}
-                    className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
-                    title="수정"
-                  >
-                    <Edit size={18} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  </td>
+                  <td className="whitespace-nowrap font-mono text-[13px]">
+                    {news.date.slice(0, 10).replaceAll("-", ".")}
+                  </td>
+                  <td>
+                    <AdminBadge
+                      tone={news.category === "hatsuneMiku" ? "mint" : "neutral"}
+                    >
+                      {categoryLabel(news.category)}
+                    </AdminBadge>
+                  </td>
+                  <td>
+                    <span className="line-clamp-2 font-medium">
+                      {news.title_kr || news.title_jp}
+                    </span>
+                    {news.title_kr && news.title_kr !== news.title_jp && (
+                      <span className="mt-0.5 line-clamp-1 text-xs text-[var(--muted)]">
+                        {news.title_jp}
+                      </span>
+                    )}
+                  </td>
+                  <td>
+                    <a
+                      href={news.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="원문 열기"
+                      className="admin-small-btn inline-flex items-center"
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden />
+                    </a>
+                  </td>
+                  <td>
+                    <AdminRowActions
+                      onEdit={() => openModal(news)}
+                      onDelete={() => {
+                        setDeleteError(null);
+                        setDeleteTarget({
+                          ids: [news.id],
+                          name: news.title_kr || news.title_jp,
+                        });
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </AdminPanel>
+      <AdminPager
+        page={list.page}
+        totalPages={list.totalPages}
+        onPageChange={list.setPage}
+      />
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="mt-8">
-          <Pagination 
-            currentPage={currentPage} 
-            totalPages={totalPages} 
-            onPageChange={setCurrentPage} 
-          />
-        </div>
-      )}
-
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[var(--ink)]">
-                {currentNews ? "뉴스 수정" : "뉴스 추가"}
-              </h2>
-              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-                <X size={24} />
-              </button>
+      <AdminFormModal
+        open={isModalOpen}
+        title={currentNews ? "뉴스 수정" : "뉴스 등록"}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit}>
+          <AdminField label="카테고리">
+            <div className="flex gap-2">
+              {CATEGORIES.map((category) => (
+                <label
+                  key={category.value}
+                  className={`flex flex-1 cursor-pointer items-center justify-center rounded-[11px] border-[1.5px] p-3 text-sm font-semibold transition-colors ${
+                    formData.category === category.value
+                      ? "border-miku-400 bg-[var(--mint-chip)] text-[var(--ink)]"
+                      : "border-[var(--line)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="category"
+                    value={category.value}
+                    checked={formData.category === category.value}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                    className="hidden"
+                  />
+                  {category.label}
+                </label>
+              ))}
             </div>
+          </AdminField>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  카테고리
-                </label>
-                <div className="flex gap-4">
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-[1.5px] cursor-pointer transition-all ${formData.category === 'hatsuneMiku' ? 'border-teal-500 bg-teal-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
-                    <input
-                      type="radio"
-                      name="category"
-                      value="hatsuneMiku"
-                      checked={formData.category === 'hatsuneMiku'}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="hidden"
-                    />
-                    <span>하츠네 미쿠</span>
-                  </label>
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border-[1.5px] cursor-pointer transition-all ${formData.category === 'vocaloid' ? 'border-blue-500 bg-blue-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
-                    <input
-                      type="radio"
-                      name="category"
-                      value="vocaloid"
-                      checked={formData.category === 'vocaloid'}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="hidden"
-                    />
-                    <span>보컬로이드</span>
-                  </label>
-                </div>
-              </div>
+          <AdminField label="날짜">
+            <input
+              type="date"
+              value={formData.date}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
+              className="admin-input"
+              required
+            />
+          </AdminField>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  날짜
-                </label>
-                <input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  required
-                />
-              </div>
+          <AdminField label="URL">
+            <input
+              type="url"
+              value={formData.url}
+              onChange={(e) =>
+                setFormData({ ...formData, url: e.target.value })
+              }
+              className="admin-input"
+              placeholder="https://example.com"
+              required
+            />
+          </AdminField>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  URL
-                </label>
-                <input
-                  type="url"
-                  value={formData.url}
-                  onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  placeholder="https://example.com"
-                  required
-                />
-              </div>
+          <AdminField label="제목 (일본어)">
+            <textarea
+              value={formData.title_jp}
+              onChange={(e) =>
+                setFormData({ ...formData, title_jp: e.target.value })
+              }
+              className="admin-input"
+              rows={2}
+              placeholder="뉴스 원문 제목"
+              required
+            />
+          </AdminField>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  제목 (일본어)
-                </label>
-                <textarea
-                  value={formData.title_jp}
-                  onChange={(e) => setFormData({ ...formData, title_jp: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  rows={2}
-                  placeholder="뉴스 원문 제목"
-                  required
-                />
-              </div>
+          <AdminField label="제목 (한국어)" hint="(선택)">
+            <textarea
+              value={formData.title_kr}
+              onChange={(e) =>
+                setFormData({ ...formData, title_kr: e.target.value })
+              }
+              className="admin-input"
+              rows={2}
+              placeholder="뉴스 번역 제목"
+            />
+          </AdminField>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
-                  제목 (한국어) - 선택
-                </label>
-                <textarea
-                  value={formData.title_kr}
-                  onChange={(e) => setFormData({ ...formData, title_kr: e.target.value })}
-                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
-                  rows={2}
-                  placeholder="뉴스 번역 제목"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
-                >
-                  {loading ? "저장 중..." : "저장"}
-                </button>
-              </div>
-            </form>
+          <AdminError error={formError} />
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={closeModal} className="admin-btn">
+              취소
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="admin-btn admin-btn-primary"
+            >
+              {loading ? "저장 중..." : "저장"}
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </AdminFormModal>
+
+      <AdminConfirmModal
+        open={deleteTarget !== null}
+        title="뉴스 삭제"
+        targetName={deleteTarget?.name}
+        loading={deleteLoading}
+        error={deleteError}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

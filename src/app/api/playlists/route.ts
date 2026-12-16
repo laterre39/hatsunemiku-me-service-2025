@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
-import { isValidIds } from "@/lib/validation";
+import { isValidIds, normalizeYouTubePlaylistId } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -51,9 +51,14 @@ export async function POST(request: NextRequest) {
     });
     const nextOrder = (lastPlaylist?.order ?? 0) + 1;
 
+    const normalizedId = normalizeYouTubePlaylistId(playlistId);
+    if (!normalizedId) {
+      return NextResponse.json({ message: "Invalid YouTube playlist ID" }, { status: 400 });
+    }
+
     const newPlaylist = await prisma.vocaPlaylist.create({
       data: {
-        playlist_id: playlistId,
+        playlist_id: normalizedId,
         platform,
         name,
         description,
@@ -64,6 +69,7 @@ export async function POST(request: NextRequest) {
     });
 
     revalidateTag("voca-playlists");
+    revalidateTag("playlist-tracks");
     revalidatePath("/playlists");
 
     return NextResponse.json(newPlaylist);
@@ -99,6 +105,7 @@ export async function PATCH(request: NextRequest) {
     );
 
     revalidateTag("voca-playlists");
+    revalidateTag("playlist-tracks");
     revalidatePath("/playlists");
 
     return NextResponse.json({ message: "Order updated successfully" });
@@ -130,6 +137,7 @@ export async function DELETE(request: NextRequest) {
     });
 
     revalidateTag("voca-playlists");
+    revalidateTag("playlist-tracks");
     revalidatePath("/playlists");
 
     return NextResponse.json({ message: "Playlists deleted successfully" });
