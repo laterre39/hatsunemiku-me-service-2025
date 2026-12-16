@@ -85,7 +85,7 @@ export function SongCard({ song }: SongCardProps) {
                 rel="noopener noreferrer"
                 title={link.name}
                 aria-label={`${link.name}에서 듣기 (새 창)`}
-                className={`relative flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-[var(--surface)] focus-visible:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${link.hoverClassName}`}
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-[var(--surface)] focus-visible:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${link.hoverClassName}`}
               >
                 {link.icon}
               </a>

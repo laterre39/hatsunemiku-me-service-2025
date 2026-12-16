@@ -133,19 +133,31 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // 썸네일 프리로드: 전환 중 이미지 디코딩이 겹치지 않게 미리 받아 둔다.
+  // 썸네일 프리로드: 현재 곡과 양옆 곡만 미리 받아 초기 로딩을 가볍게 한다.
+  // 전환할 때마다 다음 인접 곡이 새로 프리로드된다.
   useEffect(() => {
-    shuffledPicks.forEach((pick) => {
+    const count = shuffledPicks.length;
+    if (count === 0) return;
+    [-1, 0, 1].forEach((offset) => {
+      const pick = shuffledPicks[(activeIndex + offset + count) % count];
       const img = new Image();
       img.src = `https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`;
     });
-  }, [shuffledPicks]);
+  }, [shuffledPicks, activeIndex]);
 
   // 곡 제목·아티스트는 YouTube oEmbed로 조회한다 (실패 시 코멘트만 표시).
+  // 처음부터 10곡 전부 요청하지 않고 현재 곡과 양옆 곡만 조회한다.
+  const requestedMetaRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     let cancelled = false;
-    shuffledPicks.forEach((pick) => {
-      if (metaMap[pick.videoId]) return;
+    const count = shuffledPicks.length;
+    if (count === 0) return;
+    const targets = [-1, 0, 1].map(
+      (offset) => shuffledPicks[(activeIndex + offset + count) % count],
+    );
+    targets.forEach((pick) => {
+      if (requestedMetaRef.current.has(pick.videoId)) return;
+      requestedMetaRef.current.add(pick.videoId);
       fetch(
         `https://www.youtube.com/oembed?url=${encodeURIComponent(
           `https://www.youtube.com/watch?v=${pick.videoId}`,
@@ -164,9 +176,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     return () => {
       cancelled = true;
     };
-    // metaMap은 캐시 확인용이라 의존성에서 제외한다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shuffledPicks]);
+  }, [shuffledPicks, activeIndex]);
 
   // 자동 전환: 마운트 즉시 시작하는 단일 rAF 클록.
   // 이전 구현은 slideChangeTransitionEnd를 기다리는 게이트가 있었는데,
@@ -306,7 +316,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           {shuffledPicks.map((pick, i) => (
             <button key={pick.id} type="button" aria-label={`${i + 1}번째 추천곡으로 이동`}
               onClick={() => { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); }}
-              className="group flex-1 py-2.5 -my-2.5">
+              className="group -my-[18px] flex-1 py-[18px]">
               <span className="block h-1 overflow-hidden rounded-full bg-neutral-300/70 transition-colors group-hover:bg-neutral-300 dark:bg-[#2c2c2c] dark:group-hover:bg-[#3a3a3a]">
                 <span ref={(el) => { fillRefs.current[i] = el; }}
                   className="block h-full w-full origin-left rounded-full bg-[#39C5BB] will-change-transform"
@@ -352,7 +362,14 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                       src={`https://i.ytimg.com/vi/${pick.videoId}/maxresdefault.jpg`}
                       onError={(e) => { const img = e.currentTarget; if (!img.src.includes('hqdefault')) img.src = `https://i.ytimg.com/vi/${pick.videoId}/hqdefault.jpg`; }}
                       alt=""
-                      loading="eager"
+                      loading={
+                        Math.min(
+                          Math.abs(i - activeIndex),
+                          shuffledPicks.length - Math.abs(i - activeIndex),
+                        ) <= 1
+                          ? 'eager'
+                          : 'lazy'
+                      }
                       decoding="async"
                       draggable={false}
                       className="absolute inset-0 h-full w-full object-cover"

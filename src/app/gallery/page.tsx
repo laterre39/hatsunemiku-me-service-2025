@@ -10,15 +10,20 @@ import { PageHeader } from '@/components/PageHeader';
 const PAGE_SIZE = 12;
 
 /**
- * 갤러리 데이터는 정적 배열(galleryItems) 전체 로드 방식이며 치수 필드가 없다.
- * 그래서 표시 전에 naturalWidth/naturalHeight를 미리 읽어 비율을 확보한 뒤
+ * 갤러리 데이터는 정적 배열(galleryItems) 전체 로드 방식이다.
+ * 치수가 데이터에 있어 원본을 미리 받지 않고 비율을 확보한 뒤
  * 가장 짧은 열에 배치한다. append 시 기존 항목 위치가 바뀌지 않는다.
+ * (예전에는 비율을 읽으려고 원본을 프리로드해 next/image와 이중 다운로드였다.)
  */
 function preloadRatios(items: GalleryItem[]): Promise<Record<number, number>> {
   return Promise.all(
     items.map(
       (item) =>
         new Promise<[number, number]>((resolve) => {
+          if (item.width > 0 && item.height > 0) {
+            resolve([item.id, item.width / item.height]);
+            return;
+          }
           const img = new window.Image();
           img.onload = () =>
             resolve([item.id, img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1]);
@@ -301,8 +306,8 @@ export default function GalleryPage() {
                 <Image
                   src={selectedItem.imageUrl}
                   alt={selectedItem.title}
-                  width={1000}
-                  height={1000}
+                  width={selectedItem.width}
+                  height={selectedItem.height}
                   className="h-auto max-h-[60vh] w-full rounded-xl object-contain"
                 />
               </div>
@@ -315,7 +320,7 @@ export default function GalleryPage() {
                   href={selectedItem.artistUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-neutral-100 px-3 py-1.5 text-sm font-semibold text-neutral-700 transition-colors hover:text-miku-600 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:text-miku-400"
+                  className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-neutral-100 px-3 py-1.5 text-sm font-semibold text-neutral-700 transition-colors hover:text-miku-600 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:text-miku-400"
                 >
                   <User size={16} aria-hidden />
                   <span>{selectedItem.artist}</span>

@@ -99,7 +99,7 @@ export function Header() {
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={isMenuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-neutral-300 text-neutral-700 transition-colors hover:border-[#39C5BB] hover:text-[#0b6e66] dark:border-[#3a3a3a] dark:text-neutral-200 dark:hover:text-[#39C5BB] md:hidden"
           >
             {isMenuOpen ? (
               <X className="h-5 w-5" aria-hidden />

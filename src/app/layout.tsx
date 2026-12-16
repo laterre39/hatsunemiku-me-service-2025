@@ -3,7 +3,6 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import localFont from 'next/font/local'
-import { FlowbiteClient } from '@/components/FlowbiteClient';
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
@@ -97,7 +96,6 @@ export default async function RootLayout({
               <PageShell>{children}</PageShell>
             </main>
             <Footer birthdays={birthdays} sites={sites} />
-            <FlowbiteClient />
             <ScrollToTopButton />
             <Analytics />
           </div>

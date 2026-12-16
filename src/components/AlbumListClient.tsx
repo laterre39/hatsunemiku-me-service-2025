@@ -156,7 +156,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-[#39c5bb] hover:text-[#0b6e66] dark:hover:text-[#39c5bb]"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-[#39c5bb] hover:text-[#0b6e66] dark:hover:text-[#39c5bb]"
                       >
                         {link.description}
                         <ExternalLink size={13} aria-hidden />

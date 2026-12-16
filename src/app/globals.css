@@ -1,4 +1,3 @@
-@import "flowbite";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -126,17 +125,6 @@
     to { transform: translateX(-50%); }
   }
 
-  /* 파형 바 */
-  .waveform-bar {
-    transform-origin: center;
-    animation: waveform-pulse 1.6s ease-in-out infinite;
-  }
-
-  @keyframes waveform-pulse {
-    0%, 100% { transform: scaleY(0.45); }
-    50% { transform: scaleY(1); }
-  }
-
   /* 스크롤 진입 모션 */
   .reveal {
     opacity: 0;
@@ -156,8 +144,7 @@
       transition: none;
     }
 
-    .marquee-track,
-    .waveform-bar {
+    .marquee-track {
       animation: none;
     }
   }

@@ -9,8 +9,6 @@ import type { Song } from '@/types/song';
 
 interface SongListProps {
   song: Song;
-  /** 다크 밴드 위에서 사용할 때 */
-  onDark?: boolean;
   /** 메타 줄 오른쪽 영역 (음악 페이지의 플랫폼 버튼 등) */
   metaTrailing?: React.ReactNode;
 }
@@ -29,7 +27,7 @@ function formatPublishDate(value?: string): string | null {
  * 썸네일 아래 왼쪽 고정 너비 열에 큰 평면 순위 숫자(1위만 청록),
  * 오른쪽에 제목(최대 2줄) · 아티스트(감김, 잘림 없음) · 메타 한 줄.
  */
-export function SongList({ song, onDark = false, metaTrailing }: SongListProps) {
+export function SongList({ song, metaTrailing }: SongListProps) {
   const [imageUrl, setImageUrl] = useState(song.thumbnailUrl);
   const [imageError, setImageError] = useState(false);
 
@@ -50,18 +48,10 @@ export function SongList({ song, onDark = false, metaTrailing }: SongListProps) 
   const hasDuration =
     Boolean(song.duration) && song.duration !== 'N/A' && song.duration !== '0:00';
 
-  const titleColor = onDark
-    ? 'text-white'
-    : 'text-neutral-900 dark:text-neutral-50';
-  const mutedColor = onDark
-    ? 'text-teal-100/60'
-    : 'text-neutral-500 dark:text-neutral-400';
+  const titleColor = 'text-neutral-900 dark:text-neutral-50';
+  const mutedColor = 'text-neutral-500 dark:text-neutral-400';
   const rankColor =
-    song.rank === 1
-      ? onDark
-        ? 'text-miku-400'
-        : 'text-miku-600 dark:text-miku-400'
-      : titleColor;
+    song.rank === 1 ? 'text-miku-600 dark:text-miku-400' : titleColor;
 
   return (
     <article className="group flex h-full flex-col">
@@ -112,11 +102,7 @@ export function SongList({ song, onDark = false, metaTrailing }: SongListProps) 
           >
             {song.rank}
           </span>
-          <RankChange
-            rankChange={song.rankChange}
-            isNewEntry={song.isNewEntry}
-            onDark={onDark}
-          />
+          <RankChange rankChange={song.rankChange} isNewEntry={song.isNewEntry} />
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col">

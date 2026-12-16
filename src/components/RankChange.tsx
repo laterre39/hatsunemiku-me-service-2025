@@ -6,11 +6,9 @@
 export function RankChange({
   rankChange,
   isNewEntry = false,
-  onDark = false,
 }: {
   rankChange?: number | null;
   isNewEntry?: boolean;
-  onDark?: boolean;
 }) {
   if (isNewEntry) {
     return (
@@ -24,9 +22,7 @@ export function RankChange({
   if (rankChange === 0) {
     return (
       <span
-        className={`mt-1 block text-[11px] font-bold tabular-nums ${
-          onDark ? 'text-teal-100/50' : 'text-neutral-400 dark:text-neutral-500'
-        }`}
+        className="mt-1 block text-[11px] font-bold tabular-nums text-neutral-400 dark:text-neutral-500"
         aria-label="순위 유지"
       >
         –

@@ -116,10 +116,9 @@ export type RankingPeriod = 'recent' | 'all';
 interface VocaDbRankingProps {
   limit?: number;
   period?: RankingPeriod;
-  onDark?: boolean;
 }
 
-function RankingCard({ song, onDark }: { song: RankingSong; onDark: boolean }) {
+function RankingCard({ song }: { song: RankingSong }) {
   const [imageUrl, setImageUrl] = useState(song.thumbnailUrl);
   const [imageError, setImageError] = useState(false);
 
@@ -182,40 +181,32 @@ function RankingCard({ song, onDark }: { song: RankingSong; onDark: boolean }) {
         <div className="w-9 shrink-0 sm:w-11">
           <span
             aria-hidden
-            className={`block text-[32px] font-black leading-none tabular-nums sm:text-4xl ${
+            className="block text-[32px] font-black leading-none tabular-nums sm:text-4xl ${
               song.rank === 1
                 ? 'text-[#39C5BB]'
-                : onDark
-                  ? 'text-white'
-                  : 'text-neutral-900 dark:text-neutral-50'
-            }`}
+                : 'text-neutral-900 dark:text-neutral-50'
+            }"
           >
             {song.rank}
           </span>
-          <RankChange rankChange={song.rankChange} isNewEntry={song.isNewEntry} onDark={onDark} />
+          <RankChange rankChange={song.rankChange} isNewEntry={song.isNewEntry} />
         </div>
         <div className="min-w-0 flex-1">
           <h3
-            className={`line-clamp-2 break-words text-sm font-bold leading-snug sm:text-[15px] ${
-              onDark ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'
-            }`}
+            className="line-clamp-2 break-words text-sm font-bold leading-snug text-neutral-900 dark:text-neutral-50 sm:text-[15px]"
             title={song.title}
           >
             {song.title}
           </h3>
           <p
-            className={`mt-1 break-words text-[13px] leading-snug ${
-              onDark ? 'text-teal-100/70' : 'text-neutral-500 dark:text-neutral-400'
-            }`}
+            className="mt-1 break-words text-[13px] leading-snug text-neutral-500 dark:text-neutral-400"
             title={song.artistLine}
           >
             {song.artistLine}
           </p>
           {publishDate && (
             <p
-              className={`mt-1 text-xs tabular-nums ${
-                onDark ? 'text-teal-100/50' : 'text-neutral-400 dark:text-neutral-500'
-              }`}
+              className="mt-1 text-xs tabular-nums text-neutral-400 dark:text-neutral-500"
             >
               {publishDate}
             </p>
@@ -226,11 +217,7 @@ function RankingCard({ song, onDark }: { song: RankingSong; onDark: boolean }) {
   );
 }
 
-export function VocaDbRanking({
-  limit = 8,
-  period = 'recent',
-  onDark = false,
-}: VocaDbRankingProps) {
+export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingProps) {
   const [songs, setSongs] = useState<RankingSong[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -264,26 +251,18 @@ export function VocaDbRanking({
         {Array.from({ length: limit }).map((_, i) => (
           <div key={i} aria-hidden>
             <div
-              className={`aspect-video w-full animate-pulse rounded-xl ${
-                onDark ? 'bg-white/10' : 'bg-neutral-200 dark:bg-[#1c1c1c]'
-              }`}
+              className="aspect-video w-full animate-pulse rounded-xl bg-neutral-200 dark:bg-[#1c1c1c]"
             />
             <div className="flex gap-3 pt-3">
               <div
-                className={`h-9 w-9 shrink-0 animate-pulse sm:w-11 ${
-                  onDark ? 'bg-white/10' : 'bg-neutral-200 dark:bg-[#1c1c1c]'
-                }`}
+                className="h-9 w-9 shrink-0 animate-pulse sm:w-11 bg-neutral-200 dark:bg-[#1c1c1c]"
               />
               <div className="min-w-0 flex-1">
                 <div
-                  className={`h-4 w-4/5 animate-pulse ${
-                    onDark ? 'bg-white/10' : 'bg-neutral-200 dark:bg-[#1c1c1c]'
-                  }`}
+                  className="h-4 w-4/5 animate-pulse bg-neutral-200 dark:bg-[#1c1c1c]"
                 />
                 <div
-                  className={`mt-1.5 h-3.5 w-1/2 animate-pulse ${
-                    onDark ? 'bg-white/10' : 'bg-neutral-200 dark:bg-[#1c1c1c]'
-                  }`}
+                  className="mt-1.5 h-3.5 w-1/2 animate-pulse bg-neutral-200 dark:bg-[#1c1c1c]"
                 />
               </div>
             </div>
@@ -296,18 +275,12 @@ export function VocaDbRanking({
   if (error) {
     return (
       <div
-        className={`flex min-h-[200px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed px-4 py-10 text-center ${
-          onDark
-            ? 'border-white/25 text-teal-50'
-            : 'border-neutral-300 text-neutral-700 dark:border-[#3a3a3a] dark:text-neutral-200'
-        }`}
+        className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-10 text-center text-neutral-700 dark:border-[#3a3a3a] dark:text-neutral-200"
       >
         <TriangleAlert className="mb-2 h-7 w-7 text-[#FF7BAC]" aria-hidden />
         <p className="font-bold">랭킹을 불러오지 못했습니다</p>
         <p
-          className={`mt-1 text-sm ${
-            onDark ? 'text-teal-100/60' : 'text-neutral-500 dark:text-neutral-400'
-          }`}
+          className="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
         >
           VocaDB 응답이 지연되고 있어요. 잠시 후 다시 시도해주세요.
         </p>
@@ -325,11 +298,7 @@ export function VocaDbRanking({
   if (songs.length === 0) {
     return (
       <p
-        className={`rounded-2xl border-[1.5px] border-dashed px-4 py-16 text-center text-sm ${
-          onDark
-            ? 'border-white/25 text-teal-100/60'
-            : 'border-neutral-300 text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400'
-        }`}
+        className="rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[#3a3a3a] dark:text-neutral-400"
       >
         표시할 랭킹 곡이 없습니다.
       </p>
@@ -339,7 +308,7 @@ export function VocaDbRanking({
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
       {songs.map((song) => (
-        <RankingCard key={`${period}-${song.rank}`} song={song} onDark={onDark} />
+        <RankingCard key={`${period}-${song.rank}`} song={song} />
       ))}
     </div>
   );

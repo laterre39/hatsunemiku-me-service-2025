@@ -28,7 +28,7 @@ export function LanguageToggle({
           type="button"
           onClick={() => onChange(value)}
           aria-pressed={language === value}
-          className={`rounded-full px-1.5 py-1 text-[11px] font-extrabold tracking-wide transition-colors sm:px-2.5 ${
+          className={`relative rounded-full px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide transition-colors before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] sm:px-3 ${
             language === value
               ? 'bg-[#39C5BB] text-[#04211e]'
               : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'

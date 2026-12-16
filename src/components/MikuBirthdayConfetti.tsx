@@ -170,14 +170,14 @@ export function MikuBirthdayConfetti({
             ref={closeButtonRef}
             type="button"
             onClick={() => setShowBirthdayPopup(false)}
-            className="bg-miku-400 px-5 py-2.5 text-sm font-bold text-neutral-900 transition-colors hover:bg-miku-300"
+            className="min-h-11 bg-miku-400 px-5 py-2.5 text-sm font-bold text-neutral-900 transition-colors hover:bg-miku-300"
           >
             닫기
           </button>
           <button
             type="button"
             onClick={handleStopShowing}
-            className="border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-300 dark:hover:text-miku-400"
+            className="min-h-11 border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#3a3a3a] dark:text-neutral-300 dark:hover:text-miku-400"
           >
             오늘 하루 그만보기
           </button>
@@ -186,7 +186,7 @@ export function MikuBirthdayConfetti({
           type="button"
           onClick={() => setShowBirthdayPopup(false)}
           aria-label="생일 팝업 닫기"
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-white/10 dark:hover:text-neutral-200"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-white/10 dark:hover:text-neutral-200"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
