@@ -339,20 +339,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         >
           {shuffledPicks.map((pick, i) => (
             <SwiperSlide key={pick.id} className="!w-[80%] sm:!w-[84%] md:!w-[68%]">
-              {() =>
-                i === activeIndex && playingId === pick.id ? (
-                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]">
-                    <YouTube
-                      videoId={pick.videoId}
-                      opts={opts}
-                      iframeClassName="absolute inset-0 h-full w-full"
-                      onStateChange={onPlayerStateChange}
-                    />
-                  </div>
-                ) : (
+              {() => (
                   <button
                     type="button"
-                    onClick={() => { if (i !== activeIndex) { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
+                    onClick={() => { if (i !== activeIndexRef.current) { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
                     aria-label={i === activeIndex ? '추천 영상 재생' : `${i + 1}번째 추천곡으로 이동`}
 
                     className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${i === activeIndex ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
@@ -375,11 +365,23 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                       )}
                     </span>
                   </button>
-                )
-              }
+              )}
             </SwiperSlide>
           ))}
         </Swiper>
+        {/* 플레이어는 슬라이드 밖 오버레이로 띄운다. Swiper loop 복제 슬라이드는
+            React 상태 변경이 반영되지 않아 슬라이드 안에 iframe을 넣으면
+            중앙 복제본에서 재생이 시작되지 않는다. */}
+        {playingId !== null && currentPick && playingId === currentPick.id && (
+          <div className="absolute left-1/2 top-1/2 z-30 aspect-video w-[80%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)] sm:w-[84%] md:w-[68%]">
+            <YouTube
+              videoId={currentPick.videoId}
+              opts={opts}
+              iframeClassName="absolute inset-0 h-full w-full"
+              onStateChange={onPlayerStateChange}
+            />
+          </div>
+        )}
         {shuffledPicks.length > 1 && (
           <>
             {/* 중앙 슬라이드 폭(80%/84%/68%) 가장자리 안쪽 12px 지점에 배치해
