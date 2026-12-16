@@ -182,6 +182,6 @@ export const getVocaAlbums = unstable_cache(
     );
     return albums.filter((album): album is CuratedAlbum => album !== null);
   },
-  ['voca-albums-list'],
+  ['voca-albums-list-v2'],
   { revalidate: 21600, tags: ['voca-albums'] },
 );
