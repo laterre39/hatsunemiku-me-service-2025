@@ -331,15 +331,16 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           breakpoints={{ 768: { spaceBetween: 28 } }}
           loopAdditionalSlides={2}
           speed={reducedMotion ? 0 : 550}
-          slideToClickedSlide
+          preventClicks={false}
+          preventClicksPropagation={false}
           loop={shuffledPicks.length > 1}
           onSlideChange={onSlideChange}
           className="pick-coverflow"
         >
-          {shuffledPicks.map((pick) => (
+          {shuffledPicks.map((pick, i) => (
             <SwiperSlide key={pick.id} className="!w-[80%] sm:!w-[84%] md:!w-[68%]">
-              {({ isActive }) =>
-                isActive && playingId === pick.id ? (
+              {() =>
+                i === activeIndex && playingId === pick.id ? (
                   <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]">
                     <YouTube
                       videoId={pick.videoId}
@@ -351,10 +352,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => { if (!isActive) return; isPlayingRef.current = true; setPlayingId(pick.id); }}
-                    aria-label={isActive ? '추천 영상 재생' : undefined}
-                    tabIndex={isActive ? undefined : -1}
-                    className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${isActive ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
+                    onClick={() => { if (i !== activeIndex) { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
+                    aria-label={i === activeIndex ? '추천 영상 재생' : `${i + 1}번째 추천곡으로 이동`}
+
+                    className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${i === activeIndex ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-1 ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -367,7 +368,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
-                      {isActive ? (
+                      {i === activeIndex ? (
                         <PlayBadge size="lg" className="group-hover:scale-105" />
                       ) : (
                         <PlayBadge size="md" className="scale-[0.92] opacity-75 group-hover:scale-100 group-hover:opacity-100" />
