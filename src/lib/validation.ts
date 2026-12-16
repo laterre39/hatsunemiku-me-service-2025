@@ -27,6 +27,8 @@ export function isEmail(value: unknown): value is string {
 }
 
 /** 다중 삭제 ids 원소 타입 검증. 정수 PK와 문자열 PK(cuid) 모두 지원. */
+export function isValidIds(ids: unknown, kind: 'int'): ids is number[];
+export function isValidIds(ids: unknown, kind: 'string'): ids is string[];
 export function isValidIds(
   ids: unknown,
   kind: 'int' | 'string',
