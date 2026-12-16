@@ -103,7 +103,7 @@ export default async function Home() {
       </section>
 
       {/* 커뮤니티: 전체 너비 섹션 (이벤트와 분리) */}
-      <section className="border-t border-neutral-200 bg-[#f6f7f7] dark:border-[#2c2c2c] dark:bg-[#141414]">
+      <section className="border-t border-[#e4e8e8] bg-white dark:border-[#2c2c2c] dark:bg-[#0f0f0f]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader
@@ -117,7 +117,7 @@ export default async function Home() {
       </section>
 
       {/* 소개: 타이틀 → 일러스트 → 콘텐츠 */}
-      <section className="border-t border-[#e4e8e8] bg-[#f2f5f5] dark:border-[#2c2c2c] dark:bg-[#161616]">
+      <section className="bg-[#e9f7f5] dark:bg-[#0d2422]">
         <div className="site-container py-6 md:py-8">
           <Reveal>
             <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#0b6e66] dark:text-[#39C5BB]">
