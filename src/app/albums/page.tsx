@@ -6,10 +6,10 @@ import { getVocaAlbums } from '@/services/albumService';
 
 export const metadata: Metadata = {
   title: 'Albums',
-  description: '큐레이터가 고른 보컬로이드 앨범을 소개합니다.',
+  description: '엄선한 보컬로이드 앨범을 소개합니다.',
   openGraph: {
     title: 'Albums | Hatsunemiku.me',
-    description: '큐레이터가 고른 보컬로이드 앨범을 소개합니다.',
+    description: '엄선한 보컬로이드 앨범을 소개합니다.',
     url: 'https://hatsunemiku.me/albums',
   },
 };
@@ -23,15 +23,12 @@ export default async function AlbumsPage() {
       <PageHeader
         word="ALBUMS"
         title="앨범 소개"
-        description="큐레이터가 고른 보컬로이드 앨범"
+        description="엄선한 보컬로이드 앨범을 소개합니다"
       />
 
       {featured.length > 0 && (
         <section aria-label="추천 앨범" className="mb-12">
-          <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0b6e66] dark:text-[#39c5bb]">
-            CURATOR&apos;S PICK
-          </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--ink)]">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">
             추천 앨범
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -150,12 +147,7 @@ export default async function AlbumsPage() {
                 </div>
               )}
               <div className="min-w-0">
-                {album.isFeatured && (
-                  <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0b6e66] dark:text-[#39c5bb]">
-                    CURATOR&apos;S PICK
-                  </p>
-                )}
-                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[var(--ink)] sm:text-xl">
+                <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)] sm:text-xl">
                   {album.name}
                 </h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
