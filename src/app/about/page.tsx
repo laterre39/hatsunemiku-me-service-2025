@@ -8,9 +8,9 @@ import {
 import { FaFacebook, FaInstagram, FaXTwitter, FaGithub } from 'react-icons/fa6';
 import { SiNextdotjs, SiReact, SiTypescript, SiTailwindcss, SiVercel } from 'react-icons/si';
 import React from 'react';
-import Image from 'next/image';
 import { specialThanksList } from '@/data/specialThanksList';
 import { PageHeader } from '@/components/PageHeader';
+import { LogoMark } from '@/components/LogoMark';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -58,7 +58,6 @@ const teamMembers = [
   {
     name: 'MIKUMIKU',
     role: 'Project Lead & Developer',
-    avatarUrl: '/about/miku_profile.png',
     description: '하츠네 미쿠를 사랑하는 마음으로 프로젝트를 시작했습니다. 모두가 즐길 수 있는 공간이 되길 바랍니다.',
     tags: ['프로젝트 리드', '개발'],
     socials: [{ type: 'link', url: 'https://hatsunemiku.me/' }],
@@ -284,20 +283,12 @@ export default function AboutPage() {
             return (
               <li
                 key={member.name}
-                className="relative flex flex-col overflow-hidden rounded-2xl border border-[#111] px-[1.375rem] pt-[1.625rem] pb-[1.375rem] shadow-[0_16px_30px_-24px_rgba(4,33,30,.5)] transition-[transform,border-color] duration-[180ms] [--about-surface:#ffffff] hover:-translate-y-[3px] hover:border-[#0b6e66] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#f1f1f1] dark:[--about-surface:#1c1c1c] dark:hover:border-[#39c5bb]"
-                style={
-                  {
-                    '--member': color,
-                    background: `linear-gradient(180deg, color-mix(in srgb, ${color} 9%, var(--about-surface, #ffffff)) 0, var(--about-surface, #ffffff) 9.5rem)`,
-                  } as React.CSSProperties
-                }
+                className="relative flex flex-col rounded-2xl border border-[#e4e8e8] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#2c2c2c] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]"
               >
-                <span aria-hidden className="absolute inset-x-0 top-0 h-[5px]" style={{ backgroundColor: color }} />
                 <div className="mb-[1.375rem] flex items-center justify-between gap-4">
                   <span
                     aria-hidden
-                    className="inline-flex min-h-7 items-center rounded-full px-2.5 text-[13px] font-black tracking-[0.04em] tabular-nums text-[#04211e]"
-                    style={{ backgroundColor: color }}
+                    className="text-[13px] font-black tracking-[0.04em] tabular-nums text-[#0b6e66] dark:text-[#39c5bb]"
                   >
                     {String(index + 1).padStart(2, '0')}
                   </span>
@@ -306,23 +297,17 @@ export default function AboutPage() {
                   </span>
                 </div>
 
-                <Image
-                  src={member.avatarUrl}
-                  alt={member.name}
-                  width={76}
-                  height={76}
-                  className="mb-5 h-[4.25rem] w-[4.25rem] rounded-full object-cover shadow-[0_0_0_5px_#e3f2f0] md:h-[4.75rem] md:w-[4.75rem] dark:shadow-[0_0_0_5px_#10211f]"
-                />
+                <LogoMark className="mb-5 h-[4.25rem] w-[4.25rem] md:h-[4.75rem] md:w-[4.75rem]" />
                 <h3 className="text-[21px] font-black tracking-[-0.01em] text-[#111] dark:text-[#f1f1f1]">
                   {member.name}
                 </h3>
-                <p className="mt-2.5 inline-flex items-center gap-[0.4375rem] self-start rounded-[5px] bg-[#e3f2f0] px-2 py-[0.3125rem] text-[11px] font-black tracking-[0.08em] text-[#0b6e66] uppercase dark:bg-[#10211f] dark:text-[#39c5bb]">
+                <p className="mt-2.5 inline-flex items-center gap-[0.4375rem] self-start text-[11px] font-black tracking-[0.08em] text-[#526161] uppercase dark:text-[#b3b3b3]">
                   <i aria-hidden className="h-[7px] w-[7px] flex-none rounded-full" style={{ backgroundColor: color }} />
                   {member.role}
                 </p>
 
                 <blockquote className="mt-5 flex-1">
-                  <span aria-hidden className="block h-[1.375rem] text-[2rem] leading-none font-black" style={{ color }}>
+                  <span aria-hidden className="block h-[1.375rem] text-[2rem] leading-none font-black text-[#c9d8d5] dark:text-[#33413e]">
                     &ldquo;
                   </span>
                   <p className="mt-1.5 text-[14.5px] leading-[1.8] break-keep text-[#333] dark:text-[#e5e5e5]">
@@ -362,12 +347,11 @@ export default function AboutPage() {
           })}
 
           {/* 편집자 모집 카드: 빈 자리임을 점선 테두리로 드러낸다 */}
-          <li className="relative flex flex-col overflow-hidden rounded-2xl border border-dashed border-[#c9a3b5] bg-[#fff7fa] px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#ff7bac] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#5c3a48] dark:bg-[#1e1a1c] dark:hover:border-[#ff7bac]">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] bg-[#ff7bac]" />
+          <li className="relative flex flex-col rounded-2xl border border-dashed border-[#d8e0e0] bg-white px-[1.375rem] pt-[1.625rem] pb-[1.375rem] transition-[transform,border-color] duration-[180ms] hover:-translate-y-[3px] hover:border-[#bcd9d5] md:px-[1.625rem] md:pt-[1.875rem] md:pb-6 dark:border-[#3a3a3a] dark:bg-[#1c1c1c] dark:hover:border-[#2e4a46]">
             <div className="mb-[1.375rem] flex items-center justify-between gap-4">
               <span
                 aria-hidden
-                className="inline-flex min-h-7 items-center rounded-full bg-[#ff7bac] px-2.5 text-[13px] font-black tracking-[0.04em] tabular-nums text-[#2b0a18]"
+                className="text-[13px] font-black tracking-[0.04em] tabular-nums text-[#526161] dark:text-[#b3b3b3]"
               >
                 02
               </span>
@@ -378,20 +362,20 @@ export default function AboutPage() {
 
             <span
               aria-hidden
-              className="mb-5 flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full border border-dashed border-[#ff7bac] bg-white text-[#d14d7e] shadow-[0_0_0_5px_#fdeef4] md:h-[4.75rem] md:w-[4.75rem] dark:bg-[#1c1c1c] dark:text-[#ff7bac] dark:shadow-[0_0_0_5px_#2a1e24]"
+              className="mb-5 flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-2xl border border-dashed border-[#d8e0e0] text-[#687676] md:h-[4.75rem] md:w-[4.75rem] dark:border-[#3a3a3a] dark:text-[#a3a3a3]"
             >
               <UserPlus className="h-8 w-8" />
             </span>
             <h3 className="text-[21px] font-black tracking-[-0.01em] text-[#111] dark:text-[#f1f1f1]">
               편집자 모집중
             </h3>
-            <p className="mt-2.5 inline-flex items-center gap-[0.4375rem] self-start rounded-[5px] bg-[#fdeef4] px-2 py-[0.3125rem] text-[11px] font-black tracking-[0.08em] text-[#b03a63] uppercase dark:bg-[#2a1e24] dark:text-[#ff7bac]">
+            <p className="mt-2.5 inline-flex items-center gap-[0.4375rem] self-start text-[11px] font-black tracking-[0.08em] text-[#526161] uppercase dark:text-[#b3b3b3]">
               <i aria-hidden className="h-[7px] w-[7px] flex-none rounded-full bg-[#ff7bac]" />
               Editor
             </p>
 
             <blockquote className="mt-5 flex-1">
-              <span aria-hidden className="block h-[1.375rem] text-[2rem] leading-none font-black text-[#ff7bac]">
+              <span aria-hidden className="block h-[1.375rem] text-[2rem] leading-none font-black text-[#c9d8d5] dark:text-[#33413e]">
                 &ldquo;
               </span>
               <p className="mt-1.5 text-[14.5px] leading-[1.8] break-keep text-[#333] dark:text-[#e5e5e5]">
@@ -404,7 +388,7 @@ export default function AboutPage() {
               {['뉴스 정리', '이벤트 등록', '플레이리스트 큐레이션'].map((tag) => (
                 <li
                   key={tag}
-                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[#e8ccd8] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#4a323d] dark:text-[#e5e5e5]"
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[#d8e0e0] px-2.5 text-[12.5px] font-bold text-[#333] dark:border-[#2c2c2c] dark:text-[#e5e5e5]"
                 >
                   <i aria-hidden className="h-1.5 w-1.5 flex-none rounded-full bg-[#ff7bac]" />
                   {tag}
@@ -412,11 +396,11 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#f0dbe4] pt-[1.375rem] dark:border-[#3a2a31]">
+            <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[#e4e8e8] pt-[1.375rem] dark:border-[#2c2c2c]">
               <a
                 href="mailto:contact@hatsunemiku.me"
                 aria-label="편집자 지원 문의하기"
-                className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border border-[#ff7bac] bg-[#ff7bac] px-[0.9375rem] text-[13px] font-bold text-[#2b0a18] transition-colors hover:bg-[#ff93bd]"
+                className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border border-[#39c5bb] bg-[#39c5bb] px-[0.9375rem] text-[13px] font-bold text-[#04211e] transition-colors hover:bg-[#4fd0c6]"
               >
                 <Mail size={15} aria-hidden />
                 문의하기
