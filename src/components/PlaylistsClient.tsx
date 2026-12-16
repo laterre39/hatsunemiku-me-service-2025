@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PlaylistCard from '@/components/PlaylistCard';
 import FeaturedPlaylists from '@/components/FeaturedPlaylists';
-import { PageNav } from '@/components/PageNav';
+import Pagination from '@/components/Pagination';
 import { PageHeader } from '@/components/PageHeader';
 import { VocaPlaylist } from '@/services/playlistService';
 
@@ -129,7 +129,7 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
                 />
               ))}
             </div>
-            <PageNav
+            <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
               onPageChange={handlePageChange}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { SongCard } from '@/components/SongCard';
-import { PageNav } from '@/components/PageNav';
+import Pagination from '@/components/Pagination';
 import { PageHeader } from '@/components/PageHeader';
 import type { Song, Pv, WebLink } from '@/types/song';
 import { buildArtistLine } from '@/lib/artistLine';
@@ -318,7 +318,7 @@ export default function MusicPage() {
                             <SongCard key={song.rank} song={song} />
                         ))}
                     </div>
-                    <PageNav
+                    <Pagination
                         currentPage={currentPage}
                         totalPages={totalPages}
                         onPageChange={handlePageChange}
