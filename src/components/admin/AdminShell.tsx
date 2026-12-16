@@ -4,7 +4,6 @@
  * 어드민 셸 — 목업 구조 이식:
  * 왼쪽 사이드바(그룹·개수 배지·유저 칩) + 상단바(사이트 보기·테마).
  * 모바일(820px 이하)에서는 사이드바가 상단 알약 메뉴로 접힌다.
- * preview 모드에서는 링크 대신 onNavigate 콜백으로 섹션을 전환한다.
  */
 
 import type { ReactNode } from "react";
@@ -58,23 +57,16 @@ export function AdminShell({
   user,
   counts,
   children,
-  previewSection,
-  onPreviewNavigate,
   showLogout = true,
 }: {
   user: AdminShellUser;
   counts?: Partial<Record<string, number>>;
   children: ReactNode;
-  /** 미리보기 모드: 현재 섹션 id */
-  previewSection?: string;
-  onPreviewNavigate?: (id: string) => void;
   showLogout?: boolean;
 }) {
   const pathname = usePathname();
-  const isPreview = previewSection !== undefined;
 
   const isActive = (item: AdminNavItem) => {
-    if (isPreview) return previewSection === item.id;
     if (item.href === "/admin") return pathname === "/admin";
     return pathname.startsWith(item.href);
   };
@@ -132,24 +124,13 @@ export function AdminShell({
                     {item.group}
                   </span>
                 )}
-                {isPreview ? (
-                  <button
-                    type="button"
-                    onClick={() => onPreviewNavigate?.(item.id)}
-                    className={className}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {inner}
-                  </button>
-                ) : (
-                  <Link
-                    href={item.href}
-                    className={className}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {inner}
-                  </Link>
-                )}
+                <Link
+                  href={item.href}
+                  className={className}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {inner}
+                </Link>
               </span>
             );
           })}
@@ -183,11 +164,6 @@ export function AdminShell({
 
       <main className="mx-auto w-full min-w-0 max-w-[1180px] px-4 pb-14 pt-5 min-[821px]:px-8 min-[821px]:pb-16 min-[821px]:pt-[26px]">
         <div className="mb-[22px] flex items-center gap-3">
-          {isPreview && (
-            <span className="rounded-full bg-[var(--mint-chip)] px-[11px] py-[5px] text-xs font-bold text-[var(--accent)]">
-              샘플 데이터 미리보기
-            </span>
-          )}
           <div className="flex-1" />
           <Link
             href="/"

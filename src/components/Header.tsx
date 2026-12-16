@@ -22,6 +22,9 @@ export function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // 클릭 즉시 활성 밑줄을 옮기기 위한 낙관적 경로.
+  // usePathname은 RSC 응답이 도착해야 바뀌어 밑줄이 한 단계 늦게 보였다.
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [language, setLanguage] = useSiteLanguage();
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function Header() {
 
   useEffect(() => {
     setIsMenuOpen(false);
+    setPendingHref(null);
   }, [pathname]);
 
   // 모바일 메뉴 Esc 닫기
@@ -45,8 +49,9 @@ export function Header() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
+  const activePath = pendingHref ?? pathname;
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+    href === '/' ? activePath === '/' : activePath === href || activePath.startsWith(`${href}/`);
 
   const label = (item: (typeof navItems)[number]) =>
     language === 'en' ? item.en : item.ko;
@@ -61,6 +66,7 @@ export function Header() {
         {/* 로고 */}
         <Link
           href="/"
+          onClick={() => setPendingHref('/')}
           className="flex min-w-0 items-center gap-2.5 justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
           aria-label="Hatsunemiku.me 홈"
         >
@@ -78,6 +84,7 @@ export function Header() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={() => setPendingHref(item.href)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={`group relative whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-[var(--nav-hover)] lg:px-3.5 ${
                     isActive(item.href)
@@ -131,6 +138,7 @@ export function Header() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={() => setPendingHref(item.href)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={`flex items-center gap-2 px-4 py-3.5 text-[15px] font-semibold ${
                     isActive(item.href)

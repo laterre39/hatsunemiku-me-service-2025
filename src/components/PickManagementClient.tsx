@@ -125,11 +125,19 @@ export default function PickManagementClient({
         setFormError(await adminErrorMessage(response, "저장에 실패했습니다."));
         return;
       }
-      const saved = (await response.json()) as VocaPick;
+      const saved = (await response.json()) as Partial<VocaPick>;
+      // 실제 API는 저장된 행(id·video_id·comment)을 반환한다. 응답에
+      // 일부 필드가 없어도 입력값으로 채워 목록에 undefined가 뜨거나
+      // 수정이 반영되지 않은 것처럼 보이지 않게 한다.
+      const merged: VocaPick = {
+        id: saved.id ?? currentPick?.id ?? 0,
+        video_id: saved.video_id ?? formData.videoId,
+        comment: saved.comment ?? (formData.comment || null),
+      };
       setPicks((prev) =>
         currentPick
-          ? prev.map((pick) => (pick.id === saved.id ? saved : pick))
-          : [saved, ...prev],
+          ? prev.map((pick) => (pick.id === merged.id ? merged : pick))
+          : [merged, ...prev.filter((pick) => pick.id !== merged.id)],
       );
       closeModal();
       router.refresh();
