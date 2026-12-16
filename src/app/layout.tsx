@@ -87,8 +87,10 @@ export default async function RootLayout({
       className={`${pretendard.variable} scroll-smooth`}
       suppressHydrationWarning
     >
-      <body>
+      <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
         <AuthProvider>
           <div className="relative flex min-h-screen flex-col">
             <Header />

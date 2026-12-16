@@ -423,7 +423,7 @@ export default function AboutPage() {
         >
           <div>
             <p className="text-[17px] leading-[1.6] font-extrabold tracking-[-0.015em] break-keep text-[var(--ink-strong)] md:text-[19px]">
-              이 프로젝트는 오픈소스로 운영되며, 여러분의 참여를 언제나 환영합니다.
+              이 사이트는 팬들의 참여로 함께 만들어 가며, 여러분의 제안을 언제나 환영합니다.
             </p>
             <p className="mt-2 text-sm leading-[1.75] break-keep text-[var(--muted-strong)]">
               기능 제안, 버그 리포트, 디자인 개선 등 어떤 형태의 기여든 소중히 생각하겠습니다.
