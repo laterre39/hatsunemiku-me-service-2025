@@ -1,141 +1,268 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ImageOff, ArrowDownCircle } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectFade, Autoplay, Pagination, Navigation } from 'swiper/modules';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import 'swiper/css';
-import 'swiper/css/effect-fade';
-import 'swiper/css/pagination';
-import 'swiper/css/navigation';
+import { ArrowDownCircle, ChevronLeft, ChevronRight, ImageOff, TriangleAlert } from 'lucide-react';
+import { characterColor } from './characterColors';
+import {
+  PLAYLIST_CARD_SHELL,
+  PLAYLIST_PILL_OUTLINE,
+  PLAYLIST_PILL_PRIMARY,
+  PLAYLIST_SKELETON_BLOCK,
+  usePlaylistTracks,
+} from './playlistShared';
 
-// --- 스켈레톤 UI ---
-const PlaylistCardFeaturedSkeleton = () => (
-  <div className="bg-white/5 border border-white/10 rounded-2xl shadow-xl overflow-hidden backdrop-blur-sm flex flex-col h-full animate-pulse">
-    <div className="w-full aspect-video bg-neutral-700/50"></div>
-    <div className="p-5 flex flex-col flex-grow">
-      <div className="h-7 w-3/4 bg-neutral-700/50 rounded-md mb-3"></div>
-      <div className="h-4 w-1/3 bg-neutral-700/50 rounded-md mb-6"></div>
-      <div className="w-full h-16 bg-neutral-700/50 rounded-xl mb-6"></div>
-      <div className="w-full h-12 bg-neutral-700/50 rounded-xl mt-auto"></div>
-    </div>
-  </div>
-);
-
-interface VideoItem {
-  id: string;
-  title: string;
-  artist: string;
-  thumbnail: string;
-  url: string;
-}
+const AUTO_ADVANCE_MS = 4000;
+const STAGGER_MS = 1300;
 
 interface PlaylistCardFeaturedProps {
   playlistId: string;
-  platform: 'youtube' | 'spotify';
+  platform: 'youtube';
   playlistTitle: string;
   description?: string;
   creator?: string;
   featuredTrackIndices?: number[];
+  /** 추천 카드 순서 (자동 전환 시차 · 캐릭터 컬러 점) */
+  index?: number;
   onMoveToPlaylist: (playlistId: string, platform: string) => void;
 }
 
-export default function PlaylistCardFeatured({ playlistId, platform, playlistTitle, description, creator, featuredTrackIndices, onMoveToPlaylist }: PlaylistCardFeaturedProps) {
-  const [playlistData, setPlaylistData] = useState<{ items: VideoItem[], totalResults: number } | null>(null);
-  const [loading, setLoading] = useState(true);
+function FeaturedSkeleton() {
+  return (
+    <div
+      className={`${PLAYLIST_CARD_SHELL} mx-auto flex h-full w-full max-w-[28rem] flex-col gap-4 p-4 sm:max-w-none sm:flex-row sm:p-5 lg:flex-col`}
+      role="status"
+      aria-label="추천 플레이리스트를 불러오는 중"
+    >
+      <div className="aspect-video w-full shrink-0 animate-pulse rounded-2xl bg-neutral-200 dark:bg-neutral-800 sm:w-[min(44%,19.5rem)] lg:w-full" aria-hidden />
+      <div className="flex min-w-0 flex-1 flex-col" aria-hidden>
+        <div className={`${PLAYLIST_SKELETON_BLOCK} h-6 w-3/4`} />
+        <div className={`${PLAYLIST_SKELETON_BLOCK} mt-3 h-4 w-1/3`} />
+        <div className={`${PLAYLIST_SKELETON_BLOCK} mt-5 h-16 w-full rounded-2xl`} />
+        <div className={`${PLAYLIST_SKELETON_BLOCK} mt-5 h-11 w-full rounded-full`} />
+      </div>
+    </div>
+  );
+}
+
+export default function PlaylistCardFeatured({
+  playlistId,
+  platform,
+  playlistTitle,
+  description,
+  creator,
+  featuredTrackIndices,
+  index = 0,
+  onMoveToPlaylist,
+}: PlaylistCardFeaturedProps) {
+  const { data, loading, error, retry, featuredTracks } = usePlaylistTracks(
+    platform,
+    playlistId,
+    featuredTrackIndices,
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [timerResetKey, setTimerResetKey] = useState(0);
+  const hasAdvancedRef = useRef(false);
+
+  const trackCount = featuredTracks.length;
+  const safeActiveIndex = trackCount > 0 ? activeIndex % trackCount : 0;
 
   useEffect(() => {
-    async function fetchPlaylist() {
-      try {
-        const response = await fetch(`/api/playlist?platform=${platform}&playlistId=${playlistId}`);
-        if (!response.ok) throw new Error('Failed to fetch playlist');
-        const data = await response.json();
-        setPlaylistData(data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchPlaylist();
-  }, [platform, playlistId]);
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(media.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
+  }, []);
 
-  if (loading) {
-    return <PlaylistCardFeaturedSkeleton />;
+  // 카드별 독립 자동 전환: 4초 간격, 첫 전환만 카드 순서만큼 시차.
+  // 호버/포커스 중인 카드만 멈추고, 수동 전환 시 타이머가 리셋된다.
+  useEffect(() => {
+    if (trackCount <= 1 || isPaused || prefersReducedMotion) return;
+    const delay = hasAdvancedRef.current
+      ? AUTO_ADVANCE_MS
+      : AUTO_ADVANCE_MS + index * STAGGER_MS;
+    const timer = setTimeout(() => {
+      hasAdvancedRef.current = true;
+      setActiveIndex((value) => (value + 1) % trackCount);
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [trackCount, isPaused, prefersReducedMotion, index, activeIndex, timerResetKey]);
+
+  const moveSlide = (direction: 1 | -1) => {
+    if (trackCount <= 1) return;
+    hasAdvancedRef.current = true;
+    setActiveIndex((value) => (value + direction + trackCount) % trackCount);
+    setTimerResetKey((value) => value + 1);
+  };
+
+  if (loading) return <FeaturedSkeleton />;
+
+  if (error || !data) {
+    return (
+      <div
+        className={`${PLAYLIST_CARD_SHELL} mx-auto flex h-full w-full max-w-[28rem] flex-col items-center justify-center px-5 py-10 text-center sm:max-w-none`}
+      >
+        <TriangleAlert className="mb-2 h-7 w-7 text-miku-pink" aria-hidden />
+        <p className="font-bold text-[var(--ink)]">{playlistTitle}</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          플레이리스트를 불러오지 못했습니다.
+        </p>
+        <button
+          type="button"
+          onClick={retry}
+          className={`${PLAYLIST_PILL_OUTLINE} mt-4`}
+        >
+          다시 시도
+        </button>
+      </div>
+    );
   }
 
-  if (!playlistData) return null;
-
-  const featuredTracks = featuredTrackIndices && featuredTrackIndices.length > 0
-    ? featuredTrackIndices.map(index => playlistData.items[index]).filter(Boolean)
-    : playlistData.items.slice(0, 5);
+  const arrowClassName =
+    'absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] transition-transform duration-200 hover:scale-125 focus-visible:scale-125 motion-reduce:transition-none';
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl shadow-xl overflow-hidden backdrop-blur-sm flex flex-col h-full group hover:bg-white/10 hover:border-white/20 transition-all duration-300">
-      {/* 1. 이미지 슬라이더 영역 */}
-      <div className="relative aspect-video w-full bg-neutral-900 custom-swiper">
-          <Swiper
-            modules={[EffectFade, Autoplay, Pagination, Navigation]}
-            effect="fade"
-            fadeEffect={{ crossFade: true }}
-            autoplay={{ delay: 4000, disableOnInteraction: true }}
-            pagination={{ clickable: true, dynamicBullets: true }}
-            navigation={true}
-            loop={true}
-            className="w-full h-full"
-          >
-            {featuredTracks.map((item) => (
-              <SwiperSlide key={item.id}>
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="block w-full h-full relative group/slide">
-                  {item.thumbnail ? (
-                    <Image src={item.thumbnail} alt={item.title} fill className="object-cover transition-transform duration-700 group-hover/slide:scale-105" />
-                  ) : (
-                    <div className="w-full h-full bg-neutral-900 flex items-center justify-center"><ImageOff className="w-12 h-12 text-neutral-700" /></div>
-                  )}
-                  <div className="absolute inset-0 bg-black/40" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
-                    <h3 className="font-bold text-sm line-clamp-1 drop-shadow-md text-white/90">{item.title}</h3>
-                    <p className="text-[11px] text-neutral-300 drop-shadow-sm">{item.artist}</p>
-                  </div>
-                </a>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-      </div>
-
-      {/* 2. 컨텐츠 영역 */}
-      <div className="p-5 flex flex-col flex-grow">
-        <div className="mb-4">
-          <h2 className="text-xl font-bold text-white leading-tight line-clamp-1 mb-2 group-hover:text-teal-400 transition-colors" title={playlistTitle}>
-            {playlistTitle}
-          </h2>
-          {creator && (
-            <div className="flex items-center gap-2 text-xs text-neutral-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-              <p>Curated by <span className="text-neutral-300 font-medium">{creator}</span></p>
-            </div>
-          )}
-        </div>
-        
-        {description && (
-          <div className="relative pl-3 mb-6 border-l-2 border-teal-500/50">
-            <p className="text-neutral-300 text-sm leading-relaxed line-clamp-3 italic">
-              {description}
-            </p>
+    <article
+      className={`${PLAYLIST_CARD_SHELL} mx-auto flex h-full w-full max-w-[28rem] flex-col gap-4 p-4 sm:max-w-none sm:flex-row sm:p-5 lg:flex-col`}
+      onMouseEnter={() => {
+        if (window.matchMedia('(hover: hover)').matches) setIsPaused(true);
+      }}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={(event) => {
+        // 키보드 포커스일 때만 멈춘다 (마우스 클릭 후 자동 전환이 막히지 않게)
+        if ((event.target as HTMLElement).matches(':focus-visible')) {
+          setIsPaused(true);
+        }
+      }}
+      onBlur={() => setIsPaused(false)}
+    >
+      {/* 대표 트랙 페이드 슬라이더 (16:9, 태블릿 가로 카드에서 폭 상한) */}
+      <div
+        className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-800 sm:w-[min(44%,19.5rem)] sm:self-center lg:w-full lg:self-auto"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`${playlistTitle} 대표 트랙`}
+      >
+        {featuredTracks.length === 0 ? (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <ImageOff className="h-10 w-10 text-neutral-400" aria-hidden />
           </div>
+        ) : (
+          featuredTracks.map((item, slideIndex) => {
+            const isActive = slideIndex === safeActiveIndex;
+            return (
+              <a
+                key={`${item.id}-${slideIndex}`}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={isActive ? 0 : -1}
+                aria-hidden={!isActive}
+                aria-label={`${slideIndex + 1} / ${trackCount}: ${item.title} - ${item.artist} (새 창)`}
+                className={`absolute inset-0 block transition-opacity duration-700 motion-reduce:transition-none ${
+                  isActive ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'
+                }`}
+              >
+                {item.thumbnail ? (
+                  <Image
+                    src={item.thumbnail}
+                    alt=""
+                    fill
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 19.5rem, 33vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center bg-neutral-800">
+                    <ImageOff className="h-10 w-10 text-neutral-500" aria-hidden />
+                  </span>
+                )}
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-3 pt-10 text-white">
+                  <span className="line-clamp-2 break-words text-sm font-bold leading-tight" title={item.title}>
+                    {item.title}
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs text-white/80" title={item.artist}>
+                    {item.artist}
+                  </span>
+                </span>
+              </a>
+            );
+          })
         )}
 
-        <div className="mt-auto pt-2">
-          <button 
+        {trackCount > 1 && (
+          <>
+            <span aria-hidden className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-1.5">
+              {featuredTracks.map((item, slideIndex) => (
+                <span
+                  key={`${item.id}-dot-${slideIndex}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                    slideIndex === safeActiveIndex ? 'w-5 bg-miku-400' : 'w-1.5 bg-white/60'
+                  }`}
+                />
+              ))}
+            </span>
+            <button
+              type="button"
+              onClick={() => moveSlide(-1)}
+              aria-label="이전 대표 트랙"
+              className={`${arrowClassName} left-1`}
+            >
+              <ChevronLeft className="h-9 w-9" strokeWidth={2.5} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => moveSlide(1)}
+              aria-label="다음 대표 트랙"
+              className={`${arrowClassName} right-1`}
+            >
+              <ChevronRight className="h-9 w-9" strokeWidth={2.5} aria-hidden />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* 정보 영역 */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3
+          className="line-clamp-2 break-words text-lg font-bold leading-snug text-[var(--ink)]"
+          title={playlistTitle}
+        >
+          {playlistTitle}
+        </h3>
+        {creator && (
+          <p className="mt-2 flex items-center gap-2 text-sm text-[var(--muted)]">
+            <span
+              aria-hidden
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: characterColor(index) }}
+            />
+            <span className="min-w-0 break-words">
+              Curated by <span className="font-semibold text-[var(--ink)]">{creator}</span>
+            </span>
+          </p>
+        )}
+        {description && (
+          <p className="mt-4 line-clamp-3 break-words text-sm leading-relaxed text-[var(--muted)]">
+            {description}
+          </p>
+        )}
+
+        <div className="mt-auto pt-5">
+          <button
+            type="button"
             onClick={() => onMoveToPlaylist(playlistId, platform)}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-sm transition-all duration-300 group/btn shadow-lg hover:bg-teal-500/20 hover:border-teal-500/50 hover:shadow-[0_0_20px_rgba(20,184,166,0.15)] hover:-translate-y-0.5"
+            className={`${PLAYLIST_PILL_PRIMARY} w-full`}
           >
-            <ArrowDownCircle size={18} className="text-teal-400 group-hover/btn:text-teal-300 transition-colors" />
-            <span>플레이리스트 보기</span>
+            <ArrowDownCircle className="h-5 w-5" aria-hidden />
+            플레이리스트 보기
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

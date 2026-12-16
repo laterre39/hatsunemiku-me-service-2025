@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Playlist',
   description: '취향 저격 보카로 플리, 지금 바로 들어보세요.',
   openGraph: {
-    title: 'Playlist | HATSUNEMIKU.ME',
+    title: 'Playlist | Hatsunemiku.me',
     description: '취향 저격 보카로 플리, 지금 바로 들어보세요.',
     url: 'https://hatsunemiku.me/playlists',
   },
@@ -17,7 +17,7 @@ export default async function PlaylistsPage() {
   const playlists = await getVocaPlaylists();
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-7xl">
+    <main>
       <PlaylistsClient playlists={playlists} />
     </main>
   );

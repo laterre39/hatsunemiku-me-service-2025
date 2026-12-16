@@ -25,23 +25,23 @@ function AuthErrorContent() {
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-1 ring-red-500/20">
+      <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-[1.5px] ring-red-500/20">
         <AlertCircle className="h-16 w-16 text-red-400" />
       </div>
-      <h1 className="mb-2 text-3xl font-bold text-white">{title}</h1>
-      <p className="mb-8 whitespace-pre-line text-gray-400">{message}</p>
+      <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">{title}</h1>
+      <p className="mb-8 whitespace-pre-line text-[var(--muted)]">{message}</p>
       
       <div className="flex gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-medium text-white transition-colors hover:bg-white/20"
+          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] ring-[1.5px] ring-[var(--line)] transition-colors hover:bg-[var(--mint-band)]"
         >
           <Home size={18} />
           홈으로
         </Link>
         <a
           href="mailto:contact@hatsunemiku.me"
-          className="flex items-center gap-2 rounded-xl bg-[#39C5BB] px-6 py-3 font-bold text-white transition-colors hover:bg-[#2fa098]"
+          className="flex items-center gap-2 rounded-xl bg-miku-400 px-6 py-3 font-bold text-white transition-colors hover:bg-miku-500"
         >
           <Mail size={18} />
           문의하기

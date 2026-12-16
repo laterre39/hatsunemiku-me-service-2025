@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
 import crypto from 'crypto';
+import { isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -18,7 +19,8 @@ export async function GET() {
     });
     return NextResponse.json(news);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching news", error }, { status: 500 });
+    console.error("Error fetching news:", error);
+    return NextResponse.json({ message: "Error fetching news" }, { status: 500 });
   }
 }
 
@@ -58,7 +60,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newNews);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating news", error }, { status: 500 });
+    console.error("Error creating news:", error);
+    return NextResponse.json({ message: "Error creating news" }, { status: 500 });
   }
 }
 
@@ -73,7 +76,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -88,6 +91,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "News deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting news", error }, { status: 500 });
+    console.error("Error deleting news:", error);
+    return NextResponse.json({ message: "Error deleting news" }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag } from "next/cache";
+import { isValidIds } from "@/lib/validation";
 
 export async function DELETE(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -14,7 +15,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "string")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -31,6 +32,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Users deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting users", error }, { status: 500 });
+    console.error("Error deleting users:", error);
+    return NextResponse.json({ message: "Error deleting users" }, { status: 500 });
   }
 }

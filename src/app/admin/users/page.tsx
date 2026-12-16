@@ -40,30 +40,30 @@ export default async function UserManagementPage() {
   }));
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 text-white">
+    <div>
       <div className="mx-auto max-w-6xl">
-        <header className="mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <header className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="flex items-center gap-2 text-sm text-gray-400 mb-1">
-              <Link href="/admin" className="hover:text-white transition-colors flex items-center gap-1">
+            <div className="flex items-center gap-2 text-sm text-[var(--muted)] mb-1">
+              <Link href="/admin" className="hover:text-[var(--ink)] transition-colors flex items-center gap-1">
                 <LayoutDashboard size={14} />
                 관리자 대시보드
               </Link>
               <ChevronRight size={14} />
-              <span className="text-[#39C5BB]">사용자 관리</span>
+              <span className="text-[var(--accent)]">사용자 관리</span>
             </div>
-            <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight">
-              <Users className="text-orange-400" />
+            <h1 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <Users className="text-orange-700 dark:text-orange-400" />
               사용자 관리
             </h1>
-            <p className="mt-2 text-gray-400">회원 목록 조회 및 권한 설정</p>
+            <p className="mt-2 text-[var(--muted)]">회원 목록 조회 및 권한 설정</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/admin" className="group inline-flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm font-medium text-gray-300 transition-all hover:bg-white/10 hover:text-white">
+            <Link href="/admin" className="group inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-miku-400 hover:bg-[var(--mint-band)]">
               <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
               뒤로가기
             </Link>
-            <LogoutButton className="group inline-flex items-center gap-2 rounded-xl bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400 transition-all hover:bg-red-500/20 hover:text-red-300" iconSize={16} />
+            <LogoutButton className="group inline-flex items-center gap-2 rounded-xl bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-700 dark:text-red-400 transition-all hover:bg-red-500/20 hover:text-red-700 dark:hover:text-red-300" iconSize={16} />
           </div>
         </header>
 

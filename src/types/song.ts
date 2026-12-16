@@ -20,4 +20,7 @@ export interface Song {
     mainUrl: string;
     pvs: Pv[];
     webLinks: WebLink[];
+    publishDate?: string;
+    rankChange?: number | null;
+    isNewEntry?: boolean;
 }

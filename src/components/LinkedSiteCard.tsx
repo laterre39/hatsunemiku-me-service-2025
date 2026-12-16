@@ -1,30 +1,49 @@
 import React from 'react';
-import { AudioLines, ExternalLink, PenTool, BookOpen } from "lucide-react";
-import { FaCompactDisc, FaFacebook, FaSquareInstagram, FaSquareXTwitter } from "react-icons/fa6";
+import {
+  ArrowUpRight, AudioLines, BookOpen, Database, Globe, Music2, PenTool, Rss, Tv,
+} from 'lucide-react';
+import {
+  FaCompactDisc, FaFacebook, FaSquareInstagram, FaSquareXTwitter, FaYoutube,
+} from 'react-icons/fa6';
 
-interface IconProps {
-    size?: number;
-    className?: string;
+interface IconProps { size?: number; className?: string }
+type SiteIcon = React.ComponentType<IconProps>;
+
+/** 이름·URL 키워드로 사이트 성격에 맞는 아이콘을 고른다. */
+function siteIcon(name: string, url: string): SiteIcon {
+  const s = `${name} ${url}`.toLowerCase();
+  if (s.includes('youtube') || s.includes('youtu.be')) return FaYoutube;
+  if (s.includes('twitter') || s.includes('x.com') || /(^|\s)x(\s|$)/.test(s)) return FaSquareXTwitter;
+  if (s.includes('instagram')) return FaSquareInstagram;
+  if (s.includes('facebook')) return FaFacebook;
+  if (s.includes('piapro')) return PenTool;
+  if (s.includes('vocadb') || s.includes('database') || s.includes('데이터')) return Database;
+  if (s.includes('karent') || s.includes('k!!te') || s.includes('music') || s.includes('음악')) return FaCompactDisc;
+  if (s.includes('nicovideo') || s.includes('niconico') || s.includes('니코')) return Tv;
+  if (s.includes('wiki') || s.includes('위키') || s.includes('가사')) return BookOpen;
+  if (s.includes('blog') || s.includes('블로그') || s.includes('news') || s.includes('뉴스')) return Rss;
+  if (s.includes('official') || s.includes('공식')) return AudioLines;
+  if (s.includes('miku') || s.includes('미쿠') || s.includes('vocaloid') || s.includes('보카로')) return Music2;
+  return Globe;
 }
 
-const iconMap: { [key: string]: React.ComponentType<IconProps> } = {
-    "Official Blog": AudioLines,
-    "Official X": FaSquareXTwitter,
-    "Official Facebook": FaFacebook,
-    "Official Instagram": FaSquareInstagram,
-    "KARENT Music": FaCompactDisc,
-    "K!!te": FaCompactDisc,
-    "Piapro": PenTool,
-    "보카로 가사 위키": BookOpen,
-};
-
-export const LinkedSiteCard = ({ site }: { site: { name: string, url: string } }) => {
-    const Icon = iconMap[site.name] || ExternalLink;
-    return (
-        <a href={site.url} target="_blank" rel="noopener noreferrer"
-           className="group flex items-center gap-3 rounded-lg p-3 bg-gray-100 border border-gray-200 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400 hover:bg-cyan-50 hover:shadow-lg">
-            <Icon size={22} className="text-gray-500 transition-colors group-hover:text-cyan-500"/>
-            <span className="font-semibold text-sm text-gray-700 transition-colors group-hover:text-cyan-600">{site.name}</span>
-        </a>
-    );
+/**
+ * 행 리스트: 카드 박스 없이 작은 민트 틴트 아이콘 배지 + 이름 + 외부링크 화살표.
+ * 행 사이 얇은 구분선(마지막 행은 호출 쪽에서 border-b-0으로 제외),
+ * 호버 시 배경만 옅은 민트 틴트, 그림자·그라데이션 없음.
+ */
+export const LinkedSiteCard = ({ site, className = '' }: {
+  site: { name: string; url: string }; className?: string;
+}) => {
+  const Icon = siteIcon(site.name, site.url);
+  return (
+    <a href={site.url} target="_blank" rel="noopener noreferrer"
+      className={`group flex h-full min-h-[2.75rem] items-center gap-2 rounded-md border-b border-[var(--line)] px-1.5 py-1.5 transition-colors hover:bg-[var(--mint-chip)]/70 ${className}`}>
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--mint-chip)] text-[var(--accent)]">
+        <Icon size={15} />
+      </span>
+      <span className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[var(--ink-strong)] [overflow-wrap:anywhere]">{site.name}</span>
+      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[var(--accent)] dark:text-neutral-500" />
+    </a>
+  );
 };

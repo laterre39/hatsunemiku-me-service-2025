@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isHttpsUrl, isValidDateValue } from "@/lib/validation";
 
 // 이벤트 수정
 export async function PATCH(
@@ -18,6 +19,18 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
     const { name, startDate, endDate, url, comment } = body;
+
+    if (
+      (name !== undefined && (typeof name !== "string" || !name.trim())) ||
+      (startDate !== undefined && !isValidDateValue(startDate)) ||
+      (endDate !== undefined && !isValidDateValue(endDate)) ||
+      (startDate !== undefined &&
+        endDate !== undefined &&
+        new Date(endDate).getTime() < new Date(startDate).getTime()) ||
+      (url !== undefined && !isHttpsUrl(url))
+    ) {
+      return NextResponse.json({ message: "Invalid event fields" }, { status: 400 });
+    }
 
     const updatedEvent = await prisma.vocaEvent.update({
       where: { id: Number(id) },
@@ -35,7 +48,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedEvent);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating event", error }, { status: 500 });
+    console.error("Error updating event:", error);
+    return NextResponse.json({ message: "Error updating event" }, { status: 500 });
   }
 }
 
@@ -61,6 +75,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Event deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting event", error }, { status: 500 });
+    console.error("Error deleting event:", error);
+    return NextResponse.json({ message: "Error deleting event" }, { status: 500 });
   }
 }

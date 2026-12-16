@@ -33,7 +33,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedBirthday);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating birthday", error }, { status: 500 });
+    console.error("Error updating birthday:", error);
+    return NextResponse.json({ message: "Error updating birthday" }, { status: 500 });
   }
 }
 
@@ -59,6 +60,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Birthday deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting birthday", error }, { status: 500 });
+    console.error("Error deleting birthday:", error);
+    return NextResponse.json({ message: "Error deleting birthday" }, { status: 500 });
   }
 }

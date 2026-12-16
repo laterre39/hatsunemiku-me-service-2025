@@ -33,7 +33,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedSite);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating site", error }, { status: 500 });
+    console.error("Error updating site:", error);
+    return NextResponse.json({ message: "Error updating site" }, { status: 500 });
   }
 }
 
@@ -59,6 +60,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Site deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting site", error }, { status: 500 });
+    console.error("Error deleting site:", error);
+    return NextResponse.json({ message: "Error deleting site" }, { status: 500 });
   }
 }

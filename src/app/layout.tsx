@@ -3,15 +3,18 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import localFont from 'next/font/local'
-import { FlowbiteClient } from '@/components/FlowbiteClient';
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
-import { BuyMeACoffee } from "@/components/BuyMeACoffee";
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
+import { PageShell } from "@/components/PageShell";
+import { Analytics } from "@vercel/analytics/next";
+
+// FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('hatsunemiku-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
 const siteConfig = {
-  title: "HATSUNEMIKU.ME",
+  title: "Hatsunemiku.me",
   description: "하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 최신 인기곡, 이벤트, 커뮤니티 정보를 확인하세요.",
   url: "https://hatsunemiku.me",
   keywords: ["하츠네 미쿠", "보컬로이드", "Hatsune Miku", "Vocaloid"],
@@ -31,7 +34,7 @@ export const metadata: Metadata = {
   creator: siteConfig.author,
   
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, "/favicon.ico"],
   },
 
   openGraph: {
@@ -79,18 +82,24 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="ko" className={`${pretendard.variable} scroll-smooth`}>
-      <body className="bg-[url('/main_bg.png')] bg-repeat">
+    <html
+      lang="ko"
+      className={`${pretendard.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
         <AuthProvider>
           <div className="relative flex min-h-screen flex-col">
             <Header />
-            <main className="flex-1 container mx-auto px-4 max-w-5xl">
-              {children}
+            <main className="flex-1">
+              <PageShell>{children}</PageShell>
             </main>
             <Footer birthdays={birthdays} sites={sites} />
-            <FlowbiteClient />
             <ScrollToTopButton />
-            <BuyMeACoffee />
+            <Analytics />
           </div>
         </AuthProvider>
       </body>

@@ -11,7 +11,3 @@ export const getTodayInKST = (): Date => {
 export const getMikuBirthdayInJST = (): Date => {
     return toDate('2007-08-31T00:00:00Z');
 };
-
-export const formatDateForDateObject = (dateStr: string): string => {
-    return dateStr.replace(/\./g, '-');
-};

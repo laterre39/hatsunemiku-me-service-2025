@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -17,7 +18,8 @@ export async function GET() {
     });
     return NextResponse.json(birthdays);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching birthdays", error }, { status: 500 });
+    console.error("Error fetching birthdays:", error);
+    return NextResponse.json({ message: "Error fetching birthdays" }, { status: 500 });
   }
 }
 
@@ -49,7 +51,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newBirthday);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating birthday", error }, { status: 500 });
+    console.error("Error creating birthday:", error);
+    return NextResponse.json({ message: "Error creating birthday" }, { status: 500 });
   }
 }
 
@@ -64,7 +67,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -79,6 +82,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Birthdays deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting birthdays", error }, { status: 500 });
+    console.error("Error deleting birthdays:", error);
+    return NextResponse.json({ message: "Error deleting birthdays" }, { status: 500 });
   }
 }

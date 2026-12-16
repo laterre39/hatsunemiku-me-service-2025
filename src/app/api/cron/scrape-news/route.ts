@@ -48,7 +48,7 @@ export async function GET(_request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : '알 수 없는 에러',
+        message: '뉴스 스크래핑에 실패했습니다.',
         timestamp: new Date().toISOString(),
       },
       { status: 500 }

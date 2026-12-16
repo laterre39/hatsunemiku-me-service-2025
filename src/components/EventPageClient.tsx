@@ -1,13 +1,142 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Calendar, ExternalLink } from "lucide-react";
 import Pagination from "@/components/Pagination";
+import { CalendarPlus, Check } from "lucide-react";
+import { format } from "date-fns";
+import { PageHeader } from "@/components/PageHeader";
 import { getTodayInKST } from "@/lib/dateUtils";
 import { VocaEvent } from "@/types/event";
-import { format } from "date-fns";
+import {
+  EventModal,
+  EventTicket,
+  eventStatus,
+  normalizeEvent,
+  type NormalizedEvent,
+} from "@/components/EventSchedule";
 
 const ITEMS_PER_PAGE = 10;
+
+type EventFilter = "all" | "upcoming" | "ongoing" | "past";
+
+const FILTERS: { key: EventFilter; label: string }[] = [
+  { key: "all", label: "전체" },
+  { key: "upcoming", label: "예정" },
+  { key: "ongoing", label: "진행 중" },
+  { key: "past", label: "종료" },
+];
+
+function matchesFilter(event: NormalizedEvent, today: Date, filter: EventFilter) {
+  const { isOngoing, isPast } = eventStatus(event, today);
+  switch (filter) {
+    case "upcoming":
+      return !isPast && !isOngoing;
+    case "ongoing":
+      return isOngoing;
+    case "past":
+      return isPast;
+    default:
+      return true;
+  }
+}
+
+/** D-day 칩 색상: 진행 중/오늘 핑크, 7일 이내 솔리드 민트, 그 외 민트 틴트 */
+function ddayChipClass(event: NormalizedEvent, today: Date) {
+  const { status, isOngoing, isPast } = eventStatus(event, today);
+  if (isPast) {
+    return "border-[1.5px] border-dashed border-neutral-400 text-neutral-500 dark:border-neutral-500";
+  }
+  if (isOngoing || status === "D-DAY") {
+    return "bg-miku-pink text-miku-pink-ink";
+  }
+  const diffDays = Math.ceil(
+    (event.startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+  );
+  return diffDays <= 7
+    ? "bg-miku-400 text-miku-ink"
+    : "bg-[var(--mint-band)] text-[var(--accent)]";
+}
+
+/** 일정 요약 카드: 필터와 무관하게 항상 같은 자리에 표시 */
+function EventSummaryCard({
+  nextEvent,
+  today,
+  upcomingCount,
+  ongoingCount,
+  pastCount,
+}: {
+  nextEvent?: NormalizedEvent;
+  today: Date;
+  upcomingCount: number;
+  ongoingCount: number;
+  pastCount: number;
+}) {
+  return (
+    <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3.5 sm:px-5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm">
+        {nextEvent ? (
+          <>
+            <span
+              className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wide tabular-nums ${ddayChipClass(nextEvent, today)}`}
+            >
+              {eventStatus(nextEvent, today).status}
+            </span>
+            <span className="font-bold text-[var(--ink)]">
+              다음 이벤트
+              <span className="ml-1.5 font-extrabold [word-break:keep-all]">
+                {nextEvent.name}
+              </span>
+            </span>
+          </>
+        ) : (
+          <span className="font-bold text-[var(--ink)]">
+            예정된 이벤트가 없습니다
+          </span>
+        )}
+        <span aria-hidden className="text-[var(--muted)]">·</span>
+        <span className="tabular-nums text-[var(--muted)]">
+          예정 {upcomingCount}개 · 진행 중 {ongoingCount}개 · 종료 {pastCount}개
+        </span>
+      </span>
+      <span className="ml-auto">
+        <CalendarSubscribeButton />
+      </span>
+    </div>
+  );
+}
+
+/** 이벤트·생일 캘린더 구독(iCal) 링크 복사 버튼 */
+function CalendarSubscribeButton() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    const url = `${window.location.origin}/api/calendar.ics`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // 클립보드 권한이 없으면 webcal 링크로 바로 구독을 시도한다.
+      window.location.href = url.replace(/^https?:/, "webcal:");
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink)] transition-colors hover:border-miku-400 hover:bg-[var(--mint-band)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400"
+      aria-label="이벤트와 생일 캘린더 구독 링크 복사"
+    >
+      {copied ? (
+        <Check className="h-4 w-4 text-miku-600 dark:text-miku-400" aria-hidden />
+      ) : (
+        <CalendarPlus className="h-4 w-4 text-miku-600 dark:text-miku-400" aria-hidden />
+      )}
+      {copied ? "링크 복사됨" : "캘린더 구독"}
+    </button>
+  );
+}
 
 interface EventPageClientProps {
   initialEvents: VocaEvent[];
@@ -15,35 +144,33 @@ interface EventPageClientProps {
 
 export function EventPageClient({ initialEvents }: EventPageClientProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const mainRef = useRef<HTMLElement>(null);
+  const [filter, setFilter] = useState<EventFilter>("all");
+  const [selected, setSelected] = useState<NormalizedEvent | null>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const isInitialMount = useRef(true);
 
   const today = getTodayInKST();
-  const currentYear = new Date().getFullYear();
 
-  const events = initialEvents.map((e) => ({
-    ...e,
-    startDate: new Date(e.startDate),
-    endDate: new Date(e.endDate),
-  }));
+  const events = initialEvents.map(normalizeEvent);
 
+  // 예정/진행 중은 가까운 순, 종료는 최근 종료 순으로 뒤에 둔다.
   const sortedEvents = [...events].sort((a, b) => {
-    const dateA = a.startDate;
-    const dateB = b.startDate;
-
-    const endDateA = new Date(a.endDate);
-    endDateA.setHours(23, 59, 59, 999);
-    const aIsPast = endDateA < today;
-
-    const endDateB = new Date(b.endDate);
-    endDateB.setHours(23, 59, 59, 999);
-    const bIsPast = endDateB < today;
-
+    const aIsPast = eventStatus(a, today).isPast;
+    const bIsPast = eventStatus(b, today).isPast;
     if (aIsPast && !bIsPast) return 1;
     if (!aIsPast && bIsPast) return -1;
-
-    return dateA.getTime() - dateB.getTime();
+    return aIsPast
+      ? b.startDate.getTime() - a.startDate.getTime()
+      : a.startDate.getTime() - b.startDate.getTime();
   });
+
+  const nearestEvent = sortedEvents.find(
+    (event) => !eventStatus(event, today).isPast,
+  );
+
+  const filteredEvents = sortedEvents.filter((event) =>
+    matchesFilter(event, today, filter),
+  );
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -53,84 +180,110 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
     }
   }, [currentPage]);
 
-  const totalPages = Math.ceil(sortedEvents.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredEvents.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const displayedEvents = sortedEvents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const displayedEvents = filteredEvents.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE,
+  );
+
+  // 페이지 안에서 시작일 기준 월별로 그룹핑한다.
+  const monthGroups: { label: string; events: NormalizedEvent[] }[] = [];
+  for (const event of displayedEvents) {
+    const label = format(event.startDate, "yyyy년 M월");
+    const last = monthGroups[monthGroups.length - 1];
+    if (last && last.label === label) {
+      last.events.push(event);
+    } else {
+      monthGroups.push({ label, events: [event] });
+    }
+  }
+
+  const countByFilter = (key: EventFilter) =>
+    sortedEvents.filter((event) => matchesFilter(event, today, key)).length;
+
+  // 월 헤더 개수는 현재 페이지가 아니라 필터 기준 해당 월 전체 개수다.
+  const monthTotals = new Map<string, number>();
+  for (const event of filteredEvents) {
+    const label = format(event.startDate, "yyyy년 M월");
+    monthTotals.set(label, (monthTotals.get(label) ?? 0) + 1);
+  }
 
   return (
-    <main ref={mainRef} className="mx-auto max-w-4xl py-12 px-4 scroll-mt-20">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-white mb-4">보컬로이드 이벤트</h1>
-        <p className="text-lg text-gray-300">
-          {currentYear}년도에 주최되는 보컬로이드 관련 전체 이벤트 목록입니다.
-        </p>
-      </div>
+    <div ref={mainRef} className="scroll-mt-20">
+      <PageHeader
+        word="EVENT"
+        title="보컬로이드 이벤트"
+        description="보컬로이드 관련 전체 이벤트 목록입니다. 예정된 이벤트부터 순서대로 안내합니다."
+      />
 
-      <ul className="space-y-6">
-        {displayedEvents.map((event) => {
-          const startDate = event.startDate;
-          const endDate = event.endDate;
+      <EventSummaryCard
+        nextEvent={nearestEvent}
+        today={today}
+        upcomingCount={countByFilter("upcoming")}
+        ongoingCount={countByFilter("ongoing")}
+        pastCount={countByFilter("past")}
+      />
 
-          const effectiveEndDate = new Date(endDate);
-          effectiveEndDate.setHours(23, 59, 59, 999);
-
-          let status, statusColor;
-          const isEventOngoing = today >= startDate && today <= effectiveEndDate;
-
-          if (isEventOngoing) {
-            status = "진행 중";
-            statusColor = "text-green-400";
-          } else if (effectiveEndDate < today) {
-            status = "종료";
-            statusColor = "text-gray-500";
-          } else {
-            const diffTime = startDate.getTime() - today.getTime();
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            status = diffDays === 0 ? "D-DAY" : `D-${diffDays}`;
-            statusColor = diffDays === 0 ? "text-red-400" : "text-cyan-400";
-          }
-
-          const formattedStartDate = format(startDate, "yyyy.MM.dd");
-          const formattedEndDate = format(endDate, "yyyy.MM.dd");
-          const dateDisplay =
-            formattedStartDate === formattedEndDate
-              ? formattedStartDate
-              : `${formattedStartDate} ~ ${formattedEndDate}`;
-
+      <div className="flex flex-wrap gap-2" role="group" aria-label="이벤트 상태 필터">
+        {FILTERS.map(({ key, label }) => {
+          const count = countByFilter(key);
+          const isActive = filter === key;
           return (
-            <li
-              key={event.id}
-              className="bg-white/5 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-white/10 transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:-translate-y-1"
+            <button
+              key={key}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                setFilter(key);
+                setCurrentPage(1);
+              }}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${
+                isActive
+                  ? "border-miku-400 bg-miku-400 text-miku-ink"
+                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-miku-400 hover:bg-[var(--mint-band)]"
+              }`}
             >
-              <div>
-                <div className={`flex items-center gap-2 text-sm font-bold ${statusColor}`}>
-                  <Calendar size={14} />
-                  <span>{dateDisplay}</span>
-                </div>
-                <h3 className="mt-2 text-lg font-semibold text-white">{event.name}</h3>
-                {event.comment && (
-                  <p className="mt-1 text-sm text-gray-400">{event.comment}</p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between sm:justify-end sm:gap-6 mt-4 sm:mt-0">
-                <span className={`font-bold text-lg ${statusColor}`}>{status}</span>
-                {event.url && (
-                  <a
-                    href={event.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/10"
-                  >
-                    <ExternalLink size={14} />
-                    <span>공식 사이트</span>
-                  </a>
-                )}
-              </div>
-            </li>
+              {label}
+              <span
+                className={`text-xs tabular-nums ${isActive ? "opacity-70" : "text-[var(--muted)]"}`}
+              >
+                {count}
+              </span>
+            </button>
           );
         })}
-      </ul>
+      </div>
+
+      {displayedEvents.length === 0 ? (
+        <p className="mt-8 rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[var(--line)] dark:text-neutral-400">
+          {filter === "all"
+            ? "등록된 이벤트가 없습니다."
+            : "해당 상태의 이벤트가 없습니다."}
+        </p>
+      ) : (
+        monthGroups.map((group) => (
+          <section key={group.label} aria-label={group.label}>
+            <h2 className="mt-10 flex items-baseline gap-2.5 text-lg font-extrabold tracking-tight text-[var(--ink)]">
+              {group.label}
+              <span className="text-sm font-bold tabular-nums text-[var(--muted)]">
+                {monthTotals.get(group.label) ?? group.events.length}개
+              </span>
+            </h2>
+            <ul>
+              {group.events.map((event) => (
+                <EventTicket
+                  key={event.id}
+                  event={event}
+                  today={today}
+                  onOpen={setSelected}
+                  pageVariant
+                />
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
 
       {totalPages > 1 && (
         <Pagination
@@ -139,6 +292,10 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
           onPageChange={setCurrentPage}
         />
       )}
-    </main>
+
+      {selected && (
+        <EventModal event={selected} today={today} onClose={() => setSelected(null)} />
+      )}
+    </div>
   );
 }

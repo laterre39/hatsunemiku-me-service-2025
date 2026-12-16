@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -20,7 +21,8 @@ export async function GET() {
     });
     return NextResponse.json(playlists);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching playlists", error }, { status: 500 });
+    console.error("Error fetching playlists:", error);
+    return NextResponse.json({ message: "Error fetching playlists" }, { status: 500 });
   }
 }
 
@@ -37,6 +39,11 @@ export async function POST(request: NextRequest) {
 
     if (!playlistId || !platform || !name) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+    }
+
+    // 스포티파이는 정책상 곡 조회가 막혀 신규 등록을 받지 않는다.
+    if (platform !== "youtube") {
+      return NextResponse.json({ message: "Only YouTube playlists are supported" }, { status: 400 });
     }
 
     const lastPlaylist = await prisma.vocaPlaylist.findFirst({
@@ -61,7 +68,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newPlaylist);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating playlist", error }, { status: 500 });
+    console.error("Error creating playlist:", error);
+    return NextResponse.json({ message: "Error creating playlist" }, { status: 500 });
   }
 }
 
@@ -95,7 +103,8 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ message: "Order updated successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error updating order", error }, { status: 500 });
+    console.error("Error updating order:", error);
+    return NextResponse.json({ message: "Error updating order" }, { status: 500 });
   }
 }
 
@@ -110,7 +119,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -125,6 +134,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Playlists deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting playlists", error }, { status: 500 });
+    console.error("Error deleting playlists:", error);
+    return NextResponse.json({ message: "Error deleting playlists" }, { status: 500 });
   }
 }

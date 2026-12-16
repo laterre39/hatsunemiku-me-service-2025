@@ -60,14 +60,14 @@ function SortableRow({ community, selectedIds, handleSelectOne, openModal }: {
     <tr
       ref={setNodeRef}
       style={style}
-      className={`transition-colors duration-200 ${selectedIds.has(community.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-white/5'} ${isDragging ? 'bg-white/10 shadow-xl' : ''}`}
+      className={`transition-colors duration-200 ${selectedIds.has(community.id) ? 'bg-miku-400/10' : 'hover:bg-[var(--surface)]'} ${isDragging ? 'bg-[var(--surface)] shadow-xl' : ''}`}
     >
       <td className="px-4 py-4 text-center">
         <div className="flex justify-center items-center gap-2">
           <button
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-white p-1 rounded hover:bg-white/10"
+            className="cursor-grab active:cursor-grabbing text-[var(--muted)] hover:text-[var(--ink)] p-1 rounded hover:bg-[var(--mint-band)]"
           >
             <GripVertical size={16} />
           </button>
@@ -75,14 +75,14 @@ function SortableRow({ community, selectedIds, handleSelectOne, openModal }: {
             type="checkbox"
             checked={selectedIds.has(community.id)}
             onChange={() => handleSelectOne(community.id)}
-            className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+            className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
           />
         </div>
       </td>
       <td className="px-6 py-4 text-left">
-        <span className="text-sm font-medium text-white">{community.name}</span>
+        <span className="text-sm font-medium text-[var(--ink)]">{community.name}</span>
       </td>
-      <td className="px-6 py-4 text-left text-sm text-gray-300">
+      <td className="px-6 py-4 text-left text-sm text-[var(--ink)]">
         <p className="line-clamp-2">{community.description}</p>
       </td>
       <td className="px-6 py-4 text-center">
@@ -90,7 +90,7 @@ function SortableRow({ community, selectedIds, handleSelectOne, openModal }: {
           href={community.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center rounded-lg bg-white/10 p-2 text-gray-300 hover:bg-white/20 hover:text-white transition-colors"
+          className="inline-flex items-center justify-center rounded-lg bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)] transition-colors"
         >
           <ExternalLink size={16} />
         </a>
@@ -98,7 +98,7 @@ function SortableRow({ community, selectedIds, handleSelectOne, openModal }: {
       <td className="px-6 py-4 text-center">
         <button
           onClick={() => openModal(community)}
-          className="rounded-lg p-2 text-gray-400 transition-all hover:bg-white/10 hover:text-white hover:scale-110 mx-auto"
+          className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
           title="수정"
         >
           <Edit size={18} />
@@ -303,7 +303,7 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
             <button
               onClick={handleDeleteMany}
               disabled={isOrderChanged}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Trash2 size={16} />
               {isAllSelected ? '모두 제거' : '선택 삭제'}
@@ -312,7 +312,7 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
           {isOrderChanged && (
             <button
               onClick={handleSaveOrder}
-              className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-white transition-all hover:bg-[#2fa098] shadow-lg shadow-[#39C5BB]/20"
+              className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-all hover:bg-miku-500"
             >
               <Save size={16} />
               순서 저장
@@ -321,21 +321,21 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
         </div>
         <button
           onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-white transition-colors hover:bg-[#2fa098] shadow-lg shadow-[#39C5BB]/20"
+          className="flex items-center gap-2 rounded-lg bg-miku-400 px-4 py-2 font-bold text-miku-ink transition-colors hover:bg-miku-500"
         >
           <Plus size={20} />
           커뮤니티 추가
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-xl">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <table className="min-w-full divide-y divide-white/10 text-center">
-            <thead className="bg-white/5">
+          <table className="min-w-full divide-y divide-[var(--line)] text-center">
+            <thead className="bg-[var(--surface)]">
               <tr>
                 <th scope="col" className="px-4 py-3 w-24 align-middle text-center">
                   <div className="flex flex-col items-center justify-center gap-1 pl-8">
@@ -343,26 +343,26 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[var(--accent)] focus:ring-miku-400 focus:ring-offset-0 cursor-pointer"
                     />
-                    <span className="text-[10px] font-medium text-gray-400 whitespace-nowrap">전체</span>
+                    <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                   </div>
                 </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300 w-48">
+                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-48">
                   이름
                 </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300">
+                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)]">
                   설명
                 </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-32">
+                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-32">
                   링크
                 </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-24">
+                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
                   수정
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-[var(--line)]">
               <SortableContext
                 items={communities.map(c => c.id)}
                 strategy={verticalListSortingStrategy}
@@ -384,54 +384,54 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1a1a] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100">
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentCommunity ? "커뮤니티 수정" : "커뮤니티 추가"}
               </h2>
-              <button onClick={closeModal} className="text-gray-400 hover:text-white transition-colors">
+              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
                 <X size={24} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   이름
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="커뮤니티 이름"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   URL
                 </label>
                 <input
                   type="url"
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   placeholder="https://example.com"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   설명
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-miku-400 focus:outline-none focus:ring-1 focus:ring-miku-400 transition-all"
                   rows={3}
                   placeholder="커뮤니티 설명"
                 />
@@ -441,14 +441,14 @@ export default function CommunityManagementClient({ initialCommunities }: Commun
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#2fa098] disabled:opacity-50 transition-colors shadow-lg shadow-[#39C5BB]/20"
+                  className="rounded-xl bg-miku-400 px-6 py-2.5 text-sm font-bold text-miku-ink hover:bg-miku-500 disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>

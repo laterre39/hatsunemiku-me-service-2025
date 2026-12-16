@@ -1,82 +1,204 @@
-import { AudioLines } from 'lucide-react';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Hatsunemiku.me' },
+  description:
+    '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
+  openGraph: {
+    title: 'Hatsunemiku.me',
+    description:
+      '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
+    url: 'https://hatsunemiku.me',
+  },
+};
+
 import { YouTubeSlider } from '@/components/YouTubeSlider';
-import { Tooltip } from '@/components/Tooltip';
 import { MikuIntroduction } from '@/components/MikuIntroduction';
-import { EventSchedule } from "@/components/EventSchedule";
-import { RankingComponent } from "@/components/RankingComponent";
-import { MikuBirthdayConfetti } from "@/components/MikuBirthdayConfetti";
-import { VocaloidCommunity } from "@/components/VocaloidCommunity";
-import { getVocaEvents } from "@/services/eventService";
-import { getVocaPicks } from "@/services/pickService";
-import { getVocaCommunities } from "@/services/communityService";
-import { getVocaBirthdays } from "@/services/birthdayService";
+import { EventSchedule } from '@/components/EventSchedule';
+import { RankingComponent } from '@/components/RankingComponent';
+import { MikuBirthdayConfetti } from '@/components/MikuBirthdayConfetti';
+import { VocaloidCommunity } from '@/components/VocaloidCommunity';
+import { SectionHeader } from '@/components/SectionHeader';
+import { Marquee } from '@/components/Marquee';
+import { Reveal } from '@/components/Reveal';
+import { getVocaEvents } from '@/services/eventService';
+import { getVocaPicks } from '@/services/pickService';
+import { getVocaCommunities } from '@/services/communityService';
+import { getVocaBirthdays } from '@/services/birthdayService';
+import { getVocaAlbums } from '@/services/albumService';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default async function Home() {
-    const [events, picks, communities, birthdays] = await Promise.all([
-        getVocaEvents(),
-        getVocaPicks(),
-        getVocaCommunities(),
-        getVocaBirthdays(),
-    ]);
+  const [events, picks, communities, birthdays, albums] = await Promise.all([
+    getVocaEvents(),
+    getVocaPicks(),
+    getVocaCommunities(),
+    getVocaBirthdays(),
+    getVocaAlbums(),
+  ]);
+  const featuredAlbums = albums.filter((album) => album.isFeatured).slice(0, 4);
 
-    const videoIds = picks.map(pick => pick.videoId);
+  return (
+    <>
+      {/* 오늘의 추천곡: 현재 곡 썸네일을 블러해 까는 앰비언트 배경 (YouTubeSlider 내부) */}
+      <section className="relative overflow-hidden bg-[var(--bg)]">
+        <YouTubeSlider picks={picks} />
+      </section>
 
-    return (
-        <main>
+      <div className="overflow-x-clip py-3">
+        <Marquee variant="mint" tilt="-rotate-[1deg]" />
+      </div>
 
-            {/* My Vocaloid Pick Section */}
-            <section className="mx-auto max-w-5xl pb-24">
-                <div className="flex items-center mb-6 gap-2 font-bold text-2xl text-white">
-                    <AudioLines/>
-                    <h2>My Vocaloid Pick</h2>
-                    <Tooltip text="커뮤니티 유저들의 추천을 통해서 보컬로이드 뮤비를 선정하고 있습니다, 랜덤으로 선정된 20개의 영상을 서비스 하고 있습니다."/>
-                </div>
-                <YouTubeSlider videos={videoIds} />
-            </section>
+      {/* 신곡 랭킹: 최근 90일 */}
+      <section>
+        <div className="site-container py-12 md:py-16">
+          <Reveal>
+            <SectionHeader
+              word="NEW"
+              title="신곡 랭킹"
+              description="최근 3개월 안에 발표된 인기곡을 확인하세요"
+            />
+            <RankingComponent period="recent" showMoreLink />
+          </Reveal>
+        </div>
+      </section>
 
-            {/* Miku Introduction Section */}
-            <section className="mx-auto max-w-5xl pb-24">
-                <div className="flex items-center mb-6 gap-2 font-bold text-2xl text-white">
-                    <AudioLines/>
-                    <h2>About Hatsune Miku</h2>
-                    <Tooltip text="🍒 まじで 愛していい感 すきすき？ 恋していい感 すきすき？ どれみが怖いぞ チェリーチェリー そうでもない感 むりむり？ どうでもいい感 むりむり？ トゲみが怖いぞ ベイビーベイビー"/>
-                </div>
-                <MikuIntroduction/>
-            </section>
+      {/* 전체 보카로곡 랭킹: 테마 연동 배경 (라이트 옅은 민트 / 다크 짙은 청록) */}
+      <section className="bg-[var(--mint-band)]">
+        <div className="site-container py-12 md:py-16">
+          <Reveal>
+            <SectionHeader
+              word="RANKING"
+              title="명곡 랭킹"
+              description="오래도록 사랑받는 보카로 명곡을 들어보세요"
+            />
+            <RankingComponent period="all" />
+          </Reveal>
+        </div>
+      </section>
 
-            {/* Vocaloid Ranking Section */}
-            <section className="mx-auto max-w-5xl pb-24">
-                <div className="flex items-center mb-6 gap-2 font-bold text-2xl text-white">
-                    <AudioLines/>
-                    <h2>Vocaloid Ranking</h2>
-                    <Tooltip text="보컬로이드 신곡 랭킹을 집계해서 제공하고 있습니다 [VocaDB 제공]"/>
-                </div>
-                <RankingComponent/>
-            </section>
+      <div className="overflow-x-clip py-3">
+        <Marquee
+          variant="pink"
+          tilt="rotate-[1deg]"
+          items={[
+            'EVENT',
+            '39AREA',
+            'COMMUNITY',
+            'HATSUNE MIKU',
+            'VOCALOID',
+            '39',
+          ]}
+        />
+      </div>
 
-            {/* Vocaloid Event Schedule Section */}
-            <section className="mx-auto max-w-5xl pb-24">
-                <div className="flex items-center mb-6 gap-2 font-bold text-2xl text-white">
-                    <AudioLines/>
-                    <h2>Vocaloid Event Schedule</h2>
-                    <Tooltip text="올해의 보컬로이드 관련 이벤트 스케쥴을 안내합니다."/>
-                </div>
-                <EventSchedule events={events}/>
-            </section>
+      {/* 큐레이터 앨범: 추천 노출 앨범이 있을 때만 표시 */}
+      {featuredAlbums.length > 0 && (
+        <section>
+          <div className="site-container py-12 md:py-16">
+            <Reveal>
+              <SectionHeader
+                word="ALBUMS"
+                title="추천 앨범"
+                description="엄선한 보카로 앨범을 소개합니다"
+              />
+              <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
+                {featuredAlbums.map((album) => (
+                  <li key={album.id}>
+                    <Link
+                      href={`/albums#album-${album.vocadbId}`}
+                      className="group block"
+                    >
+                      {album.coverUrl ? (
+                        <Image
+                          src={album.coverUrl}
+                          alt={`${album.name} 커버`}
+                          width={480}
+                          height={480}
+                          className="aspect-square w-full rounded-xl object-cover ring-[1.5px] ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden
+                          className="flex aspect-square w-full items-center justify-center rounded-xl bg-[var(--mint-band)] text-3xl font-black text-[var(--accent)] transition-transform duration-200 group-hover:-translate-y-1"
+                        >
+                          ♪
+                        </div>
+                      )}
+                      <p className="mt-3 truncate text-[15px] font-extrabold tracking-tight text-[var(--ink)]">
+                        {album.name}
+                      </p>
+                      <p className="mt-0.5 truncate text-[13px] text-[var(--muted)]">
+                        {album.artistString}
+                      </p>
+                      {album.comment && (
+                        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed break-keep text-[var(--muted)]">
+                          {album.comment}
+                        </p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex justify-end">
+                <Link
+                  href="/albums"
+                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-100 dark:hover:text-miku-400"
+                >
+                  앨범 보기
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
-            {/* Vocaloid Community Section */}
-            <section className="mx-auto max-w-5xl pb-24">
-                <div className="flex items-center mb-6 gap-2 font-bold text-2xl text-white">
-                    <AudioLines/>
-                    <h2>Vocaloid Community</h2>
-                    <Tooltip text="국내 보컬로이드 커뮤니티를 소개합니다."/>
-                </div>
-                <VocaloidCommunity communities={communities}/>
-            </section>
+      {/* 이벤트: 전체 너비 섹션 */}
+      <section className="border-t border-[var(--line)]">
+        <div className="site-container py-12 md:py-16">
+          <Reveal>
+            <SectionHeader
+              word="EVENT"
+              title="다가오는 이벤트"
+              description="보컬로이드 관련 이벤트 일정을 안내합니다"
+            />
+            <EventSchedule events={events} />
+          </Reveal>
+        </div>
+      </section>
 
-            {/*생일 표시용 컴포넌트*/}
-            <MikuBirthdayConfetti birthdays={birthdays} />
+      {/* 커뮤니티: 전체 너비 섹션 (이벤트와 분리) */}
+      <section className="border-t border-[var(--line)] bg-[var(--bg)]">
+        <div className="site-container py-12 md:py-16">
+          <Reveal>
+            <SectionHeader
+              word="COMMUNITY"
+              title="커뮤니티"
+              description="보컬로이드 커뮤니티를 확인하세요"
+            />
+            <VocaloidCommunity communities={communities} />
+          </Reveal>
+        </div>
+      </section>
 
-        </main>
-    );
+      {/* 소개: 타이틀 → 일러스트 → 콘텐츠 */}
+      <section className="bg-[var(--mint-band)]">
+        <div className="site-container py-6 md:py-8">
+          <Reveal>
+            <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[var(--accent)]">
+              CV01<span className="mx-1.5 text-miku-400">/</span>VIRTUAL SINGER<span className="mx-1.5 text-miku-400">/</span>2007.08.31
+            </p>
+            <h2 className="text-[1.375rem] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-2xl">미쿠를 소개합니다</h2>
+            <MikuIntroduction />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 생일 팝업 + 폭죽 */}
+      <MikuBirthdayConfetti birthdays={birthdays} />
+    </>
+  );
 }

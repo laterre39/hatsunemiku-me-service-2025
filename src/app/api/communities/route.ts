@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag, revalidatePath } from "next/cache";
+import { isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -20,7 +21,8 @@ export async function GET() {
     });
     return NextResponse.json(communities);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching communities", error }, { status: 500 });
+    console.error("Error fetching communities:", error);
+    return NextResponse.json({ message: "Error fetching communities" }, { status: 500 });
   }
 }
 
@@ -58,7 +60,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newCommunity);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating community", error }, { status: 500 });
+    console.error("Error creating community:", error);
+    return NextResponse.json({ message: "Error creating community" }, { status: 500 });
   }
 }
 
@@ -91,7 +94,8 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ message: "Order updated successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error updating order", error }, { status: 500 });
+    console.error("Error updating order:", error);
+    return NextResponse.json({ message: "Error updating order" }, { status: 500 });
   }
 }
 
@@ -106,7 +110,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -121,6 +125,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Communities deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting communities", error }, { status: 500 });
+    console.error("Error deleting communities:", error);
+    return NextResponse.json({ message: "Error deleting communities" }, { status: 500 });
   }
 }

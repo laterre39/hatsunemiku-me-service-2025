@@ -19,6 +19,17 @@ export async function PATCH(
     const body = await request.json();
     const { playlistId, platform, name, description, creator, isSlider } = body;
 
+    // 기존 스포티파이 항목의 값 유지는 허용하되, 새로 스포티파이로 바꾸지는 못한다.
+    if (platform !== "youtube") {
+      const existing = await prisma.vocaPlaylist.findUnique({
+        where: { id: Number(id) },
+        select: { platform: true },
+      });
+      if (!existing || existing.platform !== platform) {
+        return NextResponse.json({ message: "Only YouTube playlists are supported" }, { status: 400 });
+      }
+    }
+
     const updatedPlaylist = await prisma.vocaPlaylist.update({
       where: { id: Number(id) },
       data: {
@@ -36,7 +47,8 @@ export async function PATCH(
 
     return NextResponse.json(updatedPlaylist);
   } catch (error) {
-    return NextResponse.json({ message: "Error updating playlist", error }, { status: 500 });
+    console.error("Error updating playlist:", error);
+    return NextResponse.json({ message: "Error updating playlist" }, { status: 500 });
   }
 }
 
@@ -62,6 +74,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Playlist deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting playlist", error }, { status: 500 });
+    console.error("Error deleting playlist:", error);
+    return NextResponse.json({ message: "Error deleting playlist" }, { status: 500 });
   }
 }

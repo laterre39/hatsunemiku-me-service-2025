@@ -6,6 +6,9 @@ export interface GalleryItem {
     artistUrl: string;
     sourceUrl: string;
     imageUrl: string; // Path relative to /public
+    // 원본 치수. 비율 계산용이라 적어 두면 원본을 미리 받지 않아도 된다.
+    width: number;
+    height: number;
 }
 
 // Placeholder data. Replace with your curated and permitted artworks.
@@ -18,6 +21,8 @@ export const galleryItems: GalleryItem[] = [
         artistUrl: "https://gall.dcinside.com/mikuhatsune/381515",
         sourceUrl: "https://gall.dcinside.com/mikuhatsune/381515",
         imageUrl: "/gallery/cherrypop.png",
+        width: 3884,
+        height: 4096,
     },
     {
         id: 2,
@@ -27,6 +32,8 @@ export const galleryItems: GalleryItem[] = [
         artistUrl: "https://x.com/Sei_Oekaki__",
         sourceUrl: "https://gall.dcinside.com/mikuhatsune/408662",
         imageUrl: "/gallery/mikualbum-sei.jpg",
+        width: 2048,
+        height: 2048,
     },
     {
         id: 3,
@@ -36,6 +43,8 @@ export const galleryItems: GalleryItem[] = [
         artistUrl: "https://x.com/gomya3939",
         sourceUrl: "https://gall.dcinside.com/mikuhatsune/391816",
         imageUrl: "/gallery/1756832202.jpg",
+        width: 2500,
+        height: 2500,
     },
     {
         id: 4,
@@ -45,6 +54,8 @@ export const galleryItems: GalleryItem[] = [
         artistUrl: "https://x.com/cox2kana",
         sourceUrl: "https://gall.dcinside.com/mikuhatsune/385337",
         imageUrl: "/gallery/1756832527.png",
+        width: 1873,
+        height: 2840,
     },
     {
         id: 5,
@@ -54,5 +65,7 @@ export const galleryItems: GalleryItem[] = [
         artistUrl: "https://www.pixiv.net/users/81933237",
         sourceUrl: "https://www.pixiv.net/artworks/134477317",
         imageUrl: "/gallery/1756966342.webp",
+        width: 1280,
+        height: 1930,
     },
 ];

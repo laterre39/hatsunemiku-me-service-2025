@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { revalidateTag } from "next/cache";
+import { isEmail, isValidIds } from "@/lib/validation";
 
 // 목록 조회
 export async function GET() {
@@ -17,7 +18,8 @@ export async function GET() {
     });
     return NextResponse.json(whitelist);
   } catch (error) {
-    return NextResponse.json({ message: "Error fetching whitelist", error }, { status: 500 });
+    console.error("Error fetching whitelist:", error);
+    return NextResponse.json({ message: "Error fetching whitelist" }, { status: 500 });
   }
 }
 
@@ -35,10 +37,13 @@ export async function POST(request: NextRequest) {
     if (!email) {
       return NextResponse.json({ message: "Email is required" }, { status: 400 });
     }
+    if (!isEmail(email)) {
+      return NextResponse.json({ message: "Invalid email" }, { status: 400 });
+    }
 
     const newEntry = await prisma.whiteList.create({
       data: {
-        email,
+        email: email.trim().toLowerCase(),
         memo,
       },
     });
@@ -47,7 +52,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(newEntry);
   } catch (error) {
-    return NextResponse.json({ message: "Error creating whitelist entry", error }, { status: 500 });
+    console.error("Error creating whitelist entry:", error);
+    return NextResponse.json({ message: "Error creating whitelist entry" }, { status: 500 });
   }
 }
 
@@ -62,7 +68,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const { ids } = body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!isValidIds(ids, "int")) {
       return NextResponse.json({ message: "IDs array is required" }, { status: 400 });
     }
 
@@ -76,6 +82,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ message: "Whitelist entries deleted successfully" });
   } catch (error) {
-    return NextResponse.json({ message: "Error deleting whitelist entries", error }, { status: 500 });
+    console.error("Error deleting whitelist entries:", error);
+    return NextResponse.json({ message: "Error deleting whitelist entries" }, { status: 500 });
   }
 }
