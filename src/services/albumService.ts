@@ -123,8 +123,18 @@ function mapAlbum(
   data: VocaDbAlbumResponse,
 ): CuratedAlbum {
   const seen = new Set<string>();
+  const streamingPattern =
+    /spotify|apple music|itunes|youtube|amazon music|line music|awa|recochoku|mora|ototoy/i;
+  const sortedLinks = [...(data.webLinks ?? [])].sort((a, b) => {
+    const rank = (link: (typeof a)) =>
+      streamingPattern.test(link.description) ||
+      /spotify\.com|music\.apple|youtube\.com|music\.youtube/.test(link.url)
+        ? 0
+        : 1;
+    return rank(a) - rank(b);
+  });
   const links: AlbumLink[] = [];
-  for (const link of data.webLinks ?? []) {
+  for (const link of sortedLinks) {
     // 위키 등 참조 링크는 듣기 링크가 아니므로 제외한다.
     if (link.disabled || link.category === 'Reference') continue;
     if (seen.has(link.description)) continue;
@@ -182,6 +192,6 @@ export const getVocaAlbums = unstable_cache(
     );
     return albums.filter((album): album is CuratedAlbum => album !== null);
   },
-  ['voca-albums-list-v2'],
+  ['voca-albums-list-v3'],
   { revalidate: 21600, tags: ['voca-albums'] },
 );

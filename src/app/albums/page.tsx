@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function AlbumsPage() {
   const albums = await getVocaAlbums();
-  const featured = albums.filter((album) => album.isFeatured).slice(0, 4);
+  const featured = albums.filter((album) => album.isFeatured).slice(0, 5);
 
   return (
     <main>
@@ -67,39 +67,29 @@ export default async function AlbumsPage() {
                 </span>
               </a>
             )}
-            <ul className="flex flex-col divide-y divide-[var(--line)]">
+            <ul className="grid grid-cols-2 gap-4 sm:gap-5">
               {featured.slice(1).map((album) => (
-                <li key={album.id} className="flex-1">
-                  <a
-                    href={`#album-${album.vocadbId}`}
-                    className="group flex h-full items-center gap-4 py-4 first:pt-0 last:pb-0"
-                  >
+                <li key={album.id}>
+                  <a href={`#album-${album.vocadbId}`} className="group block">
                     {album.coverUrl ? (
                       <Image
                         src={album.coverUrl}
                         alt={`${album.name} 커버`}
-                        width={240}
-                        height={240}
-                        className="aspect-square w-24 shrink-0 rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-0.5 sm:w-28 dark:ring-white/10"
+                        width={360}
+                        height={360}
+                        className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
                       />
                     ) : (
-                      <div aria-hidden className="flex aspect-square w-24 shrink-0 items-center justify-center rounded-xl bg-[#e9f7f5] text-2xl font-black text-[#0b6e66] sm:w-28 dark:bg-[#0d2422] dark:text-[#39c5bb]">
+                      <div aria-hidden className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#e9f7f5] text-3xl font-black text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]">
                         ♪
                       </div>
                     )}
-                    <span className="min-w-0">
-                      <span className="block truncate text-base font-extrabold tracking-tight text-[var(--ink)]">
-                        {album.name}
-                      </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-[var(--muted)]">
-                        {album.artistString}
-                        {album.releaseYear ? ` · ${album.releaseYear}` : ''}
-                      </span>
-                      {album.comment && (
-                        <span className="mt-1.5 line-clamp-2 block text-[13px] leading-relaxed break-keep text-[var(--muted)]">
-                          {album.comment}
-                        </span>
-                      )}
+                    <span className="mt-2.5 block truncate text-sm font-extrabold tracking-tight text-[var(--ink)]">
+                      {album.name}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[13px] text-[var(--muted)]">
+                      {album.artistString}
+                      {album.releaseYear ? ` · ${album.releaseYear}` : ''}
                     </span>
                   </a>
                 </li>
@@ -115,12 +105,12 @@ export default async function AlbumsPage() {
         </p>
       ) : (
         <>
-          <div className="mb-2 flex items-baseline gap-2.5 border-t border-[var(--line)] pt-10">
+          <div className="mb-2 flex items-center gap-2.5 border-t border-[var(--line)] pt-10">
             <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
               앨범 목록
             </h2>
-            <span className="text-sm font-bold text-[var(--muted)]">
-              {albums.length}장
+            <span className="inline-flex items-center rounded-full bg-[#e9f7f5] px-2.5 py-1 text-xs font-extrabold text-[#0b6e66] dark:bg-[#0d2422] dark:text-[#39c5bb]">
+              총 {albums.length}장
             </span>
           </div>
           <ul>
@@ -160,15 +150,19 @@ export default async function AlbumsPage() {
                   </p>
                 )}
                 {album.tracks.length > 0 && (
-                  <p className="mt-3 text-[13px] text-[var(--muted)]">
-                    <span className="font-bold text-[var(--ink)]">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-[13px] font-bold text-[var(--ink)]">
                       추천 트랙
-                    </span>{' '}
-                    {album.tracks
-                      .slice(0, 3)
-                      .map((track) => track.name)
-                      .join(' / ')}
-                  </p>
+                    </span>
+                    {album.tracks.slice(0, 3).map((track) => (
+                      <span
+                        key={track.name}
+                        className="inline-flex items-center rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-bold text-[var(--muted)]"
+                      >
+                        {track.name}
+                      </span>
+                    ))}
+                  </div>
                 )}
                 {album.links.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
