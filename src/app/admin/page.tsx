@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
-import { LayoutDashboard, Calendar, Music, Users, Newspaper, ListMusic, Globe, Gift, LogOut, ShieldAlert, ArrowUpRight, UserCog } from "lucide-react";
+import { LayoutDashboard, Calendar, Music, Users, Newspaper, ListMusic, Disc3, Globe, Gift, LogOut, ShieldAlert, ArrowUpRight, UserCog } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import AccessDenied from "@/components/AccessDenied";
 
@@ -23,6 +23,7 @@ export default async function AdminDashboard() {
     { name: "사용자 관리", href: "/admin/users", icon: UserCog, description: "회원 목록 조회 및 권한 설정", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20", shadow: "shadow-orange-400/20", size: "col-span-1 md:col-span-2 row-span-2", requiredRole: "ADMIN" },
     { name: "추천 영상 관리", href: "/admin/picks", icon: Music, description: "메인 페이지 추천 영상 관리", color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/20", shadow: "shadow-purple-400/20", size: "col-span-1 md:col-span-2" },
     { name: "플레이리스트 관리", href: "/admin/playlists", icon: ListMusic, description: "유튜브/스포티파이 플리 관리", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20", shadow: "shadow-green-400/20", size: "col-span-1 md:col-span-2" },
+    { name: "앨범 관리", href: "/admin/albums", icon: Disc3, description: "VocaDB 앨범 큐레이션 관리", color: "text-teal-400", bg: "bg-teal-500/10", border: "border-teal-500/20", shadow: "shadow-teal-400/20", size: "col-span-1 md:col-span-2" },
     { name: "커뮤니티 관리", href: "/admin/communities", icon: Users, description: "보컬로이드 커뮤니티 목록 관리", color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20", shadow: "shadow-yellow-400/20", size: "col-span-1 md:col-span-2" },
     { name: "생일 정보 관리", href: "/admin/birthdays", icon: Gift, description: "캐릭터 생일 및 기념일 관리", color: "text-pink-400", bg: "bg-pink-500/10", border: "border-pink-500/20", shadow: "shadow-pink-400/20", size: "col-span-1 md:col-span-2" },
     { name: "사이트 링크 관리", href: "/admin/sites", icon: Globe, description: "푸터 및 관련 사이트 링크 관리", color: "text-indigo-400", bg: "bg-indigo-500/10", border: "border-indigo-500/20", shadow: "shadow-indigo-400/20", size: "col-span-1 md:col-span-2" },

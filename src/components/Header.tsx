@@ -12,6 +12,7 @@ const navItems = [
   { href: '/about', ko: '소개', en: 'About' },
   { href: '/music', ko: '음악', en: 'Music' },
   { href: '/playlists', ko: '플레이리스트', en: 'Playlist' },
+  { href: '/albums', ko: '앨범', en: 'Albums' },
   { href: '/event', ko: '이벤트', en: 'Event' },
   { href: '/news', ko: '뉴스', en: 'News' },
   { href: '/gallery', ko: '갤러리', en: 'Gallery' },

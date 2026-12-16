@@ -41,6 +41,14 @@ const nextConfig = {
         pathname: '/image/**',
       },
 
+      // VocaDB 앨범 커버
+      {
+        protocol: 'https',
+        hostname: 'static.vocadb.net',
+        port: '',
+        pathname: '/img/**',
+      },
+
       // 구글 계정
       {
         protocol: 'https',

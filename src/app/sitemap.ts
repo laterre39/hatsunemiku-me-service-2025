@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 const BASE_URL = 'https://hatsunemiku.me';
 
 // 공개 페이지 목록. 어드민·API·인증 경로는 robots.ts에서 차단한다.
-const PUBLIC_PATHS = ['', '/about', '/music', '/playlists', '/event', '/news', '/gallery'];
+const PUBLIC_PATHS = ['', '/about', '/music', '/playlists', '/albums', '/event', '/news', '/gallery'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_PATHS.map((path) => ({

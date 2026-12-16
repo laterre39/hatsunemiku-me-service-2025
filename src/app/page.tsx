@@ -25,14 +25,19 @@ import { getVocaEvents } from '@/services/eventService';
 import { getVocaPicks } from '@/services/pickService';
 import { getVocaCommunities } from '@/services/communityService';
 import { getVocaBirthdays } from '@/services/birthdayService';
+import { getVocaAlbums } from '@/services/albumService';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export default async function Home() {
-  const [events, picks, communities, birthdays] = await Promise.all([
+  const [events, picks, communities, birthdays, albums] = await Promise.all([
     getVocaEvents(),
     getVocaPicks(),
     getVocaCommunities(),
     getVocaBirthdays(),
+    getVocaAlbums(),
   ]);
+  const featuredAlbums = albums.filter((album) => album.isFeatured).slice(0, 4);
 
   return (
     <>
@@ -87,6 +92,59 @@ export default async function Home() {
           ]}
         />
       </div>
+
+      {/* 큐레이터 앨범: 메인 노출 앨범이 있을 때만 표시 */}
+      {featuredAlbums.length > 0 && (
+        <section>
+          <div className="site-container py-12 md:py-16">
+            <Reveal>
+              <SectionHeader
+                word="ALBUMS"
+                title="큐레이터 앨범"
+                description="엄선한 보카로 앨범을 소개합니다"
+              />
+              <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
+                {featuredAlbums.map((album) => (
+                  <li key={album.id}>
+                    <Link
+                      href={`/albums#album-${album.vocadbId}`}
+                      className="group block"
+                    >
+                      {album.coverUrl ? (
+                        <Image
+                          src={album.coverUrl}
+                          alt={`${album.name} 커버`}
+                          width={480}
+                          height={480}
+                          className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden
+                          className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#e9f7f5] text-3xl font-black text-[#0b6e66] transition-transform duration-200 group-hover:-translate-y-1 dark:bg-[#0d2422] dark:text-[#39c5bb]"
+                        >
+                          ♪
+                        </div>
+                      )}
+                      <p className="mt-3 truncate text-[15px] font-extrabold tracking-tight text-[var(--ink)]">
+                        {album.name}
+                      </p>
+                      <p className="mt-0.5 truncate text-[13px] text-[var(--muted)]">
+                        {album.artistString}
+                      </p>
+                      {album.comment && (
+                        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed break-keep text-[var(--muted)]">
+                          {album.comment}
+                        </p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* 이벤트: 전체 너비 섹션 */}
       <section>
