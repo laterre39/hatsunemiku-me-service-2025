@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 export default async function AlbumsPage() {
   const albums = await getVocaAlbums();
+  const featured = albums.filter((album) => album.isFeatured).slice(0, 4);
 
   return (
     <main>
@@ -24,6 +25,44 @@ export default async function AlbumsPage() {
         title="앨범 소개"
         description="큐레이터가 고른 보컬로이드 앨범"
       />
+
+      {featured.length > 0 && (
+        <section aria-label="엄선 앨범" className="mb-10 rounded-2xl bg-[#e9f7f5] p-5 sm:p-7 dark:bg-[#0d2422]">
+          <p className="text-[11px] font-extrabold tracking-[0.08em] text-[#0b6e66] dark:text-[#39c5bb]">
+            CURATOR&apos;S PICK
+          </p>
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[var(--ink)]">
+            엄선 앨범
+          </h2>
+          <ul className="mt-5 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
+            {featured.map((album) => (
+              <li key={album.id}>
+                <a href={`#album-${album.vocadbId}`} className="group block">
+                  {album.coverUrl ? (
+                    <Image
+                      src={album.coverUrl}
+                      alt={`${album.name} 커버`}
+                      width={480}
+                      height={480}
+                      className="aspect-square w-full rounded-xl object-cover ring-1 ring-black/10 transition-transform duration-200 group-hover:-translate-y-1 dark:ring-white/10"
+                    />
+                  ) : (
+                    <div aria-hidden className="flex aspect-square w-full items-center justify-center rounded-xl bg-white text-3xl font-black text-[#0b6e66] dark:bg-[#1c1c1c] dark:text-[#39c5bb]">
+                      ♪
+                    </div>
+                  )}
+                  <p className="mt-3 truncate text-[15px] font-extrabold tracking-tight text-[var(--ink)]">
+                    {album.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-[13px] text-[var(--muted)]">
+                    {album.artistString}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {albums.length === 0 ? (
         <p className="py-16 text-center text-sm text-[var(--muted)]">

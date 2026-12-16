@@ -147,7 +147,7 @@ export default async function Home() {
       )}
 
       {/* 이벤트: 전체 너비 섹션 */}
-      <section>
+      <section className="border-t border-[#e4e8e8] dark:border-[#2c2c2c]">
         <div className="site-container py-12 md:py-16">
           <Reveal>
             <SectionHeader

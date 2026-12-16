@@ -167,11 +167,10 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h3 className="flex items-center gap-2.5 text-lg leading-none tracking-tight text-[#111] dark:text-[#f1f1f1]">
               <LogoMark className="h-8 w-8 shrink-0" />
-              <span>
-              <span className="font-[850]">Hatsune</span>
-              <span className="font-[460]">miku</span>
-              <span className="relative font-[850] text-[#39C5BB]">.<span aria-hidden className="absolute -top-[.66em] left-1/2 -translate-x-1/2 rotate-[8deg] text-[.4em] font-extrabold text-[#0b6e66] dark:text-[#39C5BB]">♪</span></span>
-              <span className="font-[850] tracking-tight text-[#0b6e66] dark:text-[#39C5BB]">me</span></span>
+              <span><span className="font-extrabold">Hatsune</span>
+              <span className="font-light">miku</span>
+              <span className="font-extrabold text-[#39C5BB]">.me</span>
+              </span>
             </h3>
             <p className="mt-3.5 text-sm leading-[1.75] text-[#333] [word-break:keep-all] dark:text-[#e5e5e5]">
               Created by MIKUMIKU. 하츠네 미쿠를 향한 팬심을 담아 한줄 한줄 정성스럽게 개발했습니다. 문의·건의사항·편집자 지원 환영합니다.
