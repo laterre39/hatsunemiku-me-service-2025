@@ -25,6 +25,43 @@ interface VideoMeta {
   author: string;
 }
 
+type MetaResult =
+  | { status: 'ok'; meta: VideoMeta }
+  | { status: 'unavailable' } // 삭제·비공개·잘못된 영상: 슬라이드에서 제외
+  | { status: 'unknown' }; // 네트워크 오류 등 일시적 실패: 곡은 유지
+
+/**
+ * YouTube oEmbed로 곡 정보를 조회한다.
+ * 삭제된 영상은 404, 비공개 영상은 401/403, 잘못된 영상 ID는 400으로 응답하므로
+ * 이 경우만 'unavailable'로 판정한다. 그 외 실패(네트워크, 5xx, 타임아웃)는
+ * 일시적 문제일 수 있어 곡을 버리지 않는다.
+ */
+async function fetchVideoMeta(videoId: string): Promise<MetaResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(
+        `https://www.youtube.com/watch?v=${videoId}`,
+      )}&format=json`,
+      { signal: controller.signal },
+    );
+    if (res.ok) {
+      const data = await res.json();
+      return { status: 'ok', meta: { title: data.title, author: data.author_name } };
+    }
+    if ([400, 401, 403, 404].includes(res.status)) return { status: 'unavailable' };
+    return { status: 'unknown' };
+  } catch {
+    return { status: 'unknown' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const DISPLAY_COUNT = 10;
+const VALIDATE_CONCURRENCY = 5;
+
 
 /**
  * 커버플로우/peek 슬라이드 스타일.
@@ -100,7 +137,63 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   // 550ms 슬라이드 전환과 겹쳐 버벅였다.
   const [playingId, setPlayingId] = useState<number | null>(null);
 
-  const shuffledPicks = useMemo(() => shuffleArray(picks).slice(0, 10), [picks]);
+  // 후보 풀 전체를 섞어 두고, oEmbed 검증으로 삭제·비공개 영상을 걸러내며
+  // 순서대로 10개를 채운다. 검증 전에는 null(로딩 표시).
+  const candidatePool = useMemo(() => {
+    const seen = new Set<string>();
+    return shuffleArray(picks).filter((pick) => {
+      if (seen.has(pick.videoId)) return false;
+      seen.add(pick.videoId);
+      return true;
+    });
+  }, [picks]);
+  const [validatedPicks, setValidatedPicks] = useState<VocaPick[] | null>(null);
+  const requestedMetaRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    setValidatedPicks(null);
+    setActiveIndex(0);
+    activeIndexRef.current = 0;
+    setPlayingId(null);
+    isPlayingRef.current = false;
+
+    (async () => {
+      const selected: VocaPick[] = [];
+      const metas: Record<string, VideoMeta> = {};
+      // 동시 요청을 제한하며 후보를 순서대로 검증해 10개가 차면 멈춘다.
+      // 후보가 부족하면 검증된 만큼만 표시한다.
+      for (
+        let i = 0;
+        i < candidatePool.length && selected.length < DISPLAY_COUNT;
+        i += VALIDATE_CONCURRENCY
+      ) {
+        const batch = candidatePool.slice(i, i + VALIDATE_CONCURRENCY);
+        const results = await Promise.all(batch.map((pick) => fetchVideoMeta(pick.videoId)));
+        if (cancelled) return;
+        batch.forEach((pick, j) => {
+          const result = results[j];
+          if (result.status === 'unavailable') return;
+          if (selected.length >= DISPLAY_COUNT) return;
+          selected.push(pick);
+          if (result.status === 'ok') {
+            metas[pick.videoId] = result.meta;
+            requestedMetaRef.current.add(pick.videoId);
+          }
+          // 'unknown'은 requestedMetaRef에 넣지 않아 인접 슬라이드 조회에서 한 번 더 시도한다.
+        });
+      }
+      if (cancelled) return;
+      setMetaMap((prev) => ({ ...prev, ...metas }));
+      setValidatedPicks(selected);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [candidatePool]);
+
+  const shuffledPicks = useMemo(() => validatedPicks ?? [], [validatedPicks]);
   const currentPick = shuffledPicks[activeIndex];
   const currentMeta = currentPick ? metaMap[currentPick.videoId] : undefined;
 
@@ -145,9 +238,8 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     });
   }, [shuffledPicks, activeIndex]);
 
-  // 곡 제목·아티스트는 YouTube oEmbed로 조회한다 (실패 시 코멘트만 표시).
-  // 처음부터 10곡 전부 요청하지 않고 현재 곡과 양옆 곡만 조회한다.
-  const requestedMetaRef = useRef<Set<string>>(new Set());
+  // 곡 제목·아티스트는 선정 단계 검증에서 함께 받아 metaMap에 채워진다.
+  // 검증 때 일시적 실패('unknown')로 메타가 없는 곡만 인접 슬라이드가 됐을 때 재조회한다.
   useEffect(() => {
     let cancelled = false;
     const count = shuffledPicks.length;
@@ -158,20 +250,10 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     targets.forEach((pick) => {
       if (requestedMetaRef.current.has(pick.videoId)) return;
       requestedMetaRef.current.add(pick.videoId);
-      fetch(
-        `https://www.youtube.com/oembed?url=${encodeURIComponent(
-          `https://www.youtube.com/watch?v=${pick.videoId}`,
-        )}&format=json`,
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (cancelled || !data) return;
-          setMetaMap((prev) => ({
-            ...prev,
-            [pick.videoId]: { title: data.title, author: data.author_name },
-          }));
-        })
-        .catch(() => undefined);
+      fetchVideoMeta(pick.videoId).then((result) => {
+        if (cancelled || result.status !== 'ok') return;
+        setMetaMap((prev) => ({ ...prev, [pick.videoId]: result.meta }));
+      });
     });
     return () => {
       cancelled = true;
@@ -255,6 +337,23 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     });
     advancingRef.current = 0;
   }, []);
+
+  // 삭제·비공개 영상을 걸러내는 검증 중: 실제 슬라이드와 같은 높이의 자리 표시로
+  // 레이아웃이 흔들리지 않게 한다.
+  if (validatedPicks === null && picks.length > 0) {
+    return (
+      <div className="relative isolate select-none" aria-busy="true">
+        <div className="site-container relative pb-16 pt-12 md:pb-[4.5rem] md:pt-16">
+          <SectionHeader word="PICK" title="오늘의 추천곡" description="커뮤니티에서 고른 추천 보카로 곡을 만나보세요" className="mb-5 min-w-0 sm:mb-6" />
+          <div className="mx-auto mb-3.5 h-1 max-w-[44rem] rounded-full bg-[var(--segment-track)]" />
+          <div className="py-4">
+            <div className="mx-auto aspect-video w-[80%] animate-pulse rounded-2xl bg-neutral-200 dark:bg-neutral-800 sm:w-[84%] md:w-[68%]" />
+          </div>
+          <div className="mx-auto mt-4 min-h-[8.75rem] max-w-[44rem] sm:mt-5 sm:min-h-[10rem]" />
+        </div>
+      </div>
+    );
+  }
 
   if (shuffledPicks.length === 0) {
     return (
