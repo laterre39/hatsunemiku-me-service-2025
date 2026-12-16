@@ -28,6 +28,7 @@ import { getVocaBirthdays } from '@/services/birthdayService';
 import { getVocaAlbums } from '@/services/albumService';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default async function Home() {
   const [events, picks, communities, birthdays, albums] = await Promise.all([
@@ -141,6 +142,15 @@ export default async function Home() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-8 flex justify-end">
+                <Link
+                  href="/albums"
+                  className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[#2c2c2c] dark:text-neutral-100 dark:hover:text-miku-400"
+                >
+                  앨범 보기
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
             </Reveal>
           </div>
         </section>
