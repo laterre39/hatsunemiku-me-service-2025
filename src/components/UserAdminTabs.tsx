@@ -21,14 +21,14 @@ export default function UserAdminTabs({ initialUsers, initialWhitelist }: UserAd
 
   return (
     <div>
-      <div className="mb-8 border-b border-white/10">
+      <div className="mb-8 border-b border-[var(--line)]">
         <div className="flex gap-8">
           <button
             onClick={() => setActiveTab('users')}
             className={`pb-4 text-sm font-medium transition-all relative ${
               activeTab === 'users' 
-                ? 'text-[#39C5BB]' 
-                : 'text-gray-400 hover:text-white'
+                ? 'text-[#0b6e66] dark:text-[#39C5BB]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
           >
             사용자 목록
@@ -40,8 +40,8 @@ export default function UserAdminTabs({ initialUsers, initialWhitelist }: UserAd
             onClick={() => setActiveTab('whitelist')}
             className={`pb-4 text-sm font-medium transition-all relative ${
               activeTab === 'whitelist' 
-                ? 'text-[#39C5BB]' 
-                : 'text-gray-400 hover:text-white'
+                ? 'text-[#0b6e66] dark:text-[#39C5BB]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
           >
             화이트리스트

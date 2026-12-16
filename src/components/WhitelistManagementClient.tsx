@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 interface WhiteListEntry {
   id: number;
@@ -125,26 +125,26 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
   return (
     <div className="space-y-6">
       {/* 입력 폼 */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-4 rounded-xl border border-white/10 bg-white/5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-400">이메일</label>
+            <label className="mb-1 block text-xs font-medium text-[var(--muted)]">이메일</label>
             <input
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
               placeholder="example@email.com"
               required
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-400">메모</label>
+            <label className="mb-1 block text-xs font-medium text-[var(--muted)]">메모</label>
             <input
               type="text"
               value={formData.memo}
               onChange={(e) => setFormData({ ...formData, memo: e.target.value })}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
               placeholder="메모 입력"
             />
           </div>
@@ -153,7 +153,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 text-sm font-bold text-white hover:bg-[#2fa098] disabled:opacity-50 transition-colors shadow-lg shadow-[#39C5BB]/20"
+            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
           >
             <Plus size={16} />
             추가
@@ -164,11 +164,11 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
       {/* 목록 테이블 */}
       <div>
         <div className="mb-4 flex justify-between items-center">
-          <h3 className="text-lg font-bold text-white">등록된 이메일 ({whitelist.length})</h3>
+          <h3 className="text-lg font-bold text-[var(--ink)]">등록된 이메일 ({whitelist.length})</h3>
           {selectedIds.size > 0 && (
             <button
               onClick={handleDeleteMany}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-3 py-1.5 text-sm font-bold text-red-400 transition-colors hover:bg-red-500/30"
+              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-3 py-1.5 text-sm font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
             >
               <Trash2 size={14} />
               선택 삭제
@@ -176,9 +176,9 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
-          <table className="min-w-full divide-y divide-white/10 text-center">
-            <thead className="bg-white/5">
+        <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+          <table className="min-w-full divide-y divide-[var(--line)] text-center">
+            <thead className="bg-[var(--surface)]">
               <tr>
                 <th scope="col" className="px-4 py-3 w-16 align-middle">
                   <div className="flex flex-col items-center justify-center gap-1">
@@ -186,25 +186,25 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-4 w-4 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-300 w-64">
+                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-[var(--ink)] w-64">
                   이메일
                 </th>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-gray-300">
+                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-[var(--ink)]">
                   메모
                 </th>
-                <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-gray-300 w-20">
+                <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-[var(--ink)] w-20">
                   관리
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-[var(--line)]">
               {whitelist.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-sm text-gray-500">
+                  <td colSpan={4} className="py-8 text-center text-sm text-[var(--muted)]">
                     등록된 화이트리스트가 없습니다.
                   </td>
                 </tr>
@@ -212,7 +212,7 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                 whitelist.map((entry) => (
                   <tr 
                     key={entry.id} 
-                    className={`transition-colors duration-200 ${selectedIds.has(entry.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-white/5'}`}
+                    className={`transition-colors duration-200 ${selectedIds.has(entry.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
                   >
                     <td className="px-4 py-3">
                       <div className="flex justify-center">
@@ -220,20 +220,20 @@ export default function WhitelistManagementClient({ initialWhitelist }: Whitelis
                           type="checkbox"
                           checked={selectedIds.has(entry.id)}
                           onChange={() => handleSelectOne(entry.id)}
-                          className="h-4 w-4 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                          className="h-4 w-4 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
                         />
                       </div>
                     </td>
                     <td className="px-4 py-3 text-left">
-                      <span className="text-sm text-white">{entry.email}</span>
+                      <span className="text-sm text-[var(--ink)]">{entry.email}</span>
                     </td>
-                    <td className="px-4 py-3 text-left text-sm text-gray-400">
+                    <td className="px-4 py-3 text-left text-sm text-[var(--muted)]">
                       {entry.memo || "-"}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button
                         onClick={() => handleDeleteOne(entry.id)}
-                        className="rounded-lg p-1.5 text-red-400 transition-all hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-lg p-1.5 text-red-700 dark:text-red-400 transition-all hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300"
                         title="삭제"
                       >
                         <Trash2 size={16} />

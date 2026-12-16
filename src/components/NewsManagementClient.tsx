@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Edit, Trash2, X, ExternalLink, Newspaper, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Edit, Trash2, X, ExternalLink } from "lucide-react";
 import Pagination from "./Pagination";
 
 interface VocaNews {
@@ -180,13 +180,13 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
     <div>
       <div className="flex flex-col md:flex-row justify-between items-end md:items-center mb-4 gap-4">
         {/* 탭 메뉴 (좌측 하단 배치 -> 테이블 바로 위) */}
-        <div className="flex gap-1 bg-white/5 p-1 rounded-lg">
+        <div className="flex gap-1 bg-[var(--surface)] p-1 rounded-lg">
           <button
             onClick={() => handleTabChange('hatsuneMiku')}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
               activeTab === 'hatsuneMiku' 
-                ? 'bg-[#39C5BB] text-white shadow-lg' 
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                ? 'bg-[#39C5BB] text-[#04211e]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
             }`}
           >
             하츠네 미쿠
@@ -195,8 +195,8 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
             onClick={() => handleTabChange('vocaloid')}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
               activeTab === 'vocaloid' 
-                ? 'bg-[#39C5BB] text-white shadow-lg' 
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                ? 'bg-[#39C5BB] text-[#04211e]'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]'
             }`}
           >
             보컬로이드
@@ -208,7 +208,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
           {selectedIds.size > 0 && (
             <button
               onClick={handleDeleteMany}
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-400 transition-colors hover:bg-red-500/30"
+              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
             >
               <Trash2 size={16} />
               {isAllSelected ? '모두 제거' : '선택 삭제'}
@@ -216,7 +216,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
           )}
           <button
             onClick={() => openModal()}
-            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-white transition-colors hover:bg-[#2fa098] shadow-lg shadow-[#39C5BB]/20"
+            className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
           >
             <Plus size={20} />
             뉴스 추가
@@ -224,9 +224,9 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-xl">
-        <table className="min-w-full divide-y divide-white/10 text-center">
-          <thead className="bg-white/5">
+      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
+        <table className="min-w-full divide-y divide-[var(--line)] text-center">
+          <thead className="bg-[var(--surface)]">
             <tr>
               <th scope="col" className="px-4 py-3 w-20 align-middle text-center">
                 <div className="flex flex-col items-center justify-center gap-1">
@@ -234,30 +234,30 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={handleSelectAll}
-                    className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                    className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
                   />
-                  <span className="text-[10px] font-medium text-gray-400 whitespace-nowrap">전체</span>
+                  <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                 </div>
               </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300 w-32">
+              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-32">
                 날짜
               </th>
-              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300">
+              <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)]">
                 제목
               </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-24">
+              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
                 링크
               </th>
-              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-24">
+              <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
                 수정
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-[var(--line)]">
             {paginatedNews.map((news) => (
               <tr 
                 key={news.id} 
-                className={`transition-colors duration-200 ${selectedIds.has(news.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-white/5'}`}
+                className={`transition-colors duration-200 ${selectedIds.has(news.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'}`}
               >
                 <td className="px-4 py-4 text-center">
                   <div className="flex justify-center">
@@ -265,15 +265,15 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                       type="checkbox"
                       checked={selectedIds.has(news.id)}
                       onChange={() => handleSelectOne(news.id)}
-                      className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
                     />
                   </div>
                 </td>
-                <td className="px-6 py-4 text-left text-sm text-gray-300 whitespace-nowrap">
+                <td className="px-6 py-4 text-left text-sm text-[var(--ink)] whitespace-nowrap">
                   {new Date(news.date).toLocaleDateString()}
                 </td>
                 <td className="px-6 py-4 text-left">
-                  <span className="text-sm font-medium text-white line-clamp-2">
+                  <span className="text-sm font-medium text-[var(--ink)] line-clamp-2">
                     {news.title_kr || news.title_jp}
                   </span>
                 </td>
@@ -282,7 +282,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                     href={news.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-lg bg-white/10 p-2 text-gray-300 hover:bg-white/20 hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center rounded-lg bg-[var(--surface)] p-2 text-[var(--ink)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)] transition-colors"
                   >
                     <ExternalLink size={16} />
                   </a>
@@ -290,7 +290,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <td className="px-6 py-4 text-center">
                   <button
                     onClick={() => openModal(news)}
-                    className="rounded-lg p-2 text-gray-400 transition-all hover:bg-white/10 hover:text-white hover:scale-110 mx-auto"
+                    className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
                     title="수정"
                   >
                     <Edit size={18} />
@@ -315,24 +315,24 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1a1a] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentNews ? "뉴스 수정" : "뉴스 추가"}
               </h2>
-              <button onClick={closeModal} className="text-gray-400 hover:text-white transition-colors">
+              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
                 <X size={24} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   카테고리
                 </label>
                 <div className="flex gap-4">
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'hatsuneMiku' ? 'border-teal-500 bg-teal-500/10 text-white' : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/10'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'hatsuneMiku' ? 'border-teal-500 bg-teal-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="category"
@@ -343,7 +343,7 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                     />
                     <span>하츠네 미쿠</span>
                   </label>
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'vocaloid' ? 'border-blue-500 bg-blue-500/10 text-white' : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/10'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.category === 'vocaloid' ? 'border-blue-500 bg-blue-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="category"
@@ -358,40 +358,40 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   날짜
                 </label>
                 <input
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   URL
                 </label>
                 <input
                   type="url"
                   value={formData.url}
                   onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="https://example.com"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   제목 (일본어)
                 </label>
                 <textarea
                   value={formData.title_jp}
                   onChange={(e) => setFormData({ ...formData, title_jp: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={2}
                   placeholder="뉴스 원문 제목"
                   required
@@ -399,13 +399,13 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   제목 (한국어) - 선택
                 </label>
                 <textarea
                   value={formData.title_kr}
                   onChange={(e) => setFormData({ ...formData, title_kr: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={2}
                   placeholder="뉴스 번역 제목"
                 />
@@ -415,14 +415,14 @@ export default function NewsManagementClient({ initialNews }: NewsManagementClie
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#2fa098] disabled:opacity-50 transition-colors shadow-lg shadow-[#39C5BB]/20"
+                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>

@@ -22,7 +22,7 @@ interface SearchResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-[#39C5BB] focus:outline-none";
+  "w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none";
 
 export default function AlbumManagementClient({
   initialAlbums,
@@ -148,7 +148,7 @@ export default function AlbumManagementClient({
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-[var(--muted)]">
           메타데이터는 VocaDB에서 가져오고, 여기서는 코멘트와 노출만 관리합니다.
         </p>
         <button
@@ -159,9 +159,9 @@ export default function AlbumManagementClient({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--line)]">
         <table className="w-full text-left text-sm">
-          <thead className="bg-white/5 text-gray-400">
+          <thead className="bg-[var(--surface)] text-[var(--muted)]">
             <tr>
               <th className="px-4 py-3 font-medium">순서</th>
               <th className="px-4 py-3 font-medium">VocaDB ID</th>
@@ -173,25 +173,25 @@ export default function AlbumManagementClient({
           <tbody>
             {albums.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-gray-500">
+                <td colSpan={5} className="px-4 py-10 text-center text-[var(--muted)]">
                   등록된 앨범이 없습니다.
                 </td>
               </tr>
             )}
             {albums.map((album) => (
-              <tr key={album.id} className="border-t border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 text-gray-300">{album.order}</td>
-                <td className="px-4 py-3 font-mono text-gray-300">
+              <tr key={album.id} className="border-t border-[var(--line)] hover:bg-[var(--surface)]">
+                <td className="px-4 py-3 text-[var(--ink)]">{album.order}</td>
+                <td className="px-4 py-3 font-mono text-[var(--ink)]">
                   <a
                     href={`https://vocadb.net/Al/${album.vocadb_id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#39C5BB]"
+                    className="hover:text-[#0b6e66] dark:hover:text-[#39C5BB]"
                   >
                     #{album.vocadb_id}
                   </a>
                 </td>
-                <td className="max-w-md px-4 py-3 text-gray-300">
+                <td className="max-w-md px-4 py-3 text-[var(--ink)]">
                   <span className="line-clamp-2">{album.comment || "-"}</span>
                 </td>
                 <td className="px-4 py-3 text-center">
@@ -199,8 +199,8 @@ export default function AlbumManagementClient({
                     onClick={() => toggleFeatured(album)}
                     className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                       album.is_featured
-                        ? "bg-green-500/10 text-green-400"
-                        : "bg-gray-500/10 text-gray-400"
+                        ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                        : "bg-[var(--surface)] text-[var(--muted)]"
                     }`}
                     title="추천 노출 토글"
                   >
@@ -211,14 +211,14 @@ export default function AlbumManagementClient({
                   <div className="flex justify-center gap-1">
                     <button
                       onClick={() => openEdit(album)}
-                      className="rounded-lg p-2 text-gray-400 transition hover:bg-white/10 hover:text-white"
+                      className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--mint-band)] hover:text-[var(--ink)]"
                       title="수정"
                     >
                       <Edit size={16} />
                     </button>
                     <button
                       onClick={() => remove(album)}
-                      className="rounded-lg p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-400"
+                      className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-red-500/10 hover:text-red-700 dark:text-red-400"
                       title="삭제"
                     >
                       <Trash2 size={16} />
@@ -232,22 +232,22 @@ export default function AlbumManagementClient({
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#161616] p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-bold text-[var(--ink)]">
                 {editing ? "앨범 수정" : "앨범 추가"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--mint-band)] hover:text-[var(--ink)]"
                 aria-label="닫기"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <label className="mb-2 block text-sm font-medium text-gray-300">
+            <label className="mb-2 block text-sm font-medium text-[var(--ink)]">
               VocaDB 앨범 검색
             </label>
             <div className="flex gap-2">
@@ -261,13 +261,13 @@ export default function AlbumManagementClient({
               <button
                 onClick={search}
                 disabled={searching}
-                className="inline-flex flex-none items-center gap-1.5 rounded-xl bg-white/10 px-4 text-sm font-medium text-white transition hover:bg-white/15 disabled:opacity-50"
+                className="inline-flex flex-none items-center gap-1.5 rounded-xl bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mint-band)] disabled:opacity-50"
               >
                 <Search size={15} /> {searching ? "검색 중" : "검색"}
               </button>
             </div>
             {results.length > 0 && (
-              <ul className="mt-3 max-h-56 divide-y divide-white/5 overflow-y-auto rounded-xl border border-white/10">
+              <ul className="mt-3 max-h-56 divide-y divide-[var(--line)] overflow-y-auto rounded-xl border border-[var(--line)]">
                 {results.map((result) => (
                   <li key={result.vocadbId}>
                     <button
@@ -278,7 +278,7 @@ export default function AlbumManagementClient({
                           label: `${result.name} — ${result.artistString}`,
                         }))
                       }
-                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-white/5 ${
+                      className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[var(--surface)] ${
                         form.vocadbId === String(result.vocadbId) ? "bg-[#39C5BB]/10" : ""
                       }`}
                     >
@@ -291,10 +291,10 @@ export default function AlbumManagementClient({
                         />
                       )}
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-white">
+                        <span className="block truncate text-sm font-medium text-[var(--ink)]">
                           {result.name}
                         </span>
-                        <span className="block truncate text-xs text-gray-400">
+                        <span className="block truncate text-xs text-[var(--muted)]">
                           {result.artistString}
                           {result.releaseYear ? ` · ${result.releaseYear}` : ""} · #
                           {result.vocadbId}
@@ -306,8 +306,8 @@ export default function AlbumManagementClient({
               </ul>
             )}
 
-            <label className="mt-5 mb-2 block text-sm font-medium text-gray-300">
-              VocaDB 앨범 ID {form.label && <span className="text-gray-500">({form.label})</span>}
+            <label className="mt-5 mb-2 block text-sm font-medium text-[var(--ink)]">
+              VocaDB 앨범 ID {form.label && <span className="text-[var(--muted)]">({form.label})</span>}
             </label>
             <input
               value={form.vocadbId}
@@ -317,7 +317,7 @@ export default function AlbumManagementClient({
               className={inputClass}
             />
 
-            <label className="mt-5 mb-2 block text-sm font-medium text-gray-300">
+            <label className="mt-5 mb-2 block text-sm font-medium text-[var(--ink)]">
               추천 코멘트
             </label>
             <textarea
@@ -329,33 +329,33 @@ export default function AlbumManagementClient({
             />
 
             <div className="mt-5 flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
                 <input
                   type="checkbox"
                   checked={form.isFeatured}
                   onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))}
-                  className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB]"
+                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB]"
                 />
                 추천 노출
               </label>
-              <label className="flex items-center gap-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
                 순서
                 <input
                   value={form.order}
                   onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
                   placeholder="자동"
                   inputMode="numeric"
-                  className="w-20 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:border-[#39C5BB] focus:outline-none"
+                  className="w-20 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[#39C5BB] focus:outline-none"
                 />
               </label>
             </div>
 
-            {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+            {error && <p className="mt-4 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
             <div className="mt-6 flex justify-end gap-2">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-xl bg-white/5 px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/10"
+                className="rounded-xl bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--mint-band)]"
               >
                 취소
               </button>

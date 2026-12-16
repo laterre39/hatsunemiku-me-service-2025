@@ -10,17 +10,17 @@ export default function AccessDenied() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
       <div className="mb-6 rounded-full bg-red-500/10 p-6 ring-1 ring-red-500/20">
-        <ShieldAlert className="h-16 w-16 text-red-400" />
+        <ShieldAlert className="h-16 w-16 text-red-700 dark:text-red-400" />
       </div>
-      <h1 className="mb-2 text-3xl font-bold text-white">접근 권한이 없습니다</h1>
-      <p className="mb-8 text-gray-400">
+      <h1 className="mb-2 text-3xl font-bold text-[var(--ink)]">접근 권한이 없습니다</h1>
+      <p className="mb-8 text-[var(--muted)]">
         이 페이지에 접근할 수 있는 권한이 없습니다.<br />
         관리자 계정으로 로그인하거나 관리자에게 문의해주세요.
       </p>
       <div className="flex gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 font-medium text-white transition-colors hover:bg-white/20"
+          className="flex items-center gap-2 rounded-xl bg-[var(--surface)] px-6 py-3 font-medium text-[var(--ink)] transition-colors hover:bg-[var(--mint-band)]"
         >
           <Home size={18} />
           홈으로
@@ -29,7 +29,7 @@ export default function AccessDenied() {
         {session ? (
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center gap-2 rounded-xl bg-red-500/20 px-6 py-3 font-bold text-red-400 transition-colors hover:bg-red-500/30"
+            className="flex items-center gap-2 rounded-xl bg-red-500/20 px-6 py-3 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30"
           >
             <LogOut size={18} />
             로그아웃
@@ -37,7 +37,7 @@ export default function AccessDenied() {
         ) : (
           <button
             onClick={() => signIn()}
-            className="flex items-center gap-2 rounded-xl bg-[#39C5BB] px-6 py-3 font-bold text-white transition-colors hover:bg-[#2fa098]"
+            className="flex items-center gap-2 rounded-xl bg-[#39C5BB] px-6 py-3 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
           >
             <LogIn size={18} />
             로그인

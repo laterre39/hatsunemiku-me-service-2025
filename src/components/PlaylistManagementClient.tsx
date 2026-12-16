@@ -64,14 +64,14 @@ function SortableRow({ playlist, selectedIds, handleSelectOne, openModal }: {
     <tr
       ref={setNodeRef}
       style={style}
-      className={`transition-colors duration-200 ${selectedIds.has(playlist.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-white/5'} ${isDragging ? 'bg-white/10 shadow-xl' : ''}`}
+      className={`transition-colors duration-200 ${selectedIds.has(playlist.id) ? 'bg-[#39C5BB]/10' : 'hover:bg-[var(--surface)]'} ${isDragging ? 'bg-[var(--surface)] shadow-xl' : ''}`}
     >
       <td className="px-4 py-4 text-center">
         <div className="flex justify-center items-center gap-2">
           <button
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing text-gray-500 hover:text-white p-1 rounded hover:bg-white/10"
+            className="cursor-grab active:cursor-grabbing text-[var(--muted)] hover:text-[var(--ink)] p-1 rounded hover:bg-[var(--mint-band)]"
           >
             <GripVertical size={16} />
           </button>
@@ -79,7 +79,7 @@ function SortableRow({ playlist, selectedIds, handleSelectOne, openModal }: {
             type="checkbox"
             checked={selectedIds.has(playlist.id)}
             onChange={() => handleSelectOne(playlist.id)}
-            className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+            className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
           />
         </div>
       </td>
@@ -95,28 +95,28 @@ function SortableRow({ playlist, selectedIds, handleSelectOne, openModal }: {
       <td className="px-6 py-4 text-left">
         <div className="flex flex-col">
           <span className="flex items-center gap-2">
-            <span className="text-sm font-medium text-white">{playlist.name}</span>
+            <span className="text-sm font-medium text-[var(--ink)]">{playlist.name}</span>
             {playlist.platform !== 'youtube' && (
-              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">공개 미표시</span>
+              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">공개 미표시</span>
             )}
           </span>
-          <span className="text-xs text-gray-400 font-mono">{playlist.playlist_id}</span>
+          <span className="text-xs text-[var(--muted)] font-mono">{playlist.playlist_id}</span>
         </div>
       </td>
-      <td className="px-6 py-4 text-left text-sm text-gray-300">
+      <td className="px-6 py-4 text-left text-sm text-[var(--ink)]">
         {playlist.creator || "-"}
       </td>
       <td className="px-6 py-4 text-center">
         {playlist.is_slider ? (
-          <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-400">ON</span>
+          <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-400">ON</span>
         ) : (
-          <span className="inline-flex items-center rounded-full bg-gray-500/10 px-2 py-1 text-xs font-medium text-gray-400">OFF</span>
+          <span className="inline-flex items-center rounded-full bg-[var(--surface)] px-2 py-1 text-xs font-medium text-[var(--muted)]">OFF</span>
         )}
       </td>
       <td className="px-6 py-4 text-center">
         <button
           onClick={() => openModal(playlist)}
-          className="rounded-lg p-2 text-gray-400 transition-all hover:bg-white/10 hover:text-white hover:scale-110 mx-auto"
+          className="rounded-lg p-2 text-[var(--muted)] transition-all hover:bg-[var(--mint-band)] hover:text-[var(--ink)] hover:scale-110 mx-auto"
           title="수정"
         >
           <Edit size={18} />
@@ -348,7 +348,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
             <button
               onClick={handleDeleteMany}
               disabled={isOrderChanged} // 순서 변경 중에는 삭제 비활성화
-              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-lg bg-red-500/20 px-4 py-2 font-bold text-red-700 dark:text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Trash2 size={16} />
               {isAllSelected ? '모두 제거' : '선택 삭제'}
@@ -357,7 +357,7 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
           {isOrderChanged && (
             <button
               onClick={handleSaveOrder}
-              className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-white transition-all hover:bg-[#2fa098] shadow-lg shadow-[#39C5BB]/20"
+              className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-all hover:bg-[#2fa098]"
             >
               <Save size={16} />
               순서 저장
@@ -366,21 +366,21 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
         </div>
         <button
           onClick={() => openModal()}
-          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-white transition-colors hover:bg-[#2fa098] shadow-lg shadow-[#39C5BB]/20"
+          className="flex items-center gap-2 rounded-lg bg-[#39C5BB] px-4 py-2 font-bold text-[#04211e] transition-colors hover:bg-[#2fa098]"
         >
           <Plus size={20} />
           플레이리스트 추가
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg)] shadow-sm">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <table className="min-w-full divide-y divide-white/10 text-center">
-            <thead className="bg-white/5">
+          <table className="min-w-full divide-y divide-[var(--line)] text-center">
+            <thead className="bg-[var(--surface)]">
               <tr>
                 <th scope="col" className="px-4 py-3 w-24 align-middle text-center">
                   <div className="flex flex-col items-center justify-center gap-1 pl-8"> {/* pl-6 -> pl-8로 수정 */}
@@ -388,29 +388,29 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                       type="checkbox"
                       checked={isAllSelected}
                       onChange={handleSelectAll}
-                      className="h-5 w-5 rounded border-gray-600 bg-gray-800 text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
+                      className="h-5 w-5 rounded border-[var(--line)] bg-[var(--bg)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB] focus:ring-offset-0 cursor-pointer"
                     />
-                    <span className="text-[10px] font-medium text-gray-400 whitespace-nowrap">전체</span>
+                    <span className="text-[10px] font-medium text-[var(--muted)] whitespace-nowrap">전체</span>
                   </div>
                 </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-40"> {/* w-32 -> w-40으로 수정 */}
+                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-40"> {/* w-32 -> w-40으로 수정 */}
                   플랫폼
                 </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300">
+                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)]">
                   제목
                 </th>
-                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-gray-300 w-32">
+                <th scope="col" className="px-6 py-5 text-left text-sm font-semibold text-[var(--ink)] w-32">
                   제작자
                 </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-48">
+                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-48">
                   추천표시
                 </th>
-                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-gray-300 w-24">
+                <th scope="col" className="px-6 py-5 text-center text-sm font-semibold text-[var(--ink)] w-24">
                   수정
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-[var(--line)]">
               <SortableContext
                 items={playlists.map(p => p.id)}
                 strategy={verticalListSortingStrategy}
@@ -432,24 +432,24 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1a1a] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-xl font-bold text-[var(--ink)]">
                 {currentPlaylist ? "플레이리스트 수정" : "플레이리스트 추가"}
               </h2>
-              <button onClick={closeModal} className="text-gray-400 hover:text-white transition-colors">
+              <button onClick={closeModal} className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
                 <X size={24} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   플랫폼
                 </label>
                 <div className="flex gap-4">
-                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.platform === 'youtube' ? 'border-red-500 bg-red-500/10 text-white' : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/10'}`}>
+                  <label className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${formData.platform === 'youtube' ? 'border-red-500 bg-red-500/10 text-[var(--ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--mint-band)]'}`}>
                     <input
                       type="radio"
                       name="platform"
@@ -463,75 +463,75 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                   </label>
                 </div>
                 {formData.platform !== 'youtube' && (
-                  <p className="mt-2 text-xs text-amber-400">
+                  <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
                     스포티파이 항목은 정책상 곡 조회가 막혀 공개 페이지에 표시되지 않습니다. 값을 유지한 채 수정할 수 있고, YouTube를 선택하면 전환됩니다.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   플레이리스트 ID
                 </label>
                 <input
                   type="text"
                   value={formData.playlistId}
                   onChange={(e) => setFormData({ ...formData, playlistId: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="예: PL4DYOoQTb3ib..."
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   제목
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="플레이리스트 제목"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   제작자 (선택)
                 </label>
                 <input
                   type="text"
                   value={formData.creator}
                   onChange={(e) => setFormData({ ...formData, creator: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   placeholder="제작자 이름"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-400">
+                <label className="mb-2 block text-sm font-medium text-[var(--muted)]">
                   설명 (선택)
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-gray-500 focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)] placeholder-[var(--muted)] focus:border-[#39C5BB] focus:outline-none focus:ring-1 focus:ring-[#39C5BB] transition-all"
                   rows={3}
                   placeholder="플레이리스트 설명"
                 />
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-white/10 bg-white/5">
+              <div className="flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
                 <input
                   type="checkbox"
                   id="isSlider"
                   checked={formData.isSlider}
                   onChange={(e) => setFormData({ ...formData, isSlider: e.target.checked })}
-                  className="h-5 w-5 rounded border-gray-600 bg-gray-700 text-[#39C5BB] focus:ring-[#39C5BB]"
+                  className="h-5 w-5 rounded border-[var(--line)] bg-[var(--surface)] text-[#0b6e66] dark:text-[#39C5BB] focus:ring-[#39C5BB]"
                 />
-                <label htmlFor="isSlider" className="text-sm font-medium text-gray-300 cursor-pointer select-none">
+                <label htmlFor="isSlider" className="text-sm font-medium text-[var(--ink)] cursor-pointer select-none">
                   추천 플리(슬라이더)에 노출
                 </label>
               </div>
@@ -540,14 +540,14 @@ export default function PlaylistManagementClient({ initialPlaylists }: PlaylistM
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+                  className="rounded-xl px-5 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#2fa098] disabled:opacity-50 transition-colors shadow-lg shadow-[#39C5BB]/20"
+                  className="rounded-xl bg-[#39C5BB] px-6 py-2.5 text-sm font-bold text-[#04211e] hover:bg-[#2fa098] disabled:opacity-50 transition-colors"
                 >
                   {loading ? "저장 중..." : "저장"}
                 </button>
