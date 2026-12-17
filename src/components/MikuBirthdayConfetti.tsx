@@ -11,6 +11,8 @@ import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 interface BirthdayVocaloid {
   name: string;
   color: string;
+  /** 생일(출시일) 원본 날짜 — 워터마크·주년 표시에 쓴다. */
+  date?: Date | string;
   profiles?: BirthdayProfile[];
 }
 
@@ -49,27 +51,38 @@ function BirthdayAvatar({
   const initial =
     profile.name.trim().split(/\s+/).at(-1)?.charAt(0).toUpperCase() ?? '?';
 
+  const ringStyle = {
+    background: `linear-gradient(135deg, ${color}, #ff7bac, #39c5bb)`,
+  };
+
   if (!profile.imageUrl || imageFailed) {
     return (
       <span
-        className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--card)] text-2xl font-black text-white shadow-md"
-        style={{ backgroundColor: color }}
+        className="block rounded-full p-[5px] shadow-md"
+        style={ringStyle}
       >
-        {initial}
+        <span
+          className="flex h-[7.5rem] w-[7.5rem] items-center justify-center rounded-full border-4 border-[var(--card)] text-4xl font-black text-white"
+          style={{ backgroundColor: color }}
+        >
+          {initial}
+        </span>
       </span>
     );
   }
 
   return (
-    <Image
-      src={profile.imageUrl}
-      alt=""
-      width={160}
-      height={160}
-      className="h-20 w-20 rounded-full border-4 border-[var(--card)] object-cover object-top shadow-md"
-      style={{ backgroundColor: color }}
-      onError={() => setImageFailed(true)}
-    />
+    <span className="block rounded-full p-[5px] shadow-md" style={ringStyle}>
+      <Image
+        src={profile.imageUrl}
+        alt=""
+        width={240}
+        height={240}
+        className="h-[7.5rem] w-[7.5rem] rounded-full border-4 border-[var(--card)] object-cover object-top"
+        style={{ backgroundColor: color }}
+        onError={() => setImageFailed(true)}
+      />
+    </span>
   );
 }
 
@@ -111,6 +124,7 @@ export function MikuBirthdayConfetti({
     let selectedVocaloids: BirthdayVocaloid[] = todayVocaloids.map((v) => ({
       name: v.name,
       color: v.color,
+      date: v.date,
     }));
 
     if (preview && selectedVocaloids.length === 0) {
@@ -134,7 +148,11 @@ export function MikuBirthdayConfetti({
       const nearest = Math.min(...withDaysUntil.map((item) => item.daysUntil));
       selectedVocaloids = withDaysUntil
         .filter((item) => item.daysUntil === nearest)
-        .map(({ vocaloid }) => ({ name: vocaloid.name, color: vocaloid.color }));
+        .map(({ vocaloid }) => ({
+          name: vocaloid.name,
+          color: vocaloid.color,
+          date: vocaloid.date,
+        }));
 
       if (selectedVocaloids.length === 0) {
         selectedVocaloids = [
@@ -274,14 +292,29 @@ export function MikuBirthdayConfetti({
     <>
       {birthdayVocaloids.map((v, index) => (
         <Fragment key={v.name}>
-          <span className="font-bold" style={{ color: v.color }}>
-            {v.name}
-          </span>
-          {index < birthdayVocaloids.length - 1 && ', '}
+          <span>{v.name}</span>
+          {index < birthdayVocaloids.length - 1 && ' · '}
         </Fragment>
       ))}
     </>
   );
+
+  const firstDate = birthdayVocaloids[0].date
+    ? new Date(birthdayVocaloids[0].date)
+    : null;
+  const dateWatermark = firstDate
+    ? `${firstDate.getMonth() + 1}.${String(firstDate.getDate()).padStart(2, '0')}`
+    : null;
+  const anniversary = firstDate
+    ? new Date().getFullYear() - firstDate.getFullYear()
+    : 0;
+  const dateLabel = firstDate
+    ? `${firstDate.getMonth() + 1}월 ${firstDate.getDate()}일${anniversary > 0 ? ` · ${anniversary}주년` : ''}을 축하합니다`
+    : '함께 축하해주세요!';
+  const heroColors = birthdayVocaloids.map((v) => v.color);
+  const heroBackground = `linear-gradient(160deg, ${heroColors
+    .map((color) => `color-mix(in srgb, ${color} 22%, transparent)`)
+    .join(', ')}, rgba(255, 123, 172, 0.14) 55%, rgba(57, 197, 187, 0.18))`;
 
   return (
     <BirthdayPopupShell onClose={() => setShowBirthdayPopup(false)}>
@@ -293,28 +326,43 @@ export function MikuBirthdayConfetti({
         role="dialog"
         aria-modal="true"
         aria-label={`오늘은 ${birthdayVocaloids.map((v) => v.name).join(', ')}의 생일입니다`}
-        className="birthday-popup-enter relative w-full max-w-sm overflow-hidden rounded-3xl border-[1.5px] border-neutral-300 bg-[var(--card)] text-center shadow-2xl dark:border-[var(--line)]"
+        className="birthday-popup-enter relative w-full max-w-sm overflow-hidden rounded-[1.75rem] border-[1.5px] border-neutral-300 bg-[var(--card)] text-center shadow-2xl dark:border-[var(--line)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 캐릭터 색상 상단 밴드 */}
+        {/* 상단 히어로: 캐릭터 색상 그라데이션 + 피아노롤 격자 + 날짜 워터마크 */}
         <div
-          aria-hidden
-          className="flex h-2"
+          className="relative px-6 pt-9"
+          style={{ background: heroBackground }}
         >
-          {birthdayVocaloids.map((v) => (
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-30"
+            style={{
+              backgroundImage:
+                'linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+          {dateWatermark && (
             <span
-              key={v.name}
-              className="h-full flex-1"
-              style={{ backgroundColor: v.color }}
-            />
-          ))}
-        </div>
-        <div className="p-8 pt-7">
-          <span className="inline-block rounded-full bg-[var(--mint-chip)] px-3 py-1 text-xs font-extrabold text-[var(--accent)]">
+              aria-hidden
+              className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap text-7xl font-black leading-none opacity-45"
+              style={{
+                color: 'transparent',
+                WebkitTextStroke: `1.5px ${heroColors[0]}`,
+              }}
+            >
+              {dateWatermark}
+            </span>
+          )}
+          <span className="relative inline-block rounded-full bg-[var(--card)] px-3.5 py-1 text-xs font-extrabold text-[var(--accent)] shadow-sm">
             오늘은 생일이에요
           </span>
-          {/* 아바타 영역: VocaDB 프로필 이미지, 없으면 DB 색상 원 */}
-          <div aria-hidden className="mt-5 flex justify-center -space-x-3">
+          {/* 아바타 영역: VocaDB 프로필 이미지, 없으면 DB 색상 원. 히어로 경계에 걸친다. */}
+          <div
+            aria-hidden
+            className="relative z-10 -mb-12 mt-5 flex justify-center -space-x-5"
+          >
             {birthdayVocaloids.flatMap((v) =>
               (v.profiles?.length
                 ? v.profiles
@@ -328,15 +376,15 @@ export function MikuBirthdayConfetti({
               )),
             )}
           </div>
-          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
-            Happy Birthday, {renderNames()}!
+        </div>
+        <div className="px-6 pb-6 pt-16">
+          <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-neutral-50">
+            {renderNames()}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-            오늘은 {renderNames()}의 생일입니다.
-            <br />
-            함께 축하해주세요!
+          <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-300">
+            {dateLabel}
           </p>
-          <div className="mt-7 flex gap-2">
+          <div className="mt-6 flex gap-2">
             <button
               type="button"
               onClick={handleStopShowing}
