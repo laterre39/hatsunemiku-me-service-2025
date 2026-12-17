@@ -206,13 +206,13 @@ function RankingCard({ song }: { song: RankingSong }) {
         </div>
         <div className="min-w-0 flex-1">
           <h3
-            className="line-clamp-2 break-words text-sm font-bold leading-snug text-neutral-900 dark:text-neutral-50 sm:text-[15px]"
+            className="line-clamp-2 min-h-[2.75em] break-words text-sm font-bold leading-snug text-neutral-900 dark:text-neutral-50 sm:text-[15px]"
             title={song.title}
           >
             {song.title}
           </h3>
           <p
-            className="mt-1 break-words text-[13px] leading-snug text-neutral-500 dark:text-neutral-400"
+            className="mt-1 line-clamp-2 min-h-[2.75em] break-words text-[13px] leading-snug text-neutral-500 dark:text-neutral-400"
             title={song.artistLine}
           >
             {song.artistLine}
