@@ -1,14 +1,17 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import { X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import type { VocaBirthday } from '@/services/birthdayService';
+import type { BirthdayProfile } from '@/services/birthdayImageService';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
 interface BirthdayVocaloid {
   name: string;
   color: string;
+  profiles?: BirthdayProfile[];
 }
 
 /**
@@ -31,6 +34,42 @@ function BirthdayPopupShell({
     <div ref={trapRef} onClick={onClose} className="contents">
       {children}
     </div>
+  );
+}
+
+/** VocaDB 프로필 이미지가 없거나 로드에 실패하면 DB 색상 원으로 대체한다. */
+function BirthdayAvatar({
+  profile,
+  color,
+}: {
+  profile: BirthdayProfile;
+  color: string;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const initial =
+    profile.name.trim().split(/\s+/).at(-1)?.charAt(0).toUpperCase() ?? '?';
+
+  if (!profile.imageUrl || imageFailed) {
+    return (
+      <span
+        className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--card)] text-2xl font-black text-white shadow-md"
+        style={{ backgroundColor: color }}
+      >
+        {initial}
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={profile.imageUrl}
+      alt=""
+      width={160}
+      height={160}
+      className="h-20 w-20 rounded-full border-4 border-[var(--card)] object-cover object-top shadow-md"
+      style={{ backgroundColor: color }}
+      onError={() => setImageFailed(true)}
+    />
   );
 }
 
@@ -110,8 +149,35 @@ export function MikuBirthdayConfetti({
     setBirthdayVocaloids(selectedVocaloids);
     setShowBirthdayPopup(true);
 
+    // 이미지가 도착하기 전에는 색상 원을 보여주고, 도착하면 아바타만 교체한다.
+    const profileController = new AbortController();
+    fetch('/api/birthday-profile-images', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        names: selectedVocaloids.map((vocaloid) => vocaloid.name),
+      }),
+      signal: profileController.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          profiles?: Record<string, BirthdayProfile[]>;
+        };
+        if (!data.profiles) return;
+        setBirthdayVocaloids((current) =>
+          current.map((vocaloid) => ({
+            ...vocaloid,
+            profiles: data.profiles?.[vocaloid.name] ?? vocaloid.profiles,
+          })),
+        );
+      })
+      .catch(() => {
+        // 조회 실패 시 색상 원 폴백을 유지한다.
+      });
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
+      return () => profileController.abort();
     }
 
     const duration = 5 * 1000;
@@ -174,7 +240,10 @@ export function MikuBirthdayConfetti({
     };
 
     frame();
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      profileController.abort();
+      cancelAnimationFrame(rafId);
+    };
   }, [birthdays, previewEnabled]);
 
   useEffect(() => {
@@ -244,17 +313,20 @@ export function MikuBirthdayConfetti({
           <span className="inline-block rounded-full bg-[var(--mint-chip)] px-3 py-1 text-xs font-extrabold text-[var(--accent)]">
             오늘은 생일이에요
           </span>
-          {/* 아바타 영역: 캐릭터 색상 원 + 이름 첫 글자 */}
+          {/* 아바타 영역: VocaDB 프로필 이미지, 없으면 DB 색상 원 */}
           <div aria-hidden className="mt-5 flex justify-center -space-x-3">
-            {birthdayVocaloids.map((v) => (
-              <span
-                key={v.name}
-                className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--card)] text-2xl font-black text-white shadow-md"
-                style={{ backgroundColor: v.color }}
-              >
-                {v.name.charAt(0)}
-              </span>
-            ))}
+            {birthdayVocaloids.flatMap((v) =>
+              (v.profiles?.length
+                ? v.profiles
+                : [{ name: v.name, imageUrl: null }]
+              ).map((profile) => (
+                <BirthdayAvatar
+                  key={`${v.name}-${profile.name}-${profile.imageUrl ?? 'fallback'}`}
+                  profile={profile}
+                  color={v.color}
+                />
+              )),
+            )}
           </div>
           <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
             Happy Birthday, {renderNames()}!
