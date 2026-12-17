@@ -102,21 +102,64 @@ interface VocaDbAlbumResponse {
   }>;
 }
 
+const VOCADB_HEADERS = {
+  Accept: 'application/json',
+  'User-Agent': 'hatsunemiku.me/1.0 (+https://hatsunemiku.me)',
+};
+
+/**
+ * VocaDB 앨범 단건 조회.
+ *
+ * 랭킹과 같은 이유로 식별 가능한 UA를 보내고, Cloudflare 챌린지 등
+ * 일시 오류(403/429/5xx·네트워크)면 캐시를 우회해 한 번 재시도한다.
+ * 일시 오류가 재시도 후에도 남으면 throw해 캐시에 실패가 남지 않게 하고
+ * (다음 요청에서 다시 시도), 404 같은 영구 오류만 null로 건너뛴다.
+ */
 async function fetchVocaDbAlbum(
   vocadbId: number,
 ): Promise<VocaDbAlbumResponse | null> {
+  const url =
+    `https://vocadb.net/api/albums/${vocadbId}` +
+    '?fields=MainPicture,Artists,WebLinks,Tracks&lang=Default';
+
+  let res: Response;
   try {
-    const res = await fetch(
-      `https://vocadb.net/api/albums/${vocadbId}?fields=MainPicture,Artists,WebLinks,Tracks&lang=Default`,
-      { next: { revalidate: 21600 } },
-    );
-    if (!res.ok) return null;
-    return (await res.json()) as VocaDbAlbumResponse;
+    res = await fetch(url, {
+      headers: VOCADB_HEADERS,
+      next: { revalidate: 21600 },
+    });
+    if (res.status === 403 || res.status === 429 || res.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      res = await fetch(url, { headers: VOCADB_HEADERS, cache: 'no-store' });
+    }
   } catch (error) {
-    console.error(`VocaDB 앨범 조회 실패 (${vocadbId}):`, error);
-    return null;
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    res = await fetch(url, { headers: VOCADB_HEADERS, cache: 'no-store' }).catch(
+      () => {
+        throw error;
+      },
+    );
   }
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    console.error(
+      `VocaDB 앨범 조회 실패 (${vocadbId}): ${res.status} ${res.statusText}`,
+      body.slice(0, 500),
+    );
+    throw new Error(`VocaDB album fetch failed: ${res.status}`);
+  }
+  return (await res.json()) as VocaDbAlbumResponse;
 }
+
+// 앨범 메타데이터는 ID별로 캐시한다. 한 앨범의 일시 실패가
+// 전체 목록(빈 목록 포함)으로 6시간 캐시되는 것을 막기 위해서다.
+const getVocaDbAlbumData = unstable_cache(
+  fetchVocaDbAlbum,
+  ['voca-album-data-v1'],
+  { revalidate: 21600, tags: ['voca-albums'] },
+);
 
 function mapAlbum(
   row: VocaAlbumRow,
@@ -167,32 +210,47 @@ function mapAlbum(
   };
 }
 
-export const getVocaAlbums = unstable_cache(
-  async (): Promise<CuratedAlbum[]> => {
+// 큐레이션 행 목록만 캐시한다. DB 오류는 throw해 빈 목록이
+// 캐시되지 않게 하고, 호출부에서 섹션만 숨긴다.
+const getVocaAlbumRows = unstable_cache(
+  async (): Promise<VocaAlbumRow[]> => {
     const delegate = getAlbumDelegate();
     if (!delegate) return [];
-
-    let rows: VocaAlbumRow[];
-    try {
-      rows = await delegate.findMany({
-        orderBy: [{ order: 'asc' }, { id: 'desc' }],
-      });
-    } catch (error) {
-      // 마이그레이션 미적용 등: 앨범 섹션만 숨기고 페이지는 정상 표시한다.
-      console.error('앨범 큐레이션 조회 실패 (섹션 숨김):', error);
-      return [];
-    }
-    if (rows.length === 0) return [];
-
-    const albums = await Promise.all(
-      rows.map(async (row) => {
-        const data = await fetchVocaDbAlbum(row.vocadb_id);
-        // VocaDB 조회에 실패한 앨범은 건너뛴다 (페이지 전체를 깨지 않음).
-        return data ? mapAlbum(row, data) : null;
-      }),
-    );
-    return albums.filter((album): album is CuratedAlbum => album !== null);
+    return delegate.findMany({
+      orderBy: [{ order: 'asc' }, { id: 'desc' }],
+    });
   },
-  ['voca-albums-list-v4'],
+  // v5: 프로덕션에서 빈 목록이 캐시된 v4를 버린다.
+  ['voca-album-rows-v5'],
   { revalidate: 21600, tags: ['voca-albums'] },
 );
+
+export async function getVocaAlbums(): Promise<CuratedAlbum[]> {
+  let rows: VocaAlbumRow[];
+  try {
+    rows = await getVocaAlbumRows();
+  } catch (error) {
+    // 마이그레이션 미적용 등: 앨범 섹션만 숨기고 페이지는 정상 표시한다.
+    console.error('앨범 큐레이션 조회 실패 (섹션 숨김):', error);
+    return [];
+  }
+  if (rows.length === 0) return [];
+
+  const results = await Promise.allSettled(
+    rows.map(async (row) => {
+      const data = await getVocaDbAlbumData(row.vocadb_id);
+      // VocaDB에 없는 앨범(404)은 건너뛴다 (페이지 전체를 깨지 않음).
+      return data ? mapAlbum(row, data) : null;
+    }),
+  );
+  const albums: CuratedAlbum[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      if (result.value) albums.push(result.value);
+    } else {
+      // 일시 실패한 앨범만 빠지고, 캐시에 남지 않아 다음 요청에서 복구된다.
+      console.error('앨범 메타데이터 조회 실패 (해당 앨범만 제외):', result.reason);
+    }
+  }
+  return albums;
+}

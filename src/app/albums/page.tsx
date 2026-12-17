@@ -4,6 +4,9 @@ import { PageHeader } from '@/components/PageHeader';
 import { getVocaAlbums } from '@/services/albumService';
 import { AlbumListClient } from '@/components/AlbumListClient';
 
+// VocaDB Cloudflare가 미국 리전 함수 IP에 403 챌린지를 걸어 앨범이 비는 문제 방지 (랭킹 API와 동일).
+export const preferredRegion = 'icn1';
+
 export const metadata: Metadata = {
   title: 'Albums',
   description: '엄선한 보컬로이드 앨범을 소개합니다.',

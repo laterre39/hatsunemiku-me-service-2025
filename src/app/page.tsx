@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 
+// VocaDB Cloudflare가 미국 리전 함수 IP에 403 챌린지를 걸어 앨범이 비는 문제 방지 (랭킹 API와 동일).
+export const preferredRegion = 'icn1';
+
 export const metadata: Metadata = {
   title: { absolute: 'Hatsunemiku.me' },
   description:

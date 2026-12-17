@@ -13,12 +13,43 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'));
+    // 새로고침 시 hydration이 인라인 스크립트가 붙인 dark 클래스를
+    // 지우는 경우가 있어, 저장된 테마를 마운트 후 다시 적용한다.
+    // 다른 탭에서 바꾼 테마(storage)와 뒤로가기 복원(pageshow)도 맞춘다.
+    const applyStoredTheme = () => {
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch {
+        // 저장소 접근 불가 시 현재 세션 테마를 건드리지 않는다.
+        setIsDark(document.documentElement.classList.contains('dark'));
+        return;
+      }
+      const next =
+        stored === 'dark' ||
+        (stored !== 'light' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', next);
+    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+      setIsDark(next);
+    };
+    applyStoredTheme();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY) applyStoredTheme();
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', applyStoredTheme);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', applyStoredTheme);
+    };
   }, []);
 
   const toggle = () => {
     const next = !document.documentElement.classList.contains('dark');
     document.documentElement.classList.toggle('dark', next);
+    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
     } catch {
