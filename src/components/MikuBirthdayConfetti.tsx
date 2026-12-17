@@ -15,6 +15,7 @@ interface BirthdayVocaloid {
  * 한국 시간 기준 오늘 생일인 보컬로이드가 있으면
  * 생일 팝업과 함께 양쪽에서 5초간 캐릭터 색상 폭죽을 터뜨린다.
  * "오늘 하루 그만보기" 쿠키가 있으면 표시하지 않는다.
+ * 비프로덕션에서는 ?birthday-preview=1 로 쿠키를 무시하고 미리 볼 수 있다.
  */
 
 /** 팝업이 실제로 표시될 때만 마운트되어 포커스 트랩을 건다. */
@@ -35,18 +36,26 @@ function BirthdayPopupShell({
 
 export function MikuBirthdayConfetti({
   birthdays,
+  previewEnabled = false,
 }: {
   birthdays: VocaBirthday[];
+  previewEnabled?: boolean;
 }) {
   const [birthdayVocaloids, setBirthdayVocaloids] = useState<BirthdayVocaloid[]>([]);
   const [showBirthdayPopup, setShowBirthdayPopup] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const preview =
+      previewEnabled &&
+      new URLSearchParams(window.location.search).get('birthday-preview') === '1';
+    setIsPreview(preview);
+
     const cookieValue = document.cookie
       .split('; ')
       .find((row) => row.startsWith('hideBirthdayPopup='));
-    if (cookieValue) return;
+    if (cookieValue && !preview) return;
 
     const kstDateString = new Date().toLocaleDateString('en-CA', {
       timeZone: 'Asia/Seoul',
@@ -60,11 +69,45 @@ export function MikuBirthdayConfetti({
       return birthDate.getMonth() + 1 === month && birthDate.getDate() === day;
     });
 
-    if (todayVocaloids.length === 0) return;
+    let selectedVocaloids: BirthdayVocaloid[] = todayVocaloids.map((v) => ({
+      name: v.name,
+      color: v.color,
+    }));
 
-    setBirthdayVocaloids(
-      todayVocaloids.map((v) => ({ name: v.name, color: v.color })),
-    );
+    if (preview && selectedVocaloids.length === 0) {
+      // 프리뷰에서는 실제 생일 데이터 중 가장 가까운 생일(같은 날짜면 함께)을 보여준다.
+      const withDaysUntil = birthdays.map((v) => {
+        const birthDate = new Date(v.date);
+        let nextBirthday = Date.UTC(
+          today.getUTCFullYear(),
+          birthDate.getMonth(),
+          birthDate.getDate(),
+        );
+        if (nextBirthday < today.getTime()) {
+          nextBirthday = Date.UTC(
+            today.getUTCFullYear() + 1,
+            birthDate.getMonth(),
+            birthDate.getDate(),
+          );
+        }
+        return { vocaloid: v, daysUntil: nextBirthday - today.getTime() };
+      });
+      const nearest = Math.min(...withDaysUntil.map((item) => item.daysUntil));
+      selectedVocaloids = withDaysUntil
+        .filter((item) => item.daysUntil === nearest)
+        .map(({ vocaloid }) => ({ name: vocaloid.name, color: vocaloid.color }));
+
+      if (selectedVocaloids.length === 0) {
+        selectedVocaloids = [
+          { name: '카가미네 린', color: '#F5C518' },
+          { name: '카가미네 렌', color: '#F5C518' },
+        ];
+      }
+    }
+
+    if (selectedVocaloids.length === 0) return;
+
+    setBirthdayVocaloids(selectedVocaloids);
     setShowBirthdayPopup(true);
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -75,7 +118,7 @@ export function MikuBirthdayConfetti({
     const animationEnd = Date.now() + duration;
     // 캐릭터 색상에 흰색·금색을 섞어 반짝이는 느낌을 준다.
     const colors = [
-      ...todayVocaloids.map((v) => v.color),
+      ...selectedVocaloids.map((v) => v.color),
       '#ffffff',
       '#f2c94c',
     ];
@@ -132,7 +175,7 @@ export function MikuBirthdayConfetti({
 
     frame();
     return () => cancelAnimationFrame(rafId);
-  }, [birthdays]);
+  }, [birthdays, previewEnabled]);
 
   useEffect(() => {
     if (!showBirthdayPopup) return;
@@ -145,9 +188,12 @@ export function MikuBirthdayConfetti({
   }, [showBirthdayPopup]);
 
   const handleStopShowing = () => {
-    const expires = new Date();
-    expires.setDate(expires.getDate() + 1);
-    document.cookie = `hideBirthdayPopup=true;expires=${expires.toUTCString()};path=/`;
+    // 프리뷰에서는 실제 생일 팝업까지 숨기지 않도록 쿠키를 남기지 않는다.
+    if (!isPreview) {
+      const expires = new Date();
+      expires.setDate(expires.getDate() + 1);
+      document.cookie = `hideBirthdayPopup=true;expires=${expires.toUTCString()};path=/`;
+    }
     setShowBirthdayPopup(false);
   };
 
