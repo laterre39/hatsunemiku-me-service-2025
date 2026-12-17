@@ -2,24 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { GripVertical, Save } from "lucide-react";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { ArrowUpDown } from "lucide-react";
+import { AdminOrderMode } from "@/components/admin/AdminOrderMode";
 import {
   AdminConfirmModal,
   AdminEmpty,
@@ -50,7 +34,7 @@ interface SiteManagementClientProps {
   initialSites: VocaSite[];
 }
 
-function SortableRow({
+function SiteRow({
   site,
   position,
   selected,
@@ -69,38 +53,16 @@ function SortableRow({
   onEdit: (site: VocaSite) => void;
   onDelete: (site: VocaSite) => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: site.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 10 : 1,
-    position: isDragging ? ("relative" as const) : undefined,
-  };
-
   return (
-    <tr ref={setNodeRef} style={style} data-selected={selected}>
+    <tr data-selected={selected}>
       <td>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label={`${site.name} 순서 이동`}
-            className="cursor-grab rounded-md p-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
-          >
-            <GripVertical className="h-4 w-4" aria-hidden />
-          </button>
-          <input
+        <input
             type="checkbox"
-            checked={selected}
-            onChange={() => onSelect(site.id)}
-            aria-label={`${site.name} 선택`}
-            className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
-          />
-        </div>
+          checked={selected}
+          onChange={() => onSelect(site.id)}
+          aria-label={`${site.name} 선택`}
+          className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
+        />
       </td>
       <td>
         <b className="font-bold">{site.name}</b>
@@ -136,7 +98,9 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentSite, setCurrentSite] = useState<VocaSite | null>(null);
-  const [isOrderChanged, setIsOrderChanged] = useState(false);
+  const [orderMode, setOrderMode] = useState(false);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [formData, setFormData] = useState({ name: "", url: "", show: true });
   const [loading, setLoading] = useState(false);
@@ -149,11 +113,6 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   const router = useRouter();
   const prevInitialRef = useRef(initialSites);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -161,7 +120,6 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   useEffect(() => {
     if (prevInitialRef.current !== initialSites) {
       setSites(initialSites);
-      setIsOrderChanged(false);
       prevInitialRef.current = initialSites;
     }
   }, [initialSites]);
@@ -271,10 +229,6 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
   };
 
   const requestDelete = (ids: number[], name: string) => {
-    if (isOrderChanged) {
-      setBannerError("변경한 순서를 먼저 저장한 뒤 삭제하세요.");
-      return;
-    }
     setBannerError(null);
     setDeleteError(null);
     setDeleteTarget({ ids, name });
@@ -307,45 +261,65 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
     }
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (over && active.id !== over.id) {
-      setSites((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-        return arrayMove(items, oldIndex, newIndex);
-      });
-      setIsOrderChanged(true);
-    }
-  };
-
-  const handleSaveOrder = async () => {
-    if (loading) return;
-    setLoading(true);
-    setBannerError(null);
+  const handleSaveOrder = async (orderedIds: number[]) => {
+    if (orderSaving) return;
+    setOrderSaving(true);
+    setOrderError(null);
     try {
-      const updatedSites = sites.map((item, index) => ({ id: item.id, order: index }));
       const response = await fetch("/api/sites", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: updatedSites }),
+        body: JSON.stringify({
+          items: orderedIds.map((id, index) => ({ id, order: index })),
+        }),
       });
       if (!response.ok) {
-        setBannerError(await adminErrorMessage(response, "순서 저장에 실패했습니다."));
+        setOrderError(await adminErrorMessage(response, "순서 저장에 실패했습니다."));
         return;
       }
-      setIsOrderChanged(false);
+      const byId = new Map(sites.map((site) => [site.id, site]));
+      setSites(
+        orderedIds
+          .map((id, index) => {
+            const site = byId.get(id);
+            return site ? { ...site, order: index } : null;
+          })
+          .filter((site): site is VocaSite => site !== null),
+      );
+      setOrderMode(false);
       router.refresh();
     } catch (error) {
       console.error(error);
-      setBannerError("순서 저장에 실패했습니다.");
+      setOrderError("순서 저장에 실패했습니다.");
     } finally {
-      setLoading(false);
+      setOrderSaving(false);
     }
   };
 
   if (!mounted) {
     return null;
+  }
+
+  if (orderMode) {
+    return (
+      <AdminOrderMode
+        title="사이트 순서 조정"
+        description="전체 목록을 펼쳐 드래그로 순서를 바꿉니다. 비공개 항목도 포함되며, 저장하면 푸터 사이트 위젯에 바로 반영됩니다."
+        items={sites.map((site) => ({
+          id: site.id,
+          title: site.name,
+          subtitle: site.url.replace(/^https?:\/\//, ""),
+          badge: site.show ? undefined : "비공개",
+        }))}
+        saving={orderSaving}
+        error={orderError}
+        onCancel={() => {
+          setOrderError(null);
+          setOrderMode(false);
+        }}
+        onSave={handleSaveOrder}
+      />
+    );
   }
 
   return (
@@ -356,17 +330,15 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
         addLabel="사이트 등록"
         onAdd={() => openModal()}
       >
-        {isOrderChanged && (
-          <button
-            type="button"
-            onClick={handleSaveOrder}
-            disabled={loading}
-            className="admin-btn admin-btn-primary"
-          >
-            <Save className="h-4 w-4" aria-hidden />
-            순서 저장
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOrderMode(true)}
+          disabled={sites.length < 2}
+          className="admin-btn"
+        >
+          <ArrowUpDown className="h-4 w-4" aria-hidden />
+          순서 조정
+        </button>
       </AdminPageHead>
       <AdminToolbar
         query={list.query}
@@ -395,17 +367,16 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
         {list.pageRows.length === 0 ? (
           <AdminEmpty />
         ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <table className="admin-table">
+          <table className="admin-table">
               <thead>
                 <tr>
-                  <th className="w-16">
+                  <th className="w-12">
                     <AdminSelectAllCheckbox
                       checked={isAllSelected}
                       indeterminate={isSomeSelected}
                       onChange={handleSelectAll}
                       ariaLabel="전체 선택"
-                      className="ml-[26px] h-[18px] w-[18px] cursor-pointer accent-miku-400"
+                      className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                     />
                   </th>
                   <th>이름</th>
@@ -416,12 +387,8 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                 </tr>
               </thead>
               <tbody>
-                <SortableContext
-                  items={list.pageRows.map((s) => s.id)}
-                  strategy={verticalListSortingStrategy}
-                >
                   {list.pageRows.map((site) => (
-                    <SortableRow
+                    <SiteRow
                       key={site.id}
                       site={site}
                       position={sites.findIndex((s) => s.id === site.id) + 1}
@@ -433,10 +400,8 @@ export default function SiteManagementClient({ initialSites }: SiteManagementCli
                       onDelete={(s) => requestDelete([s.id], s.name)}
                     />
                   ))}
-                </SortableContext>
               </tbody>
-            </table>
-          </DndContext>
+          </table>
         )}
       </AdminPanel>
       <AdminPager page={list.page} totalPages={list.totalPages} onPageChange={list.setPage} />

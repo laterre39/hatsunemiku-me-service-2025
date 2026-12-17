@@ -182,7 +182,7 @@ function MusicSkeleton({ count }: { count: number }) {
                 <div key={i} aria-hidden>
                     <div className="aspect-video w-full animate-pulse rounded-xl bg-[var(--surface)]" />
                     <div className="flex gap-3 pt-3">
-                        <div className="h-7 w-10 shrink-0 animate-pulse rounded bg-[var(--surface)]" />
+                        <div className="h-[34px] w-12 shrink-0 animate-pulse rounded bg-[var(--surface)] sm:h-10 sm:w-[52px]" />
                         <div className="min-w-0 flex-1">
                             <div className="h-4 w-4/5 animate-pulse rounded bg-[var(--surface)]" />
                             <div className="mt-2 h-3.5 w-1/2 animate-pulse rounded bg-[var(--surface)]" />

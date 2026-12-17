@@ -2,24 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { GripVertical, Save } from "lucide-react";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { ArrowUpDown } from "lucide-react";
+import { AdminOrderMode } from "@/components/admin/AdminOrderMode";
 import {
   AdminConfirmModal,
   AdminEmpty,
@@ -48,7 +32,7 @@ interface CommunityManagementClientProps {
   initialCommunities: VocaCommunity[];
 }
 
-function SortableRow({
+function CommunityRow({
   community,
   position,
   selected,
@@ -63,38 +47,16 @@ function SortableRow({
   onEdit: (community: VocaCommunity) => void;
   onDelete: (community: VocaCommunity) => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: community.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 10 : 1,
-    position: isDragging ? ("relative" as const) : undefined,
-  };
-
   return (
-    <tr ref={setNodeRef} style={style} data-selected={selected}>
+    <tr data-selected={selected}>
       <td>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label={`${community.name} 순서 이동`}
-            className="cursor-grab rounded-md p-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
-          >
-            <GripVertical className="h-4 w-4" aria-hidden />
-          </button>
-          <input
+        <input
             type="checkbox"
-            checked={selected}
-            onChange={() => onSelect(community.id)}
-            aria-label={`${community.name} 선택`}
-            className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
-          />
-        </div>
+          checked={selected}
+          onChange={() => onSelect(community.id)}
+          aria-label={`${community.name} 선택`}
+          className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
+        />
       </td>
       <td>
         <b className="font-bold">{community.name}</b>
@@ -127,7 +89,9 @@ export default function CommunityManagementClient({
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentCommunity, setCurrentCommunity] = useState<VocaCommunity | null>(null);
-  const [isOrderChanged, setIsOrderChanged] = useState(false);
+  const [orderMode, setOrderMode] = useState(false);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [formData, setFormData] = useState({ name: "", description: "", url: "" });
   const [loading, setLoading] = useState(false);
@@ -139,11 +103,6 @@ export default function CommunityManagementClient({
   const router = useRouter();
   const prevInitialRef = useRef(initialCommunities);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -151,7 +110,6 @@ export default function CommunityManagementClient({
   useEffect(() => {
     if (prevInitialRef.current !== initialCommunities) {
       setCommunities(initialCommunities);
-      setIsOrderChanged(false);
       prevInitialRef.current = initialCommunities;
     }
   }, [initialCommunities]);
@@ -230,10 +188,6 @@ export default function CommunityManagementClient({
   };
 
   const requestDelete = (ids: number[], name: string) => {
-    if (isOrderChanged) {
-      setBannerError("변경한 순서를 먼저 저장한 뒤 삭제하세요.");
-      return;
-    }
     setBannerError(null);
     setDeleteError(null);
     setDeleteTarget({ ids, name });
@@ -266,48 +220,64 @@ export default function CommunityManagementClient({
     }
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (over && active.id !== over.id) {
-      setCommunities((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-        return arrayMove(items, oldIndex, newIndex);
-      });
-      setIsOrderChanged(true);
-    }
-  };
-
-  const handleSaveOrder = async () => {
-    if (loading) return;
-    setLoading(true);
-    setBannerError(null);
+  const handleSaveOrder = async (orderedIds: number[]) => {
+    if (orderSaving) return;
+    setOrderSaving(true);
+    setOrderError(null);
     try {
-      const updatedCommunities = communities.map((item, index) => ({
-        id: item.id,
-        order: index,
-      }));
       const response = await fetch("/api/communities", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: updatedCommunities }),
+        body: JSON.stringify({
+          items: orderedIds.map((id, index) => ({ id, order: index })),
+        }),
       });
       if (!response.ok) {
-        setBannerError(await adminErrorMessage(response, "순서 저장에 실패했습니다."));
+        setOrderError(await adminErrorMessage(response, "순서 저장에 실패했습니다."));
         return;
       }
-      setIsOrderChanged(false);
+      const byId = new Map(communities.map((c) => [c.id, c]));
+      setCommunities(
+        orderedIds
+          .map((id, index) => {
+            const community = byId.get(id);
+            return community ? { ...community, order: index } : null;
+          })
+          .filter((c): c is VocaCommunity => c !== null),
+      );
+      setOrderMode(false);
       router.refresh();
     } catch (error) {
       console.error(error);
-      setBannerError("순서 저장에 실패했습니다.");
+      setOrderError("순서 저장에 실패했습니다.");
     } finally {
-      setLoading(false);
+      setOrderSaving(false);
     }
   };
 
   if (!mounted) {
     return null;
+  }
+
+  if (orderMode) {
+    return (
+      <AdminOrderMode
+        title="커뮤니티 순서 조정"
+        description="전체 목록을 펼쳐 드래그로 순서를 바꿉니다. 저장하면 메인 커뮤니티 섹션에 바로 반영됩니다."
+        items={communities.map((c) => ({
+          id: c.id,
+          title: c.name,
+          subtitle: c.description || c.url.replace(/^https?:\/\//, ""),
+        }))}
+        saving={orderSaving}
+        error={orderError}
+        onCancel={() => {
+          setOrderError(null);
+          setOrderMode(false);
+        }}
+        onSave={handleSaveOrder}
+      />
+    );
   }
 
   return (
@@ -318,17 +288,15 @@ export default function CommunityManagementClient({
         addLabel="커뮤니티 등록"
         onAdd={() => openModal()}
       >
-        {isOrderChanged && (
-          <button
-            type="button"
-            onClick={handleSaveOrder}
-            disabled={loading}
-            className="admin-btn admin-btn-primary"
-          >
-            <Save className="h-4 w-4" aria-hidden />
-            순서 저장
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOrderMode(true)}
+          disabled={communities.length < 2}
+          className="admin-btn"
+        >
+          <ArrowUpDown className="h-4 w-4" aria-hidden />
+          순서 조정
+        </button>
       </AdminPageHead>
       <AdminToolbar
         query={list.query}
@@ -350,17 +318,16 @@ export default function CommunityManagementClient({
         {list.pageRows.length === 0 ? (
           <AdminEmpty />
         ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <table className="admin-table">
+          <table className="admin-table">
               <thead>
                 <tr>
-                  <th className="w-16">
+                  <th className="w-12">
                     <AdminSelectAllCheckbox
                       checked={isAllSelected}
                       indeterminate={isSomeSelected}
                       onChange={handleSelectAll}
                       ariaLabel="전체 선택"
-                      className="ml-[26px] h-[18px] w-[18px] cursor-pointer accent-miku-400"
+                      className="h-[18px] w-[18px] cursor-pointer accent-miku-400"
                     />
                   </th>
                   <th>이름</th>
@@ -370,12 +337,8 @@ export default function CommunityManagementClient({
                 </tr>
               </thead>
               <tbody>
-                <SortableContext
-                  items={list.pageRows.map((c) => c.id)}
-                  strategy={verticalListSortingStrategy}
-                >
                   {list.pageRows.map((community) => (
-                    <SortableRow
+                    <CommunityRow
                       key={community.id}
                       community={community}
                       position={communities.findIndex((c) => c.id === community.id) + 1}
@@ -385,10 +348,8 @@ export default function CommunityManagementClient({
                       onDelete={(c) => requestDelete([c.id], c.name)}
                     />
                   ))}
-                </SortableContext>
               </tbody>
-            </table>
-          </DndContext>
+          </table>
         )}
       </AdminPanel>
       <AdminPager page={list.page} totalPages={list.totalPages} onPageChange={list.setPage} />
