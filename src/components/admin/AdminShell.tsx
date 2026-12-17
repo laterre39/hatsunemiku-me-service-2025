@@ -67,11 +67,16 @@ export function AdminShell({
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
 
-  // 모바일 가로 스크롤 칩: 현재 메뉴 칩이 보이도록 스크롤 위치 조정
+  // 모바일 가로 스크롤 칩: 현재 메뉴 칩이 보이도록 nav 내부만 스크롤
+  // (scrollIntoView는 페이지 자체를 가로로 밀 수 있어 쓰지 않는다)
   useEffect(() => {
-    navRef.current
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "center" });
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    nav.scrollTo({
+      left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2,
+      behavior: "smooth",
+    });
   }, [pathname]);
 
   const isActive = (item: AdminNavItem) => {
@@ -82,8 +87,8 @@ export function AdminShell({
   let lastGroup = "";
 
   return (
-    <div className="grid min-h-dvh bg-[var(--surface)] min-[821px]:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-1 border-b-[1.5px] border-[var(--line)] bg-[var(--card)] px-4 pb-3 pt-4 min-[821px]:sticky min-[821px]:top-0 min-[821px]:h-dvh min-[821px]:border-b-0 min-[821px]:border-r-[1.5px] min-[821px]:px-3.5 min-[821px]:py-5">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-[var(--surface)] min-[821px]:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="flex min-w-0 max-w-full flex-col gap-1 overflow-hidden border-b-[1.5px] border-[var(--line)] bg-[var(--card)] px-4 pb-3 pt-4 min-[821px]:sticky min-[821px]:top-0 min-[821px]:h-dvh min-[821px]:overflow-visible min-[821px]:border-b-0 min-[821px]:border-r-[1.5px] min-[821px]:px-3.5 min-[821px]:py-5">
         <div className="flex items-center gap-2.5 px-2 pb-3 min-[821px]:pb-[18px]">
           <LogoMark className="h-9 w-9 flex-none" />
           <div>
@@ -97,7 +102,7 @@ export function AdminShell({
         <nav
           ref={navRef}
           aria-label="어드민 메뉴"
-          className="-mx-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[821px]:mx-0 min-[821px]:flex-col min-[821px]:gap-1 min-[821px]:overflow-visible min-[821px]:px-0 min-[821px]:pb-0"
+          className="flex w-full min-w-0 max-w-full flex-nowrap gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[821px]:flex-col min-[821px]:gap-1 min-[821px]:overflow-visible min-[821px]:pb-0"
         >
           {ADMIN_NAV.map((item) => {
             const showGroup = item.group !== lastGroup;
