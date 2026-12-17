@@ -110,10 +110,13 @@ const VOCADB_HEADERS = {
 /**
  * VocaDB 앨범 단건 조회.
  *
- * 랭킹과 같은 이유로 식별 가능한 UA를 보내고, Cloudflare 챌린지 등
- * 일시 오류(403/429/5xx·네트워크)면 캐시를 우회해 한 번 재시도한다.
- * 일시 오류가 재시도 후에도 남으면 throw해 캐시에 실패가 남지 않게 하고
- * (다음 요청에서 다시 시도), 404 같은 영구 오류만 null로 건너뛴다.
+ * 캐시는 바깥 unstable_cache(ID별)가 담당하므로 fetch 자체는 no-store로
+ * 둔다. fetch에도 revalidate 캐시를 걸면 403 같은 오류 응답이 데이터
+ * 캐시에 남아, 태그 무효화와 무관하게 6시간 동안 재시도(no-store)가
+ * 매번 병렬로 몰리는 구조가 된다 (순서 변경 후 목록이 1~2장만 뜨던 원인).
+ * Cloudflare 챌린지 등 일시 오류(403/429/5xx·네트워크)는 간격을 늘리며
+ * 최대 3회까지 재시도하고, 그래도 실패하면 throw해 캐시에 남기지 않는다
+ * (다음 요청에서 다시 시도). 404 같은 영구 오류만 null로 건너뛴다.
  */
 async function fetchVocaDbAlbum(
   vocadbId: number,
@@ -122,43 +125,45 @@ async function fetchVocaDbAlbum(
     `https://vocadb.net/api/albums/${vocadbId}` +
     '?fields=MainPicture,Artists,WebLinks,Tracks&lang=Default';
 
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      headers: VOCADB_HEADERS,
-      next: { revalidate: 21600 },
-    });
-    if (res.status === 403 || res.status === 429 || res.status >= 500) {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      res = await fetch(url, { headers: VOCADB_HEADERS, cache: 'no-store' });
+  const retryDelaysMs = [800, 2000];
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+    if (attempt > 0) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelaysMs[attempt - 1]),
+      );
     }
-  } catch (error) {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    res = await fetch(url, { headers: VOCADB_HEADERS, cache: 'no-store' }).catch(
-      () => {
-        throw error;
-      },
-    );
-  }
-
-  if (res.status === 404) return null;
-  if (!res.ok) {
+    let res: Response;
+    try {
+      res = await fetch(url, { headers: VOCADB_HEADERS, cache: 'no-store' });
+    } catch (error) {
+      lastError = error;
+      continue;
+    }
+    if (res.status === 404) return null;
+    if (res.ok) return (await res.json()) as VocaDbAlbumResponse;
     const body = await res.text().catch(() => '');
     console.error(
-      `VocaDB 앨범 조회 실패 (${vocadbId}): ${res.status} ${res.statusText}`,
+      `VocaDB 앨범 조회 실패 (${vocadbId}, 시도 ${attempt + 1}): ${res.status} ${res.statusText}`,
       body.slice(0, 500),
     );
-    throw new Error(`VocaDB album fetch failed: ${res.status}`);
+    lastError = new Error(`VocaDB album fetch failed: ${res.status}`);
+    // 일시 오류만 재시도한다. 그 외 4xx는 바로 실패로 처리한다.
+    if (res.status !== 403 && res.status !== 429 && res.status < 500) break;
   }
-  return (await res.json()) as VocaDbAlbumResponse;
+  throw lastError ?? new Error(`VocaDB album fetch failed: ${vocadbId}`);
 }
 
 // 앨범 메타데이터는 ID별로 캐시한다. 한 앨범의 일시 실패가
 // 전체 목록(빈 목록 포함)으로 6시간 캐시되는 것을 막기 위해서다.
+// 태그는 큐레이션 행('voca-albums')과 분리한다: 순서·노출 같은
+// 큐레이션 변경이 메타데이터 캐시까지 비워 전체 앨범을 한꺼번에
+// 재조회(병렬 버스트 → Cloudflare 챌린지)하게 만들면 안 된다.
 const getVocaDbAlbumData = unstable_cache(
   fetchVocaDbAlbum,
-  ['voca-album-data-v1'],
-  { revalidate: 21600, tags: ['voca-albums'] },
+  // v2: fetch 캐시와 겹치던 v1 항목을 버리고 태그를 분리한다.
+  ['voca-album-data-v2'],
+  { revalidate: 21600, tags: ['voca-album-data'] },
 );
 
 function mapAlbum(
@@ -236,13 +241,22 @@ export async function getVocaAlbums(): Promise<CuratedAlbum[]> {
   }
   if (rows.length === 0) return [];
 
-  const results = await Promise.allSettled(
-    rows.map(async (row) => {
-      const data = await getVocaDbAlbumData(row.vocadb_id);
-      // VocaDB에 없는 앨범(404)은 건너뛴다 (페이지 전체를 깨지 않음).
-      return data ? mapAlbum(row, data) : null;
-    }),
-  );
+  // 동시 조회를 3개로 제한한다. 캐시가 비었을 때 전체 앨범을 한꺼번에
+  // 병렬 조회하면 VocaDB 앞단 챌린지에 걸려 대부분 실패할 수 있다.
+  const results: Array<PromiseSettledResult<CuratedAlbum | null>> = [];
+  const concurrency = 3;
+  for (let i = 0; i < rows.length; i += concurrency) {
+    const chunk = rows.slice(i, i + concurrency);
+    results.push(
+      ...(await Promise.allSettled(
+        chunk.map(async (row) => {
+          const data = await getVocaDbAlbumData(row.vocadb_id);
+          // VocaDB에 없는 앨범(404)은 건너뛴다 (페이지 전체를 깨지 않음).
+          return data ? mapAlbum(row, data) : null;
+        }),
+      )),
+    );
+  }
   const albums: CuratedAlbum[] = [];
   for (const result of results) {
     if (result.status === 'fulfilled') {

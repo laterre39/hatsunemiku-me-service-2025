@@ -185,7 +185,7 @@ export default function AlbumManagementClient({
         (editing
           ? prev.map((album) => (album.id === saved.id ? saved : album))
           : [...prev, saved]
-        ).sort((a, b) => a.order - b.order),
+        ).sort((a, b) => a.order - b.order || b.id - a.id),
       );
       setIsModalOpen(false);
       await refresh();

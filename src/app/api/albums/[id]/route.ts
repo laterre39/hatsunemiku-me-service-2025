@@ -40,8 +40,13 @@ export async function PUT(
         { status: 400 },
       );
     }
-    const order = Number(body.order ?? 0);
-    if (!Number.isInteger(order)) {
+    // order를 보내지 않으면 기존 순서를 유지한다. 0으로 덮으면
+    // 순서가 중복돼 목록 정렬이 흔들린다.
+    const order =
+      body.order === undefined || body.order === null
+        ? undefined
+        : Number(body.order);
+    if (order !== undefined && !Number.isInteger(order)) {
       return NextResponse.json(
         { message: "order는 정수여야 합니다" },
         { status: 400 },
@@ -56,7 +61,7 @@ export async function PUT(
             ? body.comment.trim()
             : null,
         is_featured: Boolean(body.isFeatured),
-        order,
+        ...(order !== undefined ? { order } : {}),
       },
     });
     revalidateAlbums();
