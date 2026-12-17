@@ -198,7 +198,10 @@ export default async function Home() {
       </section>
 
       {/* 생일 팝업 + 폭죽 */}
-      <MikuBirthdayConfetti birthdays={birthdays} />
+      <MikuBirthdayConfetti
+        birthdays={birthdays}
+        previewEnabled={process.env.VERCEL_ENV !== 'production'}
+      />
     </>
   );
 }

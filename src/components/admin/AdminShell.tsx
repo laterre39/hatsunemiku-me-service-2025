@@ -3,10 +3,10 @@
 /**
  * 어드민 셸 — 목업 구조 이식:
  * 왼쪽 사이드바(그룹·개수 배지·유저 칩) + 상단바(사이트 보기·테마).
- * 모바일(820px 이하)에서는 사이드바가 상단 알약 메뉴로 접힌다.
+ * 모바일(820px 이하)에서는 사이드바가 상단 가로 스크롤 칩 메뉴로 접힌다.
  */
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -65,6 +65,14 @@ export function AdminShell({
   showLogout?: boolean;
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // 모바일 가로 스크롤 칩: 현재 메뉴 칩이 보이도록 스크롤 위치 조정
+  useEffect(() => {
+    navRef.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname]);
 
   const isActive = (item: AdminNavItem) => {
     if (item.href === "/admin") return pathname === "/admin";
@@ -86,21 +94,25 @@ export function AdminShell({
           </div>
         </div>
 
-        <nav aria-label="어드민 메뉴" className="flex flex-wrap gap-1.5 min-[821px]:flex-col min-[821px]:flex-nowrap min-[821px]:gap-1">
+        <nav
+          ref={navRef}
+          aria-label="어드민 메뉴"
+          className="-mx-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[821px]:mx-0 min-[821px]:flex-col min-[821px]:gap-1 min-[821px]:overflow-visible min-[821px]:px-0 min-[821px]:pb-0"
+        >
           {ADMIN_NAV.map((item) => {
             const showGroup = item.group !== lastGroup;
             lastGroup = item.group;
             const active = isActive(item);
             const count = counts?.[item.id];
-            const className = `flex min-h-10 items-center gap-2.5 rounded-full border-[1.5px] px-[13px] py-2 text-left text-[13.5px] transition-colors min-[821px]:w-full min-[821px]:rounded-[10px] min-[821px]:border-transparent min-[821px]:px-2.5 min-[821px]:text-[14.5px] ${
+            const className = `flex min-h-10 flex-none items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] px-[13px] py-2 text-left text-[13.5px] transition-colors min-[821px]:w-full min-[821px]:rounded-[10px] min-[821px]:border-transparent min-[821px]:px-2.5 min-[821px]:text-[14.5px] ${
               active
-                ? "border-miku-400 bg-[var(--mint-chip)] font-bold text-[var(--ink)] min-[821px]:border-transparent"
+                ? "border-miku-400 bg-miku-400 font-bold text-miku-ink min-[821px]:border-transparent min-[821px]:bg-[var(--mint-chip)] min-[821px]:text-[var(--ink)]"
                 : "border-[var(--line)] font-medium text-[var(--muted)] hover:bg-[var(--hover-surface)] hover:text-[var(--ink)] min-[821px]:border-transparent"
             }`;
             const inner = (
               <>
                 <item.icon
-                  className={`h-[18px] w-[18px] flex-none ${active ? "text-[var(--accent)]" : ""}`}
+                  className={`h-[18px] w-[18px] flex-none ${active ? "text-miku-ink min-[821px]:text-[var(--accent)]" : ""}`}
                   aria-hidden
                 />
                 {item.label}

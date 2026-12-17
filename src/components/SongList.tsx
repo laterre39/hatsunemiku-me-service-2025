@@ -26,7 +26,8 @@ function formatPublishDate(value?: string): string | null {
 /**
  * 랭킹 카드 공통 언어 (홈 랭킹 · 음악 페이지 공용).
  * 썸네일 아래 왼쪽 고정 너비 열에 큰 평면 순위 숫자(1위만 청록),
- * 오른쪽에 제목(최대 2줄) · 아티스트(감김, 잘림 없음) · 메타 한 줄.
+ * 오른쪽에 제목(최대 2줄) · 아티스트(최대 2줄) · 메타 한 줄.
+ * 제목·아티스트 영역은 최소 높이를 2줄로 고정해 카드 높이를 일정하게 유지한다.
  */
 export function SongList({ song, metaTrailing }: SongListProps) {
   const [imageUrl, setImageUrl] = useState(song.thumbnailUrl);
@@ -126,15 +127,15 @@ export function SongList({ song, metaTrailing }: SongListProps) {
             className="block"
           >
             <h3
-              className={`line-clamp-2 break-words text-[15px] font-bold leading-snug transition-colors group-hover:text-miku-600 dark:group-hover:text-miku-400 ${titleColor}`}
+              className={`line-clamp-2 min-h-[2.75em] break-words text-[15px] font-bold leading-snug transition-colors group-hover:text-miku-600 dark:group-hover:text-miku-400 ${titleColor}`}
               title={song.title}
             >
               {song.title}
             </h3>
           </a>
-          {/* 아티스트: 자르지 않고 감긴다 */}
+          {/* 아티스트: 최대 2줄, 넘치면 말줄임 (전체는 title 속성) */}
           <p
-            className={`mt-1 break-words text-[13px] leading-snug ${mutedColor}`}
+            className={`mt-1 line-clamp-2 min-h-[2.75em] break-words text-[13px] leading-snug ${mutedColor}`}
             title={song.artist}
           >
             {song.artist}
