@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { ArrowUpDown, Search } from "lucide-react";
+import { AdminOrderMode } from "@/components/admin/AdminOrderMode";
 import {
   AdminConfirmModal,
   AdminEmpty,
@@ -27,6 +28,10 @@ export interface AlbumRow {
   comment: string | null;
   is_featured: boolean;
   order: number;
+  // 순서 조정 화면 표시용 메타데이터 (VocaDB 조회 실패 시 없음)
+  name?: string;
+  artistString?: string;
+  coverUrl?: string | null;
 }
 
 interface SearchResult {
@@ -70,6 +75,9 @@ export default function AlbumManagementClient({
   } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [orderMode, setOrderMode] = useState(false);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   const list = useAdminList(
     albums,
@@ -109,7 +117,13 @@ export default function AlbumManagementClient({
 
   const refresh = async () => {
     const res = await fetch("/api/albums");
-    if (res.ok) setAlbums(await res.json());
+    if (res.ok) {
+      const rows = (await res.json()) as AlbumRow[];
+      setAlbums((prev) => {
+        const metaById = new Map(prev.map((album) => [album.id, album]));
+        return rows.map((row) => ({ ...metaById.get(row.id), ...row }));
+      });
+    }
     router.refresh();
   };
 
@@ -183,7 +197,9 @@ export default function AlbumManagementClient({
       const saved = (await res.json()) as AlbumRow;
       setAlbums((prev) =>
         (editing
-          ? prev.map((album) => (album.id === saved.id ? saved : album))
+          ? prev.map((album) =>
+              album.id === saved.id ? { ...album, ...saved } : album,
+            )
           : [...prev, saved]
         ).sort((a, b) => a.order - b.order || b.id - a.id),
       );
@@ -286,6 +302,70 @@ export default function AlbumManagementClient({
     }
   };
 
+  const featuredAlbums = albums.filter((album) => album.is_featured);
+
+  const handleSaveOrder = async (orderedIds: number[]) => {
+    if (orderSaving) return;
+    setOrderSaving(true);
+    setOrderError(null);
+    try {
+      const res = await fetch("/api/albums", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: orderedIds.map((id, index) => ({ id, order: index })),
+        }),
+      });
+      if (!res.ok) {
+        setOrderError(
+          await adminErrorMessage(res, "순서 저장에 실패했습니다."),
+        );
+        return;
+      }
+      const orderById = new Map(orderedIds.map((id, index) => [id, index]));
+      setAlbums((prev) =>
+        prev
+          .map((album) =>
+            orderById.has(album.id)
+              ? { ...album, order: orderById.get(album.id) as number }
+              : album,
+          )
+          .sort((a, b) => a.order - b.order || b.id - a.id),
+      );
+      setOrderMode(false);
+      router.refresh();
+    } catch {
+      setOrderError("순서 저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
+    } finally {
+      setOrderSaving(false);
+    }
+  };
+
+  if (orderMode) {
+    return (
+      <AdminOrderMode
+        title="추천 앨범 순서 조정"
+        description="추천 노출 앨범만 드래그로 순서를 바꿉니다. 메인 앞 4장과 앨범 페이지 쇼케이스 앞 5장의 순서가 됩니다. 전체 앨범 목록은 등록순으로 표시됩니다."
+        items={featuredAlbums.map((album) => ({
+          id: album.id,
+          title: album.name ?? `VocaDB #${album.vocadb_id}`,
+          subtitle:
+            [album.artistString, album.comment].filter(Boolean).join(" · ") ||
+            `#${album.vocadb_id}`,
+          badge: "추천",
+          thumbnailUrl: album.coverUrl,
+        }))}
+        saving={orderSaving}
+        error={orderError}
+        onCancel={() => {
+          setOrderError(null);
+          setOrderMode(false);
+        }}
+        onSave={handleSaveOrder}
+      />
+    );
+  }
+
   return (
     <div>
       <AdminPageHead
@@ -293,7 +373,17 @@ export default function AlbumManagementClient({
         description="VocaDB 앨범 ID와 추천 코멘트를 등록합니다. 추천 노출은 메인 앞 4장과 앨범 페이지 쇼케이스 앞 5장을 결정합니다."
         addLabel="앨범 등록"
         onAdd={openCreate}
-      />
+      >
+        <button
+          type="button"
+          onClick={() => setOrderMode(true)}
+          disabled={featuredAlbums.length < 2}
+          className="admin-btn"
+        >
+          <ArrowUpDown className="h-4 w-4" aria-hidden />
+          추천 순서 조정
+        </button>
+      </AdminPageHead>
       <AdminToolbar
         query={list.query}
         onQueryChange={list.setQuery}

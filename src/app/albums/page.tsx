@@ -19,7 +19,12 @@ export const metadata: Metadata = {
 
 export default async function AlbumsPage() {
   const albums = await getVocaAlbums();
-  const featured = albums.filter((album) => album.isFeatured).slice(0, 5);
+  // 추천 쇼케이스는 어드민에서 조정한 추천 순서, 전체 목록은 등록순.
+  const featured = albums
+    .filter((album) => album.isFeatured)
+    .sort((a, b) => a.order - b.order || b.id - a.id)
+    .slice(0, 5);
+  const listAlbums = [...albums].sort((a, b) => a.id - b.id);
 
   return (
     <main>
@@ -107,7 +112,7 @@ export default async function AlbumsPage() {
           아직 소개할 앨범이 없습니다.
         </p>
       ) : (
-        <AlbumListClient albums={albums} />
+        <AlbumListClient albums={listAlbums} />
       )}
     </main>
   );

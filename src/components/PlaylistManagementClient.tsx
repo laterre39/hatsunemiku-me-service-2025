@@ -2,25 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { GripVertical, Save } from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
+import { AdminOrderMode } from "@/components/admin/AdminOrderMode";
 import { FaSpotify, FaYoutube } from "react-icons/fa";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import {
   AdminBadge,
   AdminConfirmModal,
@@ -54,10 +38,10 @@ interface VocaPlaylist {
 const checkboxClass = "h-[18px] w-[18px] cursor-pointer";
 const MAX_SLIDERS = 3;
 
-function SortableRow({
+function PlaylistRow({
   playlist,
+  position,
   selected,
-  dragDisabled,
   toggling,
   onSelect,
   onToggleSlider,
@@ -65,64 +49,25 @@ function SortableRow({
   onDelete,
 }: {
   playlist: VocaPlaylist;
+  position: number;
   selected: boolean;
-  dragDisabled: boolean;
   toggling: boolean;
   onSelect: (id: number) => void;
   onToggleSlider: (playlist: VocaPlaylist) => void;
   onEdit: (playlist: VocaPlaylist) => void;
   onDelete: (playlist: VocaPlaylist) => void;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: playlist.id, disabled: dragDisabled });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 10 : 1,
-    position: isDragging ? ("relative" as const) : undefined,
-  };
-
   return (
-    <tr
-      ref={setNodeRef}
-      style={style}
-      data-selected={selected || undefined}
-      className={isDragging ? "bg-[var(--surface)] shadow-xl" : undefined}
-    >
+    <tr data-selected={selected || undefined}>
       <td>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            disabled={dragDisabled}
-            aria-label={`${playlist.name} 순서 변경`}
-            title={
-              dragDisabled
-                ? "검색·필터 중에는 순서를 바꿀 수 없습니다"
-                : "드래그해 순서 변경"
-            }
-            className="rounded p-1 text-[var(--muted)] transition-colors hover:bg-[var(--mint-chip)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-35"
-            style={{ cursor: dragDisabled ? undefined : "grab" }}
-          >
-            <GripVertical className="h-4 w-4" aria-hidden />
-          </button>
-          <input
+        <input
             type="checkbox"
-            checked={selected}
-            onChange={() => onSelect(playlist.id)}
-            aria-label={`${playlist.name} 선택`}
-            className={checkboxClass}
-            style={{ accentColor: "var(--accent)" }}
-          />
-        </div>
+          checked={selected}
+          onChange={() => onSelect(playlist.id)}
+          aria-label={`${playlist.name} 선택`}
+          className={checkboxClass}
+          style={{ accentColor: "var(--accent)" }}
+        />
       </td>
       <td>
         {playlist.platform === "youtube" ? (
@@ -151,7 +96,7 @@ function SortableRow({
         </div>
       </td>
       <td>{playlist.creator || "-"}</td>
-      <td className="font-mono">{playlist.order}</td>
+      <td className="font-mono">{position}</td>
       <td>
         <AdminSwitch
           checked={playlist.is_slider}
@@ -182,7 +127,9 @@ export default function PlaylistManagementClient({
   const [currentPlaylist, setCurrentPlaylist] = useState<VocaPlaylist | null>(
     null,
   );
-  const [isOrderChanged, setIsOrderChanged] = useState(false);
+  const [orderMode, setOrderMode] = useState(false);
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [formData, setFormData] = useState({
     playlistId: "",
@@ -204,13 +151,6 @@ export default function PlaylistManagementClient({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const prevInitialPlaylistsRef = useRef(initialPlaylists);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
-
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -218,7 +158,6 @@ export default function PlaylistManagementClient({
   useEffect(() => {
     if (prevInitialPlaylistsRef.current !== initialPlaylists) {
       setPlaylists(initialPlaylists);
-      setIsOrderChanged(false);
       prevInitialPlaylistsRef.current = initialPlaylists;
     }
   }, [initialPlaylists]);
@@ -234,9 +173,6 @@ export default function PlaylistManagementClient({
       return true;
     },
   );
-
-  // 검색·필터 중에는 화면에 없는 항목까지 순서가 밀리므로 드래그를 막는다.
-  const dragDisabled = list.query.trim() !== "" || list.filter !== "전체";
 
   const isAllSelected =
     list.pageRows.length > 0 &&
@@ -414,10 +350,6 @@ export default function PlaylistManagementClient({
   };
 
   const requestDelete = (target: { ids: number[]; name: string }) => {
-    if (isOrderChanged) {
-      setPageError("변경한 순서를 먼저 저장한 뒤 삭제해 주세요.");
-      return;
-    }
     setDeleteError(null);
     setDeleteTarget(target);
   };
@@ -454,52 +386,71 @@ export default function PlaylistManagementClient({
     }
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setPlaylists((items) => {
-      const oldIndex = items.findIndex((item) => item.id === active.id);
-      const newIndex = items.findIndex((item) => item.id === over.id);
-      if (oldIndex < 0 || newIndex < 0) return items;
-      return arrayMove(items, oldIndex, newIndex);
-    });
-    setIsOrderChanged(true);
-  };
-
-  const handleSaveOrder = async () => {
-    if (loading) return;
-    setLoading(true);
-    setPageError(null);
+  const handleSaveOrder = async (orderedIds: number[]) => {
+    if (orderSaving) return;
+    setOrderSaving(true);
+    setOrderError(null);
     try {
       const response = await fetch("/api/playlists", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: playlists.map((item, index) => ({
-            id: item.id,
-            order: index,
-          })),
+          items: orderedIds.map((id, index) => ({ id, order: index })),
         }),
       });
       if (!response.ok) {
-        setPageError(
+        setOrderError(
           await adminErrorMessage(response, "순서 저장에 실패했습니다."),
         );
         return;
       }
-      setPlaylists((prev) =>
-        prev.map((item, index) => ({ ...item, order: index })),
+      const byId = new Map(playlists.map((p) => [p.id, p]));
+      setPlaylists(
+        orderedIds
+          .map((id, index) => {
+            const playlist = byId.get(id);
+            return playlist ? { ...playlist, order: index } : null;
+          })
+          .filter((p): p is VocaPlaylist => p !== null),
       );
-      setIsOrderChanged(false);
+      setOrderMode(false);
       router.refresh();
     } catch {
-      setPageError("순서 저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
+      setOrderError("순서 저장에 실패했습니다. 네트워크 상태를 확인해 주세요.");
     } finally {
-      setLoading(false);
+      setOrderSaving(false);
     }
   };
 
   if (!mounted) return null;
+
+  if (orderMode) {
+    return (
+      <AdminOrderMode
+        title="플레이리스트 순서 조정"
+        description="전체 목록을 펼쳐 드래그로 순서를 바꿉니다. 공개 미표시 항목도 포함되며, 저장하면 플레이리스트 페이지에 바로 반영됩니다."
+        items={playlists.map((p) => ({
+          id: p.id,
+          title: p.name,
+          subtitle: [p.creator, p.platform === "youtube" ? "YouTube" : "Spotify"]
+            .filter(Boolean)
+            .join(" · "),
+          badge: p.is_slider
+            ? "추천 노출"
+            : p.platform !== "youtube"
+              ? "공개 미표시"
+              : undefined,
+        }))}
+        saving={orderSaving}
+        error={orderError}
+        onCancel={() => {
+          setOrderError(null);
+          setOrderMode(false);
+        }}
+        onSave={handleSaveOrder}
+      />
+    );
+  }
 
   return (
     <div>
@@ -509,17 +460,15 @@ export default function PlaylistManagementClient({
         addLabel="플레이리스트 등록"
         onAdd={() => openModal()}
       >
-        {isOrderChanged && (
-          <button
-            type="button"
-            onClick={handleSaveOrder}
-            disabled={loading}
-            className="admin-btn admin-btn-primary"
-          >
-            <Save className="h-4 w-4" aria-hidden />
-            {loading ? "저장 중..." : "순서 저장"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOrderMode(true)}
+          disabled={playlists.length < 2}
+          className="admin-btn"
+        >
+          <ArrowUpDown className="h-4 w-4" aria-hidden />
+          순서 조정
+        </button>
       </AdminPageHead>
       <AdminToolbar
         query={list.query}
@@ -548,20 +497,15 @@ export default function PlaylistManagementClient({
           {list.pageRows.length === 0 ? (
             <AdminEmpty message="표시할 플레이리스트가 없습니다" />
           ) : (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <table className="admin-table min-w-[820px]">
+            <table className="admin-table min-w-[820px]">
                 <thead>
                   <tr>
-                    <th className="w-[76px]">
+                    <th className="w-12">
                       <AdminSelectAllCheckbox
                         checked={isAllSelected}
                         indeterminate={isSomeSelected}
                         onChange={handleSelectAll}
-                        className={`${checkboxClass} ml-[26px]`}
+                        className={checkboxClass}
                       />
                     </th>
                     <th className="w-32">플랫폼</th>
@@ -573,16 +517,14 @@ export default function PlaylistManagementClient({
                   </tr>
                 </thead>
                 <tbody>
-                  <SortableContext
-                    items={list.pageRows.map((p) => p.id)}
-                    strategy={verticalListSortingStrategy}
-                  >
                     {list.pageRows.map((playlist) => (
-                      <SortableRow
+                      <PlaylistRow
                         key={playlist.id}
                         playlist={playlist}
+                        position={
+                          playlists.findIndex((p) => p.id === playlist.id) + 1
+                        }
                         selected={selectedIds.has(playlist.id)}
-                        dragDisabled={dragDisabled}
                         toggling={togglingId === playlist.id}
                         onSelect={handleSelectOne}
                         onToggleSlider={toggleSlider}
@@ -592,10 +534,8 @@ export default function PlaylistManagementClient({
                         }
                       />
                     ))}
-                  </SortableContext>
                 </tbody>
-              </table>
-            </DndContext>
+            </table>
           )}
         </AdminPanel>
       </div>

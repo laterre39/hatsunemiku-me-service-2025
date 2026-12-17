@@ -78,6 +78,7 @@ export interface CuratedAlbum {
   ratingAverage: number | null;
   comment: string | null;
   isFeatured: boolean;
+  order: number;
   tracks: AlbumTrack[];
   links: AlbumLink[];
 }
@@ -206,6 +207,7 @@ function mapAlbum(
     ratingAverage: data.ratingAverage ?? null,
     comment: row.comment,
     isFeatured: row.is_featured,
+    order: row.order,
     tracks: (data.tracks ?? []).map((track) => ({
       name: track.name,
       artistString: track.song?.artistString ?? '',

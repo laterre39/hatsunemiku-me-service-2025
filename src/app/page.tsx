@@ -41,7 +41,10 @@ export default async function Home() {
     getVocaBirthdays(),
     getVocaAlbums(),
   ]);
-  const featuredAlbums = albums.filter((album) => album.isFeatured).slice(0, 4);
+  const featuredAlbums = albums
+    .filter((album) => album.isFeatured)
+    .sort((a, b) => a.order - b.order || b.id - a.id)
+    .slice(0, 4);
 
   return (
     <>
