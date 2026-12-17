@@ -191,14 +191,14 @@ function RankingCard({ song }: { song: RankingSong }) {
 
       {/* 썸네일 아래: 왼쪽 고정 너비 열의 큰 평면 순위 숫자 + 곡 정보 */}
       <div className="flex gap-2.5 pt-3 sm:gap-3">
-        <div className="w-9 shrink-0 sm:w-11">
+        <div className="w-11 shrink-0 sm:w-[52px]">
           <span
             aria-hidden
-            className="block text-[32px] font-black leading-none tabular-nums sm:text-4xl ${
+            className={`block text-[38px] font-black leading-none tabular-nums sm:text-[44px] ${
               song.rank === 1
                 ? 'text-miku-400'
                 : 'text-neutral-900 dark:text-neutral-50'
-            }"
+            }`}
           >
             {song.rank}
           </span>
@@ -268,7 +268,7 @@ export function VocaDbRanking({ limit = 8, period = 'recent' }: VocaDbRankingPro
             />
             <div className="flex gap-3 pt-3">
               <div
-                className="h-9 w-9 shrink-0 animate-pulse sm:w-11 bg-neutral-200 dark:bg-[var(--surface)]"
+                className="h-[38px] w-11 shrink-0 animate-pulse bg-neutral-200 dark:bg-[var(--surface)] sm:h-11 sm:w-[52px]"
               />
               <div className="min-w-0 flex-1">
                 <div

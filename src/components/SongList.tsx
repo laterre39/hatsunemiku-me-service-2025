@@ -109,10 +109,10 @@ export function SongList({ song, metaTrailing }: SongListProps) {
 
       <div className="flex flex-1 gap-3 pt-3">
         {/* 순위: 고정 너비 열, 큰 평면 숫자 */}
-        <span className="w-10 shrink-0">
+        <span className="w-12 shrink-0 sm:w-[52px]">
           <span
             aria-hidden
-            className={`block text-[28px] font-extrabold leading-none tabular-nums ${rankColor}`}
+            className={`block text-[34px] font-extrabold leading-none tabular-nums sm:text-[40px] ${rankColor}`}
           >
             {song.rank}
           </span>
