@@ -73,8 +73,41 @@ export function MikuBirthdayConfetti({
 
     const duration = 5 * 1000;
     const animationEnd = Date.now() + duration;
-    const colors = todayVocaloids.map((v) => v.color);
+    // 캐릭터 색상에 흰색·금색을 섞어 반짝이는 느낌을 준다.
+    const colors = [
+      ...todayVocaloids.map((v) => v.color),
+      '#ffffff',
+      '#f2c94c',
+    ];
     let rafId = 0;
+
+    // 시작 버스트: 모달 등장 순간 중앙과 양쪽에서 크게 한 번 터진다.
+    confetti({
+      particleCount: 90,
+      spread: 100,
+      startVelocity: 42,
+      origin: { x: 0.5, y: 0.45 },
+      colors,
+      zIndex: 60,
+    });
+    confetti({
+      particleCount: 55,
+      angle: 60,
+      spread: 70,
+      startVelocity: 55,
+      origin: { x: 0, y: 0.7 },
+      colors,
+      zIndex: 60,
+    });
+    confetti({
+      particleCount: 55,
+      angle: 120,
+      spread: 70,
+      startVelocity: 55,
+      origin: { x: 1, y: 0.7 },
+      colors,
+      zIndex: 60,
+    });
 
     const frame = () => {
       if (Date.now() > animationEnd) return;
@@ -145,42 +178,63 @@ export function MikuBirthdayConfetti({
         role="dialog"
         aria-modal="true"
         aria-label={`오늘은 ${birthdayVocaloids.map((v) => v.name).join(', ')}의 생일입니다`}
-        className="relative w-full max-w-md border-[1.5px] border-neutral-300 bg-[var(--card)] p-8 text-center shadow-2xl dark:border-[var(--line)]"
+        className="birthday-popup-enter relative w-full max-w-sm overflow-hidden rounded-3xl border-[1.5px] border-neutral-300 bg-[var(--card)] text-center shadow-2xl dark:border-[var(--line)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div aria-hidden className="mb-4 flex justify-center gap-1.5">
+        {/* 캐릭터 색상 상단 밴드 */}
+        <div
+          aria-hidden
+          className="flex h-2"
+        >
           {birthdayVocaloids.map((v) => (
             <span
               key={v.name}
-              className="h-2.5 w-2.5 rounded-full"
+              className="h-full flex-1"
               style={{ backgroundColor: v.color }}
             />
           ))}
         </div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
-          Happy Birthday, {renderNames()}!
-        </h2>
-        <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-          오늘은 {renderNames()}의 생일입니다.
-          <br />
-          함께 축하해주세요!
-        </p>
-        <div className="mt-7 flex justify-center gap-2">
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={() => setShowBirthdayPopup(false)}
-            className="min-h-11 bg-miku-400 px-5 py-2.5 text-sm font-bold text-neutral-900 transition-colors hover:bg-miku-300"
-          >
-            닫기
-          </button>
-          <button
-            type="button"
-            onClick={handleStopShowing}
-            className="min-h-11 border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-300 dark:hover:text-miku-400"
-          >
-            오늘 하루 그만보기
-          </button>
+        <div className="p-8 pt-7">
+          <span className="inline-block rounded-full bg-[var(--mint-chip)] px-3 py-1 text-xs font-extrabold text-[var(--accent)]">
+            오늘은 생일이에요
+          </span>
+          {/* 아바타 영역: 캐릭터 색상 원 + 이름 첫 글자 */}
+          <div aria-hidden className="mt-5 flex justify-center -space-x-3">
+            {birthdayVocaloids.map((v) => (
+              <span
+                key={v.name}
+                className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--card)] text-2xl font-black text-white shadow-md"
+                style={{ backgroundColor: v.color }}
+              >
+                {v.name.charAt(0)}
+              </span>
+            ))}
+          </div>
+          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+            Happy Birthday, {renderNames()}!
+          </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+            오늘은 {renderNames()}의 생일입니다.
+            <br />
+            함께 축하해주세요!
+          </p>
+          <div className="mt-7 flex gap-2">
+            <button
+              type="button"
+              onClick={handleStopShowing}
+              className="min-h-11 flex-1 rounded-full border-[1.5px] border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-300 dark:hover:text-miku-400"
+            >
+              오늘 하루 그만보기
+            </button>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={() => setShowBirthdayPopup(false)}
+              className="min-h-11 flex-1 rounded-full bg-miku-400 px-4 py-2.5 text-sm font-extrabold text-miku-ink transition-colors hover:bg-miku-300"
+            >
+              축하하기
+            </button>
+          </div>
         </div>
         <button
           type="button"

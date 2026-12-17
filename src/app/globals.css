@@ -209,6 +209,22 @@
     to { transform: translateX(-50%); }
   }
 
+  /* 생일 팝업 등장 모션 */
+  .birthday-popup-enter {
+    animation: birthday-popup-in 0.35s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  }
+
+  @keyframes birthday-popup-in {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .birthday-popup-enter {
+      animation: none;
+    }
+  }
+
   /* 스크롤 진입 모션 */
   .reveal {
     opacity: 0;
