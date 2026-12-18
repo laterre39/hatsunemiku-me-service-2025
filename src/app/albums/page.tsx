@@ -10,7 +10,7 @@ export const preferredRegion = 'icn1';
 
 export const metadata: Metadata = createPageMetadata({
   path: '/albums',
-  title: '보컬로이드 앨범 추천',
+  title: '앨범',
   description:
     '엄선한 보컬로이드 추천 앨범과 앨범 목록을 소개합니다. 대표 트랙과 듣기 링크를 확인하세요.',
   keywords: ['보컬로이드 앨범', '보컬로이드 앨범 추천', '하츠네 미쿠 앨범', '보카로 앨범'],

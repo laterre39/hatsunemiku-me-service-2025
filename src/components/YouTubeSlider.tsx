@@ -129,6 +129,12 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   const isHoveringRef = useRef(false);
   const isFocusedRef = useRef(false);
   const isPlayingRef = useRef(false);
+  // 사용자가 직접 곡을 고르면(스와이프·화살표·세그먼트·옆 슬라이드 클릭)
+  // 자동 전환을 완전히 중단한다. 다시 켜는 경로는 없고, 곡 목록이
+  // 새로 선정될 때만 초기화된다. ref는 rAF 틱·slideChange 콜백용,
+  // state는 세그먼트 표시와 틱 이펙트 중단용이다.
+  const [autoplayStopped, setAutoplayStopped] = useState(false);
+  const autoplayStoppedRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -158,6 +164,8 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     activeIndexRef.current = 0;
     setPlayingId(null);
     isPlayingRef.current = false;
+    autoplayStoppedRef.current = false;
+    setAutoplayStopped(false);
 
     (async () => {
       const selected: VocaPick[] = [];
@@ -273,12 +281,26 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
   const advancingRef = useRef(0); // slideNext 호출 시각 (중복 호출 방지용, 폴백으로 해제)
   const paintProgress = useCallback(() => {
     // 매 프레임 활성 세그먼트 하나만 갱신한다 (나머지는 slideChange 때 정리).
+    // 자동 전환이 중단된 뒤에는 현재 세그먼트를 가득 채운 상태로 둔다.
     const el = fillRefs.current[activeIndexRef.current];
-    if (el) el.style.transform = `scaleX(${Math.min(elapsedRef.current / 5000, 1)})`;
+    if (el) {
+      el.style.transform = `scaleX(${
+        autoplayStoppedRef.current ? 1 : Math.min(elapsedRef.current / 5000, 1)
+      })`;
+    }
   }, []);
   useEffect(() => { paintProgress(); }, [activeIndex, paintProgress]);
+  // 직접 조작 시 자동 전환 완전 중단. 틱 이펙트는 state 변화로 정리되고,
+  // 그 사이 프레임이 끼어들지 않도록 ref도 함께 세운다.
+  const stopAutoplay = useCallback(() => {
+    if (autoplayStoppedRef.current) return;
+    autoplayStoppedRef.current = true;
+    setAutoplayStopped(true);
+    elapsedRef.current = 0;
+    paintProgress();
+  }, [paintProgress]);
   useEffect(() => {
-    if (reducedMotion || shuffledPicks.length <= 1) return;
+    if (reducedMotion || autoplayStopped || shuffledPicks.length <= 1) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -287,7 +309,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       // 전환 이벤트가 유실돼도 900ms 뒤에는 반드시 게이트를 푼다.
       if (advancingRef.current && now - advancingRef.current > 900) advancingRef.current = 0;
       const paused =
-        isHoveringRef.current || isFocusedRef.current || isPlayingRef.current || document.hidden;
+        autoplayStoppedRef.current ||
+        isHoveringRef.current ||
+        isFocusedRef.current ||
+        isPlayingRef.current ||
+        document.hidden;
       if (!paused && !advancingRef.current) {
         elapsedRef.current += delta;
         if (elapsedRef.current >= 5000) {
@@ -303,14 +329,17 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [reducedMotion, shuffledPicks.length, paintProgress]);
+  }, [reducedMotion, autoplayStopped, shuffledPicks.length, paintProgress]);
 
-  const goTo = useCallback((dir: 1 | -1) => {
-    elapsedRef.current = 0;
-    advancingRef.current = performance.now();
-    if (dir === 1) swiperRef.current?.slideNext();
-    else swiperRef.current?.slidePrev();
-  }, []);
+  const goTo = useCallback(
+    (dir: 1 | -1) => {
+      stopAutoplay();
+      advancingRef.current = performance.now();
+      if (dir === 1) swiperRef.current?.slideNext();
+      else swiperRef.current?.slidePrev();
+    },
+    [stopAutoplay],
+  );
 
   const opts = {
     playerVars: {
@@ -338,7 +367,11 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
     setPlayingId(null);
     elapsedRef.current = 0;
     fillRefs.current.forEach((el, i) => {
-      if (el) el.style.transform = `scaleX(${i < swiper.realIndex ? 1 : 0})`;
+      if (el) {
+        el.style.transform = `scaleX(${
+          i < swiper.realIndex || (autoplayStoppedRef.current && i === swiper.realIndex) ? 1 : 0
+        })`;
+      }
     });
     advancingRef.current = 0;
   }, []);
@@ -420,12 +453,12 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
         <div className="relative z-10 mx-auto mb-3.5 flex max-w-[44rem] gap-1.5" role="group" aria-label="추천 영상 선택">
           {shuffledPicks.map((pick, i) => (
             <button key={pick.id} type="button" aria-label={`${i + 1}번째 추천곡으로 이동`}
-              onClick={() => { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); }}
+              onClick={() => { stopAutoplay(); swiperRef.current?.slideToLoop(i); }}
               className="group -my-[18px] flex-1 py-[18px]">
               <span className="block h-1 overflow-hidden rounded-full bg-[var(--segment-track)] transition-colors group-hover:bg-[var(--segment-track-hover)]">
                 <span ref={(el) => { fillRefs.current[i] = el; }}
                   className="block h-full w-full origin-left rounded-full bg-miku-400 will-change-transform"
-                  style={{ transform: reducedMotion && i <= activeIndex ? 'scaleX(1)' : 'scaleX(0)' }} />
+                  style={{ transform: (reducedMotion || autoplayStopped) && i <= activeIndex ? 'scaleX(1)' : 'scaleX(0)' }} />
               </span>
             </button>
           ))}
@@ -450,6 +483,9 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
           preventClicksPropagation={false}
           loop={shuffledPicks.length > 1}
           onSlideChange={onSlideChange}
+          // 스와이프·드래그로 슬라이더가 실제로 움직이기 시작하면 자동 전환 중단.
+          // 단순 탭(중앙 재생 등)이나 세로 스크롤에서는 발생하지 않는다.
+          onSliderMove={stopAutoplay}
           className="pick-coverflow"
         >
           {shuffledPicks.map((pick, i) => (
@@ -457,7 +493,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
               {() => (
                   <button
                     type="button"
-                    onClick={() => { if (i !== activeIndexRef.current) { elapsedRef.current = 0; swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
+                    onClick={() => { if (i !== activeIndexRef.current) { stopAutoplay(); swiperRef.current?.slideToLoop(i); return; } isPlayingRef.current = true; setPlayingId(pick.id); }}
                     aria-label={i === activeIndex ? '추천 영상 재생' : `${i + 1}번째 추천곡으로 이동`}
 
                     className={`group relative block aspect-video w-full overflow-hidden rounded-2xl bg-black ${i === activeIndex ? 'shadow-[0_28px_52px_-28px_rgba(4,33,30,.6)] ring-[1.5px] ring-black/10 dark:shadow-[0_28px_52px_-24px_rgba(0,0,0,.9)]' : 'shadow-[0_14px_28px_-22px_rgba(4,33,30,.5)]'}`}

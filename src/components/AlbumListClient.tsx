@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ExternalLink } from 'lucide-react';
 import Pagination from '@/components/Pagination';
+import { ListTransition } from '@/components/motion';
 import type { CuratedAlbum } from '@/services/albumService';
 
 const ITEMS_PER_PAGE = 10;
@@ -97,6 +98,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
               총 {albums.length}장
             </span>
           </div>
+          <ListTransition transitionKey={currentPage}>
           <ul>
           {paginatedAlbums.map((album) => (
             <li
@@ -168,6 +170,7 @@ export function AlbumListClient({ albums }: { albums: CuratedAlbum[] }) {
             </li>
           ))}
           </ul>
+          </ListTransition>
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}

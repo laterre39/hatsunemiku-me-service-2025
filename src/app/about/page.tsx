@@ -16,7 +16,7 @@ import { createPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
   path: '/about',
-  title: '사이트 소개',
+  title: '소개',
   description:
     'Vocaloid.me는 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 프로젝트와 팀 39AREA를 소개합니다.',
   keywords: ['Vocaloid.me 소개', '39AREA', '보컬로이드 팬 사이트', '하츠네 미쿠 팬 사이트'],

@@ -2,13 +2,16 @@ import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://vocaloid.me';
 export const SITE_NAME = 'Vocaloid.me';
+// 브라우저 탭 제목 접미사는 대문자로 표기한다 (예: 메인 페이지 | VOCALOID.ME).
+// OG·Twitter 공유 제목은 페이지 제목이 아니라 사이트 제목(SITE_NAME)을 쓴다.
+export const SITE_TITLE_NAME = 'VOCALOID.ME';
 
-// public/og_image.png 실제 크기 (1200×630).
+// src/app/opengraph-image.tsx 동적 생성 (1200×630, 로고 마크 + 사이트명).
 export const OG_IMAGE = {
-  url: `${SITE_URL}/og_image.png`,
+  url: `${SITE_URL}/opengraph-image`,
   width: 1200,
   height: 630,
-  alt: 'Vocaloid.me — 보컬로이드 추천곡과 랭킹',
+  alt: 'Vocaloid.me — 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다.',
 };
 
 type PageMetadataOptions = {
@@ -17,7 +20,7 @@ type PageMetadataOptions = {
   title: string;
   description: string;
   keywords: string[];
-  /** 홈처럼 제목 템플릿(| Vocaloid.me)을 붙이지 않을 때. */
+  /** 홈처럼 제목 템플릿(| VOCALOID.ME)을 붙이지 않을 때. */
   absoluteTitle?: boolean;
 };
 
@@ -34,7 +37,6 @@ export function createPageMetadata({
   absoluteTitle = false,
 }: PageMetadataOptions): Metadata {
   const url = path === '/' ? SITE_URL : `${SITE_URL}${path}`;
-  const socialTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
 
   return {
     alternates: { canonical: path },
@@ -45,14 +47,15 @@ export function createPageMetadata({
       type: 'website',
       locale: 'ko_KR',
       url,
-      title: socialTitle,
+      // 공유 제목은 페이지 타이틀(예: 메인 페이지 | VOCALOID.ME)이 아니라 사이트 제목으로 고정한다.
+      title: SITE_NAME,
       description,
       siteName: SITE_NAME,
       images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      title: socialTitle,
+      title: SITE_NAME,
       description,
       images: [OG_IMAGE.url],
     },

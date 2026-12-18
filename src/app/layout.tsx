@@ -6,11 +6,14 @@ import localFont from 'next/font/local'
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
+import { getActivePromoPopups } from "@/services/promoPopupService";
+import { PromoPopup } from "@/components/PromoPopup";
 import AuthProvider from "@/components/AuthProvider";
+import { MotionProvider } from "@/components/motion";
 import { PageShell } from "@/components/PageShell";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { OG_IMAGE, SITE_NAME, SITE_TITLE_NAME, SITE_URL } from "@/lib/seo";
 
 // FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
 const themeInitScript = `(function(){try{var t=localStorage.getItem('vocaloid-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
@@ -61,8 +64,8 @@ const jsonLd = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.title,
-    template: `%s | ${siteConfig.title}`,
+    default: SITE_TITLE_NAME,
+    template: `%s | ${SITE_TITLE_NAME}`,
   },
   description: siteConfig.description,
   keywords: siteConfig.keywords,
@@ -75,7 +78,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, "/favicon.ico"],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
 
   openGraph: {
@@ -110,9 +114,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // 푸터에 필요한 데이터 조회 (병렬 처리)
-  const [birthdays, sites] = await Promise.all([
+  const [birthdays, sites, promoPopups] = await Promise.all([
     getVocaBirthdays(),
     getVocaSites(),
+    getActivePromoPopups(),
   ]);
 
   return (
@@ -132,6 +137,7 @@ export default async function RootLayout({
       </head>
       <body>
         <AuthProvider>
+          <MotionProvider>
           <div className="relative flex min-h-screen flex-col">
             <SiteChrome><Header /></SiteChrome>
             <main className="flex-1">
@@ -139,8 +145,12 @@ export default async function RootLayout({
             </main>
             <SiteChrome><Footer birthdays={birthdays} sites={sites} /></SiteChrome>
             <SiteChrome><ScrollToTopButton /></SiteChrome>
+            <SiteChrome>
+              <PromoPopup popups={promoPopups} />
+            </SiteChrome>
             <Analytics />
           </div>
+          </MotionProvider>
         </AuthProvider>
       </body>
     </html>

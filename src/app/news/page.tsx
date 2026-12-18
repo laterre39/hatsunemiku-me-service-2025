@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = createPageMetadata({
   path: '/news',
-  title: '보컬로이드 뉴스',
+  title: '뉴스',
   description:
     '하츠네 미쿠와 보컬로이드 소식을 전합니다. 현재 뉴스 서비스는 점검 중입니다.',
   keywords: ['보컬로이드 뉴스', '하츠네 미쿠 소식', '보컬로이드 소식'],

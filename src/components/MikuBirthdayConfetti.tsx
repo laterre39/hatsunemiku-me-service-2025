@@ -7,6 +7,8 @@ import confetti from 'canvas-confetti';
 import type { VocaBirthday } from '@/services/birthdayService';
 import type { BirthdayProfile } from '@/services/birthdayImageService';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
+import { AnimatePresence } from 'motion/react';
+import { AnimatedOverlay } from './motion';
 
 interface BirthdayVocaloid {
   name: string;
@@ -284,9 +286,8 @@ export function MikuBirthdayConfetti({
     setShowBirthdayPopup(false);
   };
 
-  if (!showBirthdayPopup || birthdayVocaloids.length === 0) {
-    return null;
-  }
+  // 퇴장 애니메이션을 위해 조기 반환 대신 AnimatePresence 조건부 렌더링을 쓴다.
+  const isOpen = showBirthdayPopup && birthdayVocaloids.length > 0;
 
   const renderNames = () => (
     <>
@@ -299,7 +300,7 @@ export function MikuBirthdayConfetti({
     </>
   );
 
-  const firstDate = birthdayVocaloids[0].date
+  const firstDate = birthdayVocaloids[0]?.date
     ? new Date(birthdayVocaloids[0].date)
     : null;
   const dateWatermark = firstDate
@@ -317,18 +318,17 @@ export function MikuBirthdayConfetti({
     .join(', ')}, rgba(255, 123, 172, 0.14) 55%, rgba(57, 197, 187, 0.18))`;
 
   return (
-    <BirthdayPopupShell onClose={() => setShowBirthdayPopup(false)}>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={() => setShowBirthdayPopup(false)}
+    <AnimatePresence>
+      {isOpen && (
+    <BirthdayPopupShell key="birthday-popup" onClose={() => setShowBirthdayPopup(false)}>
+    <AnimatedOverlay
+      variant="center"
+      onBackdropClick={() => setShowBirthdayPopup(false)}
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      panelRole="dialog"
+      panelAriaLabel={`오늘은 ${birthdayVocaloids.map((v) => v.name).join(', ')}의 생일입니다`}
+      panelClassName="relative w-full max-w-sm overflow-hidden rounded-[1.75rem] border-[1.5px] border-neutral-300 bg-[var(--card)] text-center shadow-2xl dark:border-[var(--line)]"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={`오늘은 ${birthdayVocaloids.map((v) => v.name).join(', ')}의 생일입니다`}
-        className="birthday-popup-enter relative w-full max-w-sm overflow-hidden rounded-[1.75rem] border-[1.5px] border-neutral-300 bg-[var(--card)] text-center shadow-2xl dark:border-[var(--line)]"
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* 상단 히어로: 캐릭터 색상 그라데이션 + 피아노롤 격자 + 날짜 워터마크 */}
         <div
           className="relative px-6 pt-9"
@@ -410,8 +410,9 @@ export function MikuBirthdayConfetti({
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
-      </div>
-    </div>
+    </AnimatedOverlay>
     </BirthdayPopupShell>
+      )}
+    </AnimatePresence>
   );
 }
