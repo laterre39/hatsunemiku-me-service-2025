@@ -2,15 +2,16 @@ import { ImageResponse } from 'next/og';
 
 /**
  * OG 이미지 (1200×630) 동적 생성.
- * 로고 마크(민트 배지 + 피아노롤 노트 세 개)와 사이트명을 그린다.
+ * 로고 마크(민트 배지 + 피아노롤 노트 세 개), 사이트 제목과 설명을 그린다.
  * 바이너리 파일을 저장소에 두지 않아 로고 변경 시 자동으로 따라간다
  * (PWA 아이콘과 같은 방식).
  */
-export const alt = 'Vocaloid.me — 보컬로이드 추천곡과 랭킹';
+export const alt =
+  'Vocaloid.me — 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const LOGO_SIZE = 190;
+const LOGO_SIZE = 160;
 const unit = LOGO_SIZE / 56;
 
 const note = (x: number, y: number, w: number, h: number, color: string) => (
@@ -63,8 +64,8 @@ export default function OpenGraphImage() {
         <div
           style={{
             display: 'flex',
-            marginTop: 44,
-            fontSize: 104,
+            marginTop: 36,
+            fontSize: 92,
             fontWeight: 800,
             letterSpacing: -2,
             lineHeight: 1,
@@ -74,16 +75,30 @@ export default function OpenGraphImage() {
           <span style={{ color: '#39C5BB', textShadow: '2px 0 #39C5BB, -1px 0 #39C5BB, 0 1px #39C5BB' }}>.me</span>
         </div>
 
+        {/* 사이트 설명 */}
         <div
           style={{
-            marginTop: 30,
-            fontSize: 30,
+            marginTop: 28,
+            fontSize: 34,
             fontWeight: 600,
-            letterSpacing: 8,
+            lineHeight: 1.35,
+            color: '#e5e5e5',
+            textAlign: 'center',
+          }}
+        >
+          하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다.
+        </div>
+
+        <div
+          style={{
+            marginTop: 16,
+            fontSize: 28,
+            fontWeight: 600,
+            letterSpacing: 2,
             color: '#a3a3a3',
           }}
         >
-          PICKS · RANKING · PLAYLIST · EVENTS
+          오늘의 추천곡 · 신곡·명곡 랭킹 · 앨범 · 플레이리스트 · 이벤트
         </div>
       </div>
     ),

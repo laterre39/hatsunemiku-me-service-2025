@@ -10,7 +10,7 @@ export const OG_IMAGE = {
   url: `${SITE_URL}/opengraph-image`,
   width: 1200,
   height: 630,
-  alt: 'Vocaloid.me — 보컬로이드 추천곡과 랭킹',
+  alt: 'Vocaloid.me — 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다.',
 };
 
 type PageMetadataOptions = {
