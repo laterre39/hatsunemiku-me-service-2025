@@ -6,6 +6,8 @@ import localFont from 'next/font/local'
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
+import { getActivePromoPopups } from "@/services/promoPopupService";
+import { PromoPopup } from "@/components/PromoPopup";
 import AuthProvider from "@/components/AuthProvider";
 import { PageShell } from "@/components/PageShell";
 import { SiteChrome } from "@/components/SiteChrome";
@@ -110,9 +112,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // 푸터에 필요한 데이터 조회 (병렬 처리)
-  const [birthdays, sites] = await Promise.all([
+  const [birthdays, sites, promoPopups] = await Promise.all([
     getVocaBirthdays(),
     getVocaSites(),
+    getActivePromoPopups(),
   ]);
 
   return (
@@ -139,6 +142,9 @@ export default async function RootLayout({
             </main>
             <SiteChrome><Footer birthdays={birthdays} sites={sites} /></SiteChrome>
             <SiteChrome><ScrollToTopButton /></SiteChrome>
+            <SiteChrome>
+              <PromoPopup popups={promoPopups} birthdays={birthdays} />
+            </SiteChrome>
             <Analytics />
           </div>
         </AuthProvider>
