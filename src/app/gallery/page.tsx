@@ -6,6 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink, User, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
+import { motion } from 'motion/react';
+import { EASE_OUT } from '@/components/motion';
 
 const PAGE_SIZE = 12;
 
@@ -216,10 +218,14 @@ export default function GalleryPage() {
               {col.map((item) => {
                 const ratio = ratios[item.id] ?? 1;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
                     aria-label={`${item.title} 이미지 보기`}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '0px 0px -40px 0px' }}
+                    transition={{ duration: 0.4, ease: EASE_OUT }}
                     className="group relative block w-full cursor-pointer overflow-hidden rounded-xl border-none bg-neutral-100 p-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-miku-400 dark:bg-neutral-900"
                   >
                     <Image
@@ -247,7 +253,7 @@ export default function GalleryPage() {
                         <span className="truncate">{item.artist}</span>
                       </span>
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -282,7 +288,7 @@ export default function GalleryPage() {
         ref={dialogRef}
         onClose={() => setSelectedItem(null)}
         aria-label={selectedItem ? `${selectedItem.title} 상세 보기` : undefined}
-        className="m-auto w-[min(42rem,92vw)] max-w-[92vw] bg-transparent p-0 backdrop:bg-black/80"
+        className="gallery-dialog m-auto w-[min(42rem,92vw)] max-w-[92vw] bg-transparent p-0 backdrop:bg-black/80"
       >
         {selectedItem && (
           <div ref={modalContentRef} tabIndex={-1} className="relative w-full outline-none">

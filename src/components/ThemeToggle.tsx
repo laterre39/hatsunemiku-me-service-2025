@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { EASE_OUT } from './motion';
 import { Moon, Sun } from 'lucide-react';
 
 export const THEME_STORAGE_KEY = 'vocaloid-theme';
@@ -11,6 +13,11 @@ export const THEME_STORAGE_KEY = 'vocaloid-theme';
  */
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState<boolean | null>(null);
+  // 첫 테마 확정(마운트) 때는 아이콘 전환 애니메이션을 돌리지 않는다.
+  const themeResolvedRef = useRef(false);
+  useEffect(() => {
+    if (isDark !== null) themeResolvedRef.current = true;
+  }, [isDark]);
 
   useEffect(() => {
     // 새로고침 시 hydration이 인라인 스크립트가 붙인 dark 클래스를
@@ -30,7 +37,6 @@ export function ThemeToggle() {
         (stored !== 'light' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', next);
-    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
       document.documentElement.style.colorScheme = next ? 'dark' : 'light';
       setIsDark(next);
     };
@@ -66,11 +72,26 @@ export function ThemeToggle() {
       aria-pressed={isDark ?? undefined}
       className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-transparent text-neutral-600 transition-colors before:absolute before:-inset-1 before:content-[''] hover:text-[var(--accent)] dark:border-transparent dark:text-neutral-300 lg:border-neutral-300 lg:hover:border-miku-400 dark:lg:border-[var(--line)] dark:lg:hover:border-miku-400"
     >
-      {isDark ? (
-        <Sun className="h-5 w-5" aria-hidden />
-      ) : (
-        <Moon className="h-5 w-5" aria-hidden />
-      )}
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={isDark ? 'sun' : 'moon'}
+          className="absolute inset-0 flex items-center justify-center"
+          initial={
+            themeResolvedRef.current
+              ? { opacity: 0, rotate: -90, scale: 0.6 }
+              : false
+          }
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+          transition={{ duration: 0.25, ease: EASE_OUT }}
+        >
+          {isDark ? (
+            <Sun className="h-5 w-5" aria-hidden />
+          ) : (
+            <Moon className="h-5 w-5" aria-hidden />
+          )}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }

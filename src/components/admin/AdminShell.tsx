@@ -17,11 +17,14 @@ import {
   LayoutGrid,
   ListMusic,
   Globe,
+  Megaphone,
   Newspaper,
   PlayCircle,
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { EASE_OUT } from "@/components/motion";
 import { LogoMark } from "@/components/LogoMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import LogoutButton from "@/components/LogoutButton";
@@ -42,6 +45,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: "news", label: "뉴스", href: "/admin/news", icon: Newspaper, group: "콘텐츠" },
   { id: "picks", label: "추천곡", href: "/admin/picks", icon: PlayCircle, group: "콘텐츠" },
   { id: "birthdays", label: "생일", href: "/admin/birthdays", icon: Cake, group: "콘텐츠" },
+  { id: "promoPopups", label: "홍보 팝업", href: "/admin/promo-popups", icon: Megaphone, group: "콘텐츠" },
   { id: "communities", label: "커뮤니티", href: "/admin/communities", icon: Users, group: "링크" },
   { id: "sites", label: "사이트", href: "/admin/sites", icon: Globe, group: "링크" },
   { id: "users", label: "유저", href: "/admin/users", icon: ShieldCheck, group: "관리" },
@@ -109,21 +113,29 @@ export function AdminShell({
             lastGroup = item.group;
             const active = isActive(item);
             const count = counts?.[item.id];
-            const className = `flex min-h-10 flex-none items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] px-[13px] py-2 text-left text-[13.5px] transition-colors min-[821px]:w-full min-[821px]:rounded-[10px] min-[821px]:border-transparent min-[821px]:px-2.5 min-[821px]:text-[14.5px] ${
+            const className = `relative flex min-h-10 flex-none items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] px-[13px] py-2 text-left text-[13.5px] transition-colors min-[821px]:w-full min-[821px]:rounded-[10px] min-[821px]:border-transparent min-[821px]:px-2.5 min-[821px]:text-[14.5px] ${
               active
-                ? "border-miku-400 bg-miku-400 font-bold text-miku-ink min-[821px]:border-transparent min-[821px]:bg-[var(--mint-chip)] min-[821px]:text-[var(--ink)]"
+                ? "border-miku-400 font-bold text-miku-ink min-[821px]:border-transparent min-[821px]:text-[var(--ink)]"
                 : "border-[var(--line)] font-medium text-[var(--muted)] hover:bg-[var(--hover-surface)] hover:text-[var(--ink)] min-[821px]:border-transparent"
             }`;
             const inner = (
               <>
+                {active && (
+                  <motion.span
+                    aria-hidden
+                    layoutId="admin-nav-active"
+                    transition={{ duration: 0.28, ease: EASE_OUT }}
+                    className="absolute inset-0 rounded-full bg-miku-400 min-[821px]:rounded-[10px] min-[821px]:bg-[var(--mint-chip)]"
+                  />
+                )}
                 <item.icon
-                  className={`h-[18px] w-[18px] flex-none ${active ? "text-miku-ink min-[821px]:text-[var(--accent)]" : ""}`}
+                  className={`relative h-[18px] w-[18px] flex-none ${active ? "text-miku-ink min-[821px]:text-[var(--accent)]" : ""}`}
                   aria-hidden
                 />
-                {item.label}
+                <span className="relative">{item.label}</span>
                 {count !== undefined && (
                   <span
-                    className={`ml-auto hidden rounded-full px-2 py-px text-[11.5px] font-bold min-[821px]:inline ${
+                    className={`relative ml-auto hidden rounded-full px-2 py-px text-[11.5px] font-bold min-[821px]:inline ${
                       active
                         ? "bg-[var(--card)] text-[var(--accent)]"
                         : "bg-[var(--surface)] text-[var(--muted)]"
