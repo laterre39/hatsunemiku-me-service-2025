@@ -12,17 +12,15 @@ import { specialThanksList } from '@/data/specialThanksList';
 import { PageHeader } from '@/components/PageHeader';
 import { LogoMark } from '@/components/LogoMark';
 import { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/about' },
-  title: 'About',
-  description: 'Vocaloid.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
-  openGraph: {
-    title: 'About | Vocaloid.me',
-    description: 'Vocaloid.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
-    url: 'https://vocaloid.me/about',
-  },
-};
+export const metadata: Metadata = createPageMetadata({
+  path: '/about',
+  title: '사이트 소개',
+  description:
+    'Vocaloid.me는 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 프로젝트와 팀 39AREA를 소개합니다.',
+  keywords: ['Vocaloid.me 소개', '39AREA', '보컬로이드 팬 사이트', '하츠네 미쿠 팬 사이트'],
+});
 
 /*
  * 확정 목업(#page-about) 수치 기준.
@@ -398,7 +396,7 @@ export default function AboutPage() {
 
             <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[var(--line)] pt-[1.375rem]">
               <a
-                href="mailto:contact@hatsunemiku.me"
+                href="mailto:contact@vocaloid.me"
                 aria-label="편집자 지원 문의하기"
                 className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border-[1.5px] border-miku-400 bg-miku-400 px-[0.9375rem] text-[13px] font-bold text-miku-ink transition-colors hover:bg-miku-soft"
               >
@@ -432,7 +430,7 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <a
-              href="mailto:contact@hatsunemiku.me"
+              href="mailto:contact@vocaloid.me"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-miku-400 px-[1.375rem] text-[14.5px] font-extrabold whitespace-nowrap text-miku-ink transition-colors hover:bg-miku-hover max-[479px]:flex-[1_1_100%]"
             >
               <Mail size={16} aria-hidden />

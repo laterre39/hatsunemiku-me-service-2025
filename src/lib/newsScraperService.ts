@@ -128,7 +128,7 @@ async function saveNewsToDatabase(category: string, rssItems: RSSItem[]): Promis
 // ==================== DB 조회 함수 ====================
 
 // export const getNewsFromDatabase = unstable_cache(
-//   async (category: 'hatsuneMiku' | 'vocaloid'): Promise<VocaNews[]> => {
+//   async (category: 'miku' | 'vocaloid'): Promise<VocaNews[]> => {
 //     try {
 //       const dbItems = await prisma.vocaNews.findMany({
 //         where: { category },
@@ -164,7 +164,7 @@ export async function scrapeAndSaveNews(): Promise<{
     const mikuItems = parseRSSToNewsItems(mikuXML);
     console.log(`✅ 하츠네 미쿠 ${mikuItems.length}개 항목 파싱 완료`);
 
-    const mikuStats = await saveNewsToDatabase('hatsuneMiku', mikuItems);
+    const mikuStats = await saveNewsToDatabase('miku', mikuItems);
     totalSaved += mikuStats.saved;
     totalSkipped += mikuStats.skipped;
     totalErrors += mikuStats.errors;

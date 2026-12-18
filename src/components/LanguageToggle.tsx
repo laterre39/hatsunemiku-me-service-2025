@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 export type SiteLanguage = 'ko' | 'en';
 
-export const LANGUAGE_STORAGE_KEY = 'hatsunemiku-language';
+export const LANGUAGE_STORAGE_KEY = 'vocaloid-language';
 
 /** 헤더 메뉴 언어 토글. 본문 i18n은 범위 외이며 메뉴 표기만 전환한다. */
 export function LanguageToggle({

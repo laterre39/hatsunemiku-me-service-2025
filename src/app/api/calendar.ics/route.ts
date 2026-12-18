@@ -102,7 +102,7 @@ export async function GET() {
 
     lines.push(
       'BEGIN:VEVENT',
-      `UID:event-${event.id}@hatsunemiku.me`,
+      `UID:event-${event.id}@vocaloid.me`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${formatDateValue(startDate)}`,
       // 종일 일정의 DTEND는 종료 다음 날(배타적)이다.
@@ -126,7 +126,7 @@ export async function GET() {
     const date = new Date(birthday.date);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:birthday-${birthday.id}@hatsunemiku.me`,
+      `UID:birthday-${birthday.id}@vocaloid.me`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${formatDateValue(date)}`,
       `DTEND;VALUE=DATE:${formatDateValue(addDays(date, 1))}`,

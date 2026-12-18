@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/news' },
-  title: '뉴스 서비스 점검 안내',
-  description: '보컬로이드 뉴스 서비스 점검 및 시스템 최적화 작업 중입니다.',
-};
+export const metadata: Metadata = createPageMetadata({
+  path: '/news',
+  title: '보컬로이드 뉴스',
+  description:
+    '하츠네 미쿠와 보컬로이드 소식을 전합니다. 현재 뉴스 서비스는 점검 중입니다.',
+  keywords: ['보컬로이드 뉴스', '하츠네 미쿠 소식', '보컬로이드 소식'],
+});
 
 const SHORTCUTS = [
   { href: '/', label: '홈' },
@@ -95,7 +98,7 @@ async function NewsList({ searchParams }: Readonly<{ searchParams: any }>) {
   const resolvedSearchParams = await searchParams;
   const pageParam = resolvedSearchParams?.page;
   const currentPage = Number(Array.isArray(pageParam) ? pageParam[0] : pageParam) || 1;
-  const activeTab = resolvedSearchParams?.tab === 'vocaloid' ? 'vocaloid' : 'hatsuneMiku';
+  const activeTab = resolvedSearchParams?.tab === 'vocaloid' ? 'vocaloid' : 'miku';
 
   const items = await getVocaNews(activeTab);
 
@@ -116,14 +119,14 @@ async function NewsList({ searchParams }: Readonly<{ searchParams: any }>) {
         <div className="relative flex w-full max-w-sm items-center rounded-full bg-neutral-900/50 p-1.5 border-[1.5px] border-white/10 backdrop-blur-sm">
           <div
             className={`absolute h-[calc(100%-0.75rem)] top-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-full transition-transform duration-300 ease-out shadow-lg ${
-              activeTab === 'hatsuneMiku' ? 'translate-x-0 bg-teal-500' : 'translate-x-full bg-blue-500'
+              activeTab === 'miku' ? 'translate-x-0 bg-teal-500' : 'translate-x-full bg-blue-500'
             }`}
           />
           <Link
-            href="/news?tab=hatsuneMiku"
+            href="/news?tab=miku"
             className="relative z-10 flex-1 rounded-full py-2.5 text-center font-bold text-sm transition-colors duration-300"
           >
-            <span className={activeTab === 'hatsuneMiku' ? 'text-white' : 'text-gray-400 hover:text-white'}>하츠네 미쿠</span>
+            <span className={activeTab === 'miku' ? 'text-white' : 'text-gray-400 hover:text-white'}>하츠네 미쿠</span>
           </Link>
           <Link
             href="/news?tab=vocaloid"

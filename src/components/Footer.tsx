@@ -183,7 +183,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
             </p>
             <div className="mt-[1.125rem] flex flex-wrap gap-2.5">
               <a
-                href="mailto:contact@hatsunemiku.me"
+                href="mailto:contact@vocaloid.me"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-[1.5px] border-[var(--line)] px-3.5 text-[13px] font-bold text-[var(--ink-body)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Send className="h-4 w-4" aria-hidden />
