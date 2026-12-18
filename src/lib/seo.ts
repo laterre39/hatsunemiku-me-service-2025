@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://vocaloid.me';
 export const SITE_NAME = 'Vocaloid.me';
-// 브라우저 탭 제목 접미사는 대문자로 표기한다 (예: 메인 페이지 | VOCALOID.ME).
-// OG·Twitter 공유 제목은 페이지 제목이 아니라 사이트 제목(SITE_NAME)을 쓴다.
+// 브라우저 탭 제목 접미사는 대문자로 표기한다 (예: 메인 | VOCALOID.ME, 소개 | VOCALOID.ME).
+// OG·Twitter 공유 제목은 서브페이지에서 탭 제목을 따라가고, 메인만 VOCALOID.ME로 둔다.
 export const SITE_TITLE_NAME = 'VOCALOID.ME';
 
 // src/app/opengraph-image.tsx 동적 생성 (1200×630, 로고 마크 + 사이트명).
@@ -37,6 +37,13 @@ export function createPageMetadata({
   absoluteTitle = false,
 }: PageMetadataOptions): Metadata {
   const url = path === '/' ? SITE_URL : `${SITE_URL}${path}`;
+  // 공유 제목: 메인은 사이트명만, 서브페이지는 탭 제목과 동일하게 맞춘다.
+  const shareTitle =
+    path === '/'
+      ? SITE_TITLE_NAME
+      : absoluteTitle
+        ? title
+        : `${title} | ${SITE_TITLE_NAME}`;
 
   return {
     alternates: { canonical: path },
@@ -47,15 +54,14 @@ export function createPageMetadata({
       type: 'website',
       locale: 'ko_KR',
       url,
-      // 공유 제목은 페이지 타이틀(예: 메인 페이지 | VOCALOID.ME)이 아니라 사이트 제목으로 고정한다.
-      title: SITE_NAME,
+      title: shareTitle,
       description,
-      siteName: SITE_NAME,
+      siteName: SITE_TITLE_NAME,
       images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      title: SITE_NAME,
+      title: shareTitle,
       description,
       images: [OG_IMAGE.url],
     },

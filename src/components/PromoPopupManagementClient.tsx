@@ -438,6 +438,10 @@ export default function PromoPopupManagementClient({
               className="admin-input"
               placeholder="https://..."
             />
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+              권장 비율은 4:3~16:9 가로형(예: 1200×900)입니다. 그 외 비율도
+              잘리지 않고 원본 비율 그대로 축소되어 표시됩니다.
+            </p>
           </AdminField>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <AdminField label="링크 URL" hint="선택 · 내부 경로 또는 https">

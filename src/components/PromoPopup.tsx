@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
@@ -49,12 +49,7 @@ function PromoPopupPanel({
   onHideForToday: (id: number) => void;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const trapRef = useModalFocusTrap<HTMLDivElement>();
-
-  useEffect(() => {
-    closeButtonRef.current?.focus();
-  }, []);
 
   const isExternalLink = popup.linkUrl?.startsWith('https://');
   const primaryButtonClass =
@@ -82,7 +77,7 @@ function PromoPopupPanel({
           <img
             src={popup.imageUrl}
             alt=""
-            className="mt-3 aspect-[4/3] w-full object-cover sm:mt-0"
+            className="mx-auto mt-3 block h-auto max-h-[50dvh] min-h-40 w-full object-contain sm:mt-0"
             onError={() => setImageFailed(true)}
           />
         )}
@@ -135,7 +130,6 @@ function PromoPopupPanel({
           </div>
         </div>
         <button
-          ref={closeButtonRef}
           type="button"
           onClick={() => onCloseForVisit(popup.id)}
           aria-label="팝업 닫기"

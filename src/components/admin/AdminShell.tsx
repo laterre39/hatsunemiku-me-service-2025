@@ -39,11 +39,11 @@ export interface AdminNavItem {
 
 export const ADMIN_NAV: AdminNavItem[] = [
   { id: "dashboard", label: "대시보드", href: "/admin", icon: LayoutGrid, group: "메뉴" },
-  { id: "albums", label: "앨범", href: "/admin/albums", icon: Disc3, group: "콘텐츠" },
+  { id: "picks", label: "추천곡", href: "/admin/picks", icon: PlayCircle, group: "콘텐츠" },
   { id: "playlists", label: "플레이리스트", href: "/admin/playlists", icon: ListMusic, group: "콘텐츠" },
+  { id: "albums", label: "앨범", href: "/admin/albums", icon: Disc3, group: "콘텐츠" },
   { id: "events", label: "이벤트", href: "/admin/events", icon: Calendar, group: "콘텐츠" },
   { id: "news", label: "뉴스", href: "/admin/news", icon: Newspaper, group: "콘텐츠" },
-  { id: "picks", label: "추천곡", href: "/admin/picks", icon: PlayCircle, group: "콘텐츠" },
   { id: "birthdays", label: "생일", href: "/admin/birthdays", icon: Cake, group: "콘텐츠" },
   { id: "promoPopups", label: "홍보 팝업", href: "/admin/promo-popups", icon: Megaphone, group: "콘텐츠" },
   { id: "communities", label: "커뮤니티", href: "/admin/communities", icon: Users, group: "링크" },

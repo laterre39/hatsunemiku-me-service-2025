@@ -471,7 +471,7 @@ function AdminFormModalPanel({
   children: ReactNode;
   wide?: boolean;
 }) {
-  const trapRef = useModalFocusTrap<HTMLDivElement>();
+  const trapRef = useModalFocusTrap<HTMLDivElement>({ initialFocus: "firstField" });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
