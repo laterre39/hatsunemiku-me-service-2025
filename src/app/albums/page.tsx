@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/seo';
 import Image from 'next/image';
 import { PageHeader } from '@/components/PageHeader';
 import { getVocaAlbums } from '@/services/albumService';
@@ -7,15 +8,13 @@ import { AlbumListClient } from '@/components/AlbumListClient';
 // VocaDB Cloudflare가 미국 리전 함수 IP에 403 챌린지를 걸어 앨범이 비는 문제 방지 (랭킹 API와 동일).
 export const preferredRegion = 'icn1';
 
-export const metadata: Metadata = {
-  title: 'Albums',
-  description: '엄선한 보컬로이드 앨범을 소개합니다.',
-  openGraph: {
-    title: 'Albums | Hatsunemiku.me',
-    description: '엄선한 보컬로이드 앨범을 소개합니다.',
-    url: 'https://hatsunemiku.me/albums',
-  },
-};
+export const metadata: Metadata = createPageMetadata({
+  path: '/albums',
+  title: '보컬로이드 앨범 추천',
+  description:
+    '엄선한 보컬로이드 추천 앨범과 앨범 목록을 소개합니다. 대표 트랙과 듣기 링크를 확인하세요.',
+  keywords: ['보컬로이드 앨범', '보컬로이드 앨범 추천', '하츠네 미쿠 앨범', '보카로 앨범'],
+});
 
 export default async function AlbumsPage() {
   const albums = await getVocaAlbums();

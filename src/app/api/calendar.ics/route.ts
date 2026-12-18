@@ -1,7 +1,7 @@
 /**
  * 캘린더 구독 피드 (iCal).
  * 다가오는 이벤트와 보컬로이드 생일(매년 반복)을 VEVENT로 출력한다.
- * 구글/애플 캘린더에서 https://hatsunemiku.me/api/calendar.ics 를
+ * 구글/애플 캘린더에서 https://vocaloid.me/api/calendar.ics 를
  * 구독 주소로 등록하면 자동으로 동기화된다.
  */
 
@@ -85,10 +85,10 @@ export async function GET() {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Hatsunemiku.me//Vocaloid Calendar//KO',
+    'PRODID:-//Vocaloid.me//Vocaloid Calendar//KO',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeText('Hatsunemiku.me 이벤트·생일')}`,
+    `X-WR-CALNAME:${escapeText('Vocaloid.me 이벤트·생일')}`,
     'X-WR-TIMEZONE:Asia/Seoul',
     'REFRESH-INTERVAL;VALUE=DURATION:P1D',
     'X-PUBLISHED-TTL:P1D',
@@ -102,7 +102,7 @@ export async function GET() {
 
     lines.push(
       'BEGIN:VEVENT',
-      `UID:event-${event.id}@hatsunemiku.me`,
+      `UID:event-${event.id}@vocaloid.me`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${formatDateValue(startDate)}`,
       // 종일 일정의 DTEND는 종료 다음 날(배타적)이다.
@@ -126,7 +126,7 @@ export async function GET() {
     const date = new Date(birthday.date);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:birthday-${birthday.id}@hatsunemiku.me`,
+      `UID:birthday-${birthday.id}@vocaloid.me`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${formatDateValue(date)}`,
       `DTEND;VALUE=DATE:${formatDateValue(addDays(date, 1))}`,
@@ -146,7 +146,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="hatsunemiku-calendar.ics"',
+      'Content-Disposition': 'inline; filename="vocaloid-calendar.ics"',
       'Cache-Control': 'public, max-age=21600',
     },
   });

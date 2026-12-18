@@ -56,6 +56,20 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
     setTargetPlaylistId(`playlist-${platform}-${playlistId}`);
   };
 
+  // 메인 위젯 등에서 #playlist-{platform}-{id} 해시로 들어오면 해당 카드 페이지로 이동
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith('playlist-')) return;
+    const index = playlists.findIndex(
+      (p) => `playlist-${p.platform}-${p.id}` === hash,
+    );
+    if (index === -1) return;
+    setCurrentPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+    setTargetPlaylistId(hash);
+    // 최초 진입 시 한 번만 처리한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!targetPlaylistId) return;
     const timer = setTimeout(() => {

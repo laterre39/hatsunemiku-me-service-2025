@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       `&maxResults=15&fields=MainPicture&nameMatchMode=Auto&preferAccurateMatches=true&lang=Default`;
     const headers = {
       Accept: "application/json",
-      "User-Agent": "hatsunemiku.me/1.0 (+https://hatsunemiku.me)",
+      "User-Agent": "vocaloid.me/1.0 (+https://vocaloid.me)",
     };
     let res = await fetch(url, { headers });
     if (res.status === 403 || res.status === 429 || res.status >= 500) {

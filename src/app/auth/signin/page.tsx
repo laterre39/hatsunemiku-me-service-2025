@@ -42,7 +42,7 @@ function SignInContent() {
         <div className="mb-8 flex flex-col items-center text-center">
           <p className="mb-6 flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
             <LogoMark className="h-8 w-8 shrink-0" />
-            <span>Hatsunemiku<span className="text-miku-500 dark:text-miku-400">.me</span></span>
+            <span>Vocaloid<span className="text-miku-500 dark:text-miku-400">.me</span></span>
           </p>
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-miku-400/10 ring-[1.5px] ring-miku-400/30">
             <LockKeyhole className="h-8 w-8 text-miku-400" aria-hidden />
@@ -73,7 +73,7 @@ function SignInContent() {
 
         <div className="mt-8 border-t border-neutral-300 pt-6 text-center dark:border-neutral-700">
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            &copy; {new Date().getFullYear()} Hatsunemiku.me Admin
+            &copy; {new Date().getFullYear()} Vocaloid.me Admin
           </p>
         </div>
       </div>

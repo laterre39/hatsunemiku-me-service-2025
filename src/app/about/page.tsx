@@ -12,16 +12,15 @@ import { specialThanksList } from '@/data/specialThanksList';
 import { PageHeader } from '@/components/PageHeader';
 import { LogoMark } from '@/components/LogoMark';
 import { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'About',
-  description: 'Hatsunemiku.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
-  openGraph: {
-    title: 'About | Hatsunemiku.me',
-    description: 'Hatsunemiku.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
-    url: 'https://hatsunemiku.me/about',
-  },
-};
+export const metadata: Metadata = createPageMetadata({
+  path: '/about',
+  title: '사이트 소개',
+  description:
+    'Vocaloid.me는 하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 프로젝트와 팀 39AREA를 소개합니다.',
+  keywords: ['Vocaloid.me 소개', '39AREA', '보컬로이드 팬 사이트', '하츠네 미쿠 팬 사이트'],
+});
 
 /*
  * 확정 목업(#page-about) 수치 기준.
@@ -59,7 +58,7 @@ const teamMembers = [
     role: 'Project Lead & Developer',
     description: '하츠네 미쿠를 사랑하는 마음으로 프로젝트를 시작했습니다. 모두가 즐길 수 있는 공간이 되길 바랍니다.',
     tags: ['프로젝트 리드', '개발'],
-    socials: [{ type: 'link', url: 'https://hatsunemiku.me/' }],
+    socials: [{ type: 'link', url: 'https://vocaloid.me/' }],
   },
 ];
 
@@ -140,7 +139,7 @@ export default function AboutPage() {
         word="ABOUT"
         title={
           <>
-            About <span className="text-miku-400">Hatsunemiku.me</span>
+            About <span className="text-miku-400">Vocaloid.me</span>
           </>
         }
         description="이곳은 하츠네 미쿠와 보컬로이드 문화를 사랑하는 모든 팬들을 위한 공간입니다."
@@ -156,7 +155,7 @@ export default function AboutPage() {
         </div>
         <div className="mt-7">
           <p className="max-w-[54rem] text-[19px] leading-[1.65] font-extrabold tracking-[-0.015em] break-keep text-balance text-[var(--ink-strong)] md:text-[22px]">
-            <strong className="text-[var(--accent)]">Hatsunemiku.me</strong>는 하츠네 미쿠와
+            <strong className="text-[var(--accent)]">Vocaloid.me</strong>는 하츠네 미쿠와
             보컬로이드 음악을 사랑하는 팬들을 위한 비영리 팬 프로젝트입니다.
           </p>
           <div className="mt-5 grid gap-4 text-[15px] leading-[1.85] break-keep text-pretty text-[var(--ink-body)] min-[900px]:grid-cols-2 min-[900px]:gap-x-12">
@@ -397,7 +396,7 @@ export default function AboutPage() {
 
             <div className="mt-[1.375rem] flex flex-wrap gap-2 border-t border-[var(--line)] pt-[1.375rem]">
               <a
-                href="mailto:contact@hatsunemiku.me"
+                href="mailto:contact@vocaloid.me"
                 aria-label="편집자 지원 문의하기"
                 className="inline-flex min-h-[42px] items-center gap-[0.4375rem] rounded-full border-[1.5px] border-miku-400 bg-miku-400 px-[0.9375rem] text-[13px] font-bold text-miku-ink transition-colors hover:bg-miku-soft"
               >
@@ -431,7 +430,7 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <a
-              href="mailto:contact@hatsunemiku.me"
+              href="mailto:contact@vocaloid.me"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-miku-400 px-[1.375rem] text-[14.5px] font-extrabold whitespace-nowrap text-miku-ink transition-colors hover:bg-miku-hover max-[479px]:flex-[1_1_100%]"
             >
               <Mail size={16} aria-hidden />
