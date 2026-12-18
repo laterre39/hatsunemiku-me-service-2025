@@ -71,8 +71,7 @@ export function Header() {
           aria-label="Vocaloid.me 홈"
         >
           <LogoMark className="h-8 w-8 shrink-0" />
-          <span className="hidden min-[400px]:inline"><span className="font-extrabold">Voca</span>
-          <span className="font-light">loid</span>
+          <span className="hidden min-[400px]:inline"><span className="font-extrabold">Vocaloid</span>
           <span className="font-extrabold text-miku-400">.me</span>
           </span>
         </Link>

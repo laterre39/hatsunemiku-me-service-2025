@@ -169,8 +169,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h3 className="flex items-center gap-2.5 text-lg leading-none tracking-tight text-[var(--ink-strong)]">
               <LogoMark className="h-8 w-8 shrink-0" />
-              <span><span className="font-extrabold">Voca</span>
-              <span className="font-light">loid</span>
+              <span><span className="font-extrabold">Vocaloid</span>
               <span className="font-extrabold text-miku-400">.me</span>
               </span>
             </h3>
