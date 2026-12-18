@@ -8,6 +8,8 @@ import { BirthdayListItem, type VocaloidBirthday } from './BirthdayListItem';
 import type { VocaBirthday } from '@/services/birthdayService';
 import type { VocaSite } from '@/services/siteService';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
+import { AnimatePresence } from 'motion/react';
+import { AnimatedOverlay } from './motion';
 
 interface FooterProps {
   birthdays: VocaBirthday[];
@@ -57,10 +59,14 @@ function FooterModal({
   }, [onClose]);
 
   return (
-    <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[var(--ink-strong)] bg-[var(--ticket-paper)] text-[var(--ink-strong)] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] sm:rounded-[18px]"
-        style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.06) 27px 28px)' }}>
+    <AnimatedOverlay
+      backdropRef={trapRef}
+      onBackdropClick={onClose}
+      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
+      panelRole="dialog"
+      panelAriaLabel={title}
+      panelClassName="flex max-h-[min(34rem,82dvh)] w-full max-w-md flex-col overflow-hidden rounded-t-[18px] border-[1.5px] border-[var(--ink-strong)] bg-[var(--ticket-paper)] text-[var(--ink-strong)] shadow-[8px_10px_0_rgba(57,197,187,.25),13px_15px_0_rgba(255,123,172,.15)] [background-image:repeating-linear-gradient(0deg,transparent_0_27px,rgba(127,127,127,.06)_27px_28px)] sm:rounded-[18px]"
+    >
         <div className="shrink-0 border-b-2 border-dashed border-[var(--mint-dashed)] bg-[var(--mint-head)] px-6 py-5 text-[var(--mint-head-ink)]">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -83,8 +89,7 @@ function FooterModal({
           {/* 스크롤 가능 힌트: 하단 페이드 (본문 배경색으로 녹임) */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--ticket-paper)] to-transparent" />
         </div>
-      </div>
-    </div>
+    </AnimatedOverlay>
   );
 }
 
@@ -305,8 +310,10 @@ export function Footer({ birthdays, sites }: FooterProps) {
         </div>
       </div>
 
+      <AnimatePresence>
       {isBirthdayModalOpen && (
         <FooterModal
+          key="birthday-modal"
           eyebrow="VOCALOID BIRTHDAYS"
           title="보컬로이드 생일"
           flushTop
@@ -329,9 +336,12 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </div>
         </FooterModal>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {isLinkedSitesModalOpen && (
         <FooterModal
+          key="sites-modal"
           eyebrow="VOCALOID SITES"
           title="보컬로이드 사이트"
           onClose={() => setIsLinkedSitesModalOpen(false)}
@@ -348,6 +358,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
           </ul>
         </FooterModal>
       )}
+      </AnimatePresence>
     </footer>
   );
 }

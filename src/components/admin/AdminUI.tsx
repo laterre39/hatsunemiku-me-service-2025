@@ -8,6 +8,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Plus, Search, Trash2, X } from "lucide-react";
 import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
+import { AnimatePresence } from "motion/react";
+import { AnimatedOverlay } from "@/components/motion";
 
 export const ADMIN_PAGE_SIZE = 10;
 
@@ -337,30 +339,59 @@ export function AdminConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <AdminConfirmModalPanel
+          key="admin-confirm-modal"
+          title={title}
+          targetName={targetName}
+          description={description}
+          loading={loading}
+          error={error}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function AdminConfirmModalPanel({
+  title,
+  targetName,
+  description,
+  loading,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  targetName?: string;
+  description?: string;
+  loading?: boolean;
+  error?: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   const trapRef = useModalFocusTrap<HTMLDivElement>();
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
+  }, [onCancel]);
 
-  if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
-      onClick={onCancel}
+    <AnimatedOverlay
+      panelRef={trapRef}
+      onBackdropClick={onCancel}
+      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
+      panelRole="dialog"
+      panelAriaLabel={title}
+      panelClassName="w-full max-w-[560px] rounded-t-[18px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl sm:rounded-[18px]"
     >
-      <div
-        ref={trapRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="w-full max-w-[560px] rounded-t-[18px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl sm:rounded-[18px]"
-        onClick={(e) => e.stopPropagation()}
-      >
         <h2 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">{title}</h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--muted)]">
           {targetName && (
@@ -390,8 +421,7 @@ export function AdminConfirmModal({
             {loading ? "삭제 중..." : "삭제"}
           </button>
         </div>
-      </div>
-    </div>
+    </AnimatedOverlay>
   );
 }
 
@@ -411,32 +441,56 @@ export function AdminFormModal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <AdminFormModalPanel
+          key="admin-form-modal"
+          title={title}
+          description={description}
+          onClose={onClose}
+          wide={wide}
+        >
+          {children}
+        </AdminFormModalPanel>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function AdminFormModalPanel({
+  title,
+  description,
+  onClose,
+  children,
+  wide,
+}: {
+  title: string;
+  description?: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   const trapRef = useModalFocusTrap<HTMLDivElement>();
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [onClose]);
 
-  if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
-      onClick={onClose}
+    <AnimatedOverlay
+      panelRef={trapRef}
+      onBackdropClick={onClose}
+      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5"
+      panelRole="dialog"
+      panelAriaLabel={title}
+      panelClassName={`max-h-[92dvh] w-full overflow-y-auto rounded-t-[18px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl sm:rounded-[18px] ${
+        wide ? "max-w-2xl" : "max-w-[560px]"
+      }`}
     >
-      <div
-        ref={trapRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-[18px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl sm:rounded-[18px] ${
-          wide ? "max-w-2xl" : "max-w-[560px]"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="mb-1.5 flex items-start gap-3">
           <div className="flex-1">
             <h2 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">{title}</h2>
@@ -452,8 +506,7 @@ export function AdminFormModal({
           </button>
         </div>
         {children}
-      </div>
-    </div>
+    </AnimatedOverlay>
   );
 }
 

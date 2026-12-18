@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     }
   };
 
-  const [albums, playlists, events, news, picks, birthdays, communities, sites, users] =
+  const [albums, playlists, events, news, picks, birthdays, promoPopups, communities, sites, users] =
     await Promise.all([
       count(() =>
         (
@@ -38,6 +38,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       count(() => prisma.vocaNews.count()),
       count(() => prisma.vocaPick.count()),
       count(() => prisma.vocaBirthday.count()),
+      count(() => prisma.vocaPromoPopup.count()),
       count(() => prisma.vocaCommunity.count()),
       count(() => prisma.vocaSite.count()),
       count(() => prisma.user.count()),
@@ -56,6 +57,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         news,
         picks,
         birthdays,
+        promoPopups,
         communities,
         sites,
         users,

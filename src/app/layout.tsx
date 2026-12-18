@@ -6,7 +6,10 @@ import localFont from 'next/font/local'
 import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
+import { getActivePromoPopups } from "@/services/promoPopupService";
+import { PromoPopup } from "@/components/PromoPopup";
 import AuthProvider from "@/components/AuthProvider";
+import { MotionProvider } from "@/components/motion";
 import { PageShell } from "@/components/PageShell";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
@@ -110,9 +113,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // 푸터에 필요한 데이터 조회 (병렬 처리)
-  const [birthdays, sites] = await Promise.all([
+  const [birthdays, sites, promoPopups] = await Promise.all([
     getVocaBirthdays(),
     getVocaSites(),
+    getActivePromoPopups(),
   ]);
 
   return (
@@ -132,6 +136,7 @@ export default async function RootLayout({
       </head>
       <body>
         <AuthProvider>
+          <MotionProvider>
           <div className="relative flex min-h-screen flex-col">
             <SiteChrome><Header /></SiteChrome>
             <main className="flex-1">
@@ -139,8 +144,12 @@ export default async function RootLayout({
             </main>
             <SiteChrome><Footer birthdays={birthdays} sites={sites} /></SiteChrome>
             <SiteChrome><ScrollToTopButton /></SiteChrome>
+            <SiteChrome>
+              <PromoPopup popups={promoPopups} />
+            </SiteChrome>
             <Analytics />
           </div>
+          </MotionProvider>
         </AuthProvider>
       </body>
     </html>
