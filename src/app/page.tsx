@@ -6,11 +6,10 @@ export const preferredRegion = 'icn1';
 
 export const metadata: Metadata = createPageMetadata({
   path: '/',
-  title: 'Vocaloid.me | 보컬로이드 추천곡·신곡·명곡 랭킹',
+  title: '메인 페이지',
   description:
     '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 추천 앨범과 플레이리스트, 이벤트 일정을 확인하세요.',
   keywords: ['보컬로이드 추천곡', '보컬로이드 랭킹', '신곡 랭킹', '명곡 랭킹', '하츠네 미쿠', '보컬로이드'],
-  absoluteTitle: true,
 });
 
 import { YouTubeSlider } from '@/components/YouTubeSlider';

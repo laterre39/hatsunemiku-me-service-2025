@@ -10,7 +10,7 @@ import AuthProvider from "@/components/AuthProvider";
 import { PageShell } from "@/components/PageShell";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { OG_IMAGE, SITE_NAME, SITE_TITLE_NAME, SITE_URL } from "@/lib/seo";
 
 // FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
 const themeInitScript = `(function(){try{var t=localStorage.getItem('vocaloid-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
@@ -61,8 +61,8 @@ const jsonLd = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.title,
-    template: `%s | ${siteConfig.title}`,
+    default: SITE_TITLE_NAME,
+    template: `%s | ${SITE_TITLE_NAME}`,
   },
   description: siteConfig.description,
   keywords: siteConfig.keywords,
@@ -75,7 +75,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, "/favicon.ico"],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
 
   openGraph: {
