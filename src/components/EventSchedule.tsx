@@ -163,7 +163,7 @@ export function EventModal({
             style={{backgroundImage:'repeating-linear-gradient(0deg,transparent 0 27px,rgba(127,127,127,.07) 27px 28px)'}}>
             <div className="flex items-start gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-black tracking-[.22em] text-[var(--accent)]">HATSUNEMIKU.ME EVENT</p>
+                <p className="text-[11px] font-black tracking-[.22em] text-[var(--accent)]">VOCALOID.ME EVENT</p>
                 <h3 className="mt-2 text-[1.375rem] font-black leading-snug tracking-tight [word-break:keep-all] sm:text-[1.625rem]">{event.name}</h3>
               </div>
               <button type="button" onClick={onClose} aria-label="이벤트 티켓 닫기"

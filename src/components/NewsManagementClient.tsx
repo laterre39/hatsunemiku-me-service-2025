@@ -32,7 +32,7 @@ interface VocaNews {
 const checkboxClass = "h-[18px] w-[18px] cursor-pointer";
 
 const CATEGORIES = [
-  { value: "hatsuneMiku", label: "하츠네 미쿠" },
+  { value: "miku", label: "하츠네 미쿠" },
   { value: "vocaloid", label: "보컬로이드" },
 ] as const;
 
@@ -51,7 +51,7 @@ export default function NewsManagementClient({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentNews, setCurrentNews] = useState<VocaNews | null>(null);
   const [formData, setFormData] = useState({
-    category: "hatsuneMiku",
+    category: "miku",
     date: "",
     url: "",
     title_jp: "",
@@ -117,7 +117,7 @@ export default function NewsManagementClient({
         : {
             // 카테고리 필터가 걸려 있으면 그 카테고리로 기본 설정
             category:
-              list.filter === "전체" ? "hatsuneMiku" : list.filter,
+              list.filter === "전체" ? "miku" : list.filter,
             date: new Date().toISOString().split("T")[0],
             url: "",
             title_jp: "",
@@ -132,7 +132,7 @@ export default function NewsManagementClient({
     setIsModalOpen(false);
     setCurrentNews(null);
     setFormData({
-      category: "hatsuneMiku",
+      category: "miku",
       date: "",
       url: "",
       title_jp: "",
@@ -280,7 +280,7 @@ export default function NewsManagementClient({
                   </td>
                   <td>
                     <AdminBadge
-                      tone={news.category === "hatsuneMiku" ? "mint" : "neutral"}
+                      tone={news.category === "miku" ? "mint" : "neutral"}
                     >
                       {categoryLabel(news.category)}
                     </AdminBadge>

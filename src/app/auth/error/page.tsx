@@ -40,7 +40,7 @@ function AuthErrorContent() {
           홈으로
         </Link>
         <a
-          href="mailto:contact@hatsunemiku.me"
+          href="mailto:contact@vocaloid.me"
           className="flex items-center gap-2 rounded-xl bg-miku-400 px-6 py-3 font-bold text-white transition-colors hover:bg-miku-500"
         >
           <Mail size={18} />

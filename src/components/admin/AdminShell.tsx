@@ -93,7 +93,7 @@ export function AdminShell({
           <LogoMark className="h-9 w-9 flex-none" />
           <div>
             <b className="block text-base leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
-              Hatsunemiku.me
+              Vocaloid.me
             </b>
             <span className="text-xs text-[var(--muted)]">관리자</span>
           </div>

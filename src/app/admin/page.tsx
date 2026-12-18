@@ -92,7 +92,7 @@ const rowClass =
   "flex items-center gap-3 border-b border-[var(--line)] py-[11px] last:border-b-0 last:pb-0.5 first:pt-0";
 
 const NEWS_CATEGORY_LABEL: Record<string, string> = {
-  hatsuneMiku: "하츠네 미쿠",
+  miku: "하츠네 미쿠",
   vocaloid: "보컬로이드",
 };
 

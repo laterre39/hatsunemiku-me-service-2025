@@ -105,7 +105,7 @@ interface VocaDbAlbumResponse {
 
 const VOCADB_HEADERS = {
   Accept: 'application/json',
-  'User-Agent': 'hatsunemiku.me/1.0 (+https://hatsunemiku.me)',
+  'User-Agent': 'vocaloid.me/1.0 (+https://vocaloid.me)',
 };
 
 /**

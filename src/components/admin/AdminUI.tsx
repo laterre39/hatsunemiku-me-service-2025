@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * 어드민 공통 UI — 승인된 어드민 목업
- * (~/workspace/ts-spaces/hatsunemiku-me-eodeumin-mogeob) 수치 이식.
+ * 어드민 공통 UI — 승인된 어드민 목업 수치 이식.
  * 색은 사이트 토큰, 테두리는 1.5px 기준을 따른다.
  */
 

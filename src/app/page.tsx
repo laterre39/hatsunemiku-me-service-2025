@@ -1,19 +1,17 @@
 import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/seo';
 
 // VocaDB Cloudflare가 미국 리전 함수 IP에 403 챌린지를 걸어 앨범이 비는 문제 방지 (랭킹 API와 동일).
 export const preferredRegion = 'icn1';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Hatsunemiku.me' },
+export const metadata: Metadata = createPageMetadata({
+  path: '/',
+  title: 'Vocaloid.me | 보컬로이드 추천곡·신곡·명곡 랭킹',
   description:
-    '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
-  openGraph: {
-    title: 'Hatsunemiku.me',
-    description:
-      '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 플레이리스트와 이벤트 일정을 확인하세요.',
-    url: 'https://hatsunemiku.me',
-  },
-};
+    '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 추천 앨범과 플레이리스트, 이벤트 일정을 확인하세요.',
+  keywords: ['보컬로이드 추천곡', '보컬로이드 랭킹', '신곡 랭킹', '명곡 랭킹', '하츠네 미쿠', '보컬로이드'],
+  absoluteTitle: true,
+});
 
 import { YouTubeSlider } from '@/components/YouTubeSlider';
 import { MikuIntroduction } from '@/components/MikuIntroduction';
@@ -29,22 +27,28 @@ import { getVocaPicks } from '@/services/pickService';
 import { getVocaCommunities } from '@/services/communityService';
 import { getVocaBirthdays } from '@/services/birthdayService';
 import { getVocaAlbums } from '@/services/albumService';
+import { getVocaPlaylists } from '@/services/playlistService';
+import { HomePlaylistWidget } from '@/components/HomePlaylistWidget';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export default async function Home() {
-  const [events, picks, communities, birthdays, albums] = await Promise.all([
-    getVocaEvents(),
-    getVocaPicks(),
-    getVocaCommunities(),
-    getVocaBirthdays(),
-    getVocaAlbums(),
-  ]);
+  const [events, picks, communities, birthdays, albums, playlists] =
+    await Promise.all([
+      getVocaEvents(),
+      getVocaPicks(),
+      getVocaCommunities(),
+      getVocaBirthdays(),
+      getVocaAlbums(),
+      getVocaPlaylists(),
+    ]);
   const featuredAlbums = albums
     .filter((album) => album.isFeatured)
     .sort((a, b) => a.order - b.order || b.id - a.id)
     .slice(0, 4);
+  // 추천 플레이리스트: 플레이리스트 페이지 추천 플리와 같은 기준(isSlider 최대 3개, 순서순)
+  const featuredPlaylists = playlists.filter((p) => p.isSlider).slice(0, 3);
 
   return (
     <>
@@ -154,6 +158,31 @@ export default async function Home() {
                   className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-100 dark:hover:text-miku-400"
                 >
                   앨범 보기
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* 추천 플레이리스트: 추천(isSlider) 플레이리스트가 있을 때만 표시 */}
+      {featuredPlaylists.length > 0 && (
+        <section className="border-t border-[var(--line)]">
+          <div className="site-container py-12 md:py-16">
+            <Reveal>
+              <SectionHeader
+                word="PLAYLIST"
+                title="추천 플레이리스트"
+                description="큐레이터가 골라둔 보카로 플리를 만나보세요"
+              />
+              <HomePlaylistWidget playlists={featuredPlaylists} />
+              <div className="mt-8 flex justify-end">
+                <Link
+                  href="/playlists"
+                  className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-neutral-300 px-5 py-2.5 text-sm font-bold text-neutral-800 transition-colors hover:border-miku-400 hover:text-miku-600 dark:border-[var(--line)] dark:text-neutral-100 dark:hover:text-miku-400"
+                >
+                  플레이리스트 보기
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>

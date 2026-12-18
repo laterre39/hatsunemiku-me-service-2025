@@ -68,11 +68,10 @@ export function Header() {
           href="/"
           onClick={() => setPendingHref('/')}
           className="flex min-w-0 items-center gap-2.5 justify-self-start whitespace-nowrap text-lg tracking-tight text-neutral-900 transition-opacity hover:opacity-80 dark:text-white sm:text-[22px]"
-          aria-label="Hatsunemiku.me 홈"
+          aria-label="Vocaloid.me 홈"
         >
           <LogoMark className="h-8 w-8 shrink-0" />
-          <span className="hidden min-[400px]:inline"><span className="font-extrabold">Hatsune</span>
-          <span className="font-light">miku</span>
+          <span className="hidden min-[400px]:inline"><span className="font-extrabold">Vocaloid</span>
           <span className="font-extrabold text-miku-400">.me</span>
           </span>
         </Link>

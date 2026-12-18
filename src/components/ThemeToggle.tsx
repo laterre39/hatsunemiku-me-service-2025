@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-export const THEME_STORAGE_KEY = 'hatsunemiku-theme';
+export const THEME_STORAGE_KEY = 'vocaloid-theme';
 
 /**
  * 다크모드 토글. 초기값은 layout의 인라인 스크립트가
