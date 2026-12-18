@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { EASE_OUT } from './motion';
 import { ThemeToggle } from './ThemeToggle';
 import { LogoMark } from './LogoMark';
 import { LanguageToggle, useSiteLanguage } from './LanguageToggle';
@@ -92,14 +94,19 @@ export function Header() {
                   }`}
                 >
                   {label(item)}
-                  <span
-                    aria-hidden
-                    className={`absolute inset-x-3 bottom-0.5 h-[3px] origin-left rounded-full bg-miku-400 transition-transform duration-300 ${
-                      isActive(item.href)
-                        ? 'scale-x-100'
-                        : 'scale-x-0 group-hover:scale-x-100'
-                    }`}
-                  />
+                  {isActive(item.href) ? (
+                    <motion.span
+                      aria-hidden
+                      layoutId="header-nav-underline"
+                      transition={{ duration: 0.32, ease: EASE_OUT }}
+                      className="absolute inset-x-3 bottom-0.5 h-[3px] rounded-full bg-miku-400"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-3 bottom-0.5 h-[3px] origin-left scale-x-0 rounded-full bg-miku-400 transition-transform duration-300 group-hover:scale-x-100"
+                    />
+                  )}
                 </Link>
               </li>
             ))}
@@ -127,14 +134,34 @@ export function Header() {
       </div>
 
       {/* 모바일 메뉴 패널 (사이트 타이틀 중복 없음) */}
+      <AnimatePresence initial={false}>
       {isMenuOpen && (
-        <nav
+        <motion.nav
+          key="mobile-menu"
           aria-label="모바일 메뉴"
-          className="border-t border-neutral-200 dark:border-[var(--line)] lg:hidden"
+          className="overflow-hidden border-t border-neutral-200 dark:border-[var(--line)] lg:hidden"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.28, ease: EASE_OUT }}
         >
-          <ul className="divide-y divide-neutral-200 dark:divide-[var(--line)]">
+          <motion.ul
+            className="divide-y divide-neutral-200 dark:divide-[var(--line)]"
+            initial="hidden"
+            animate="visible"
+            variants={{
+              visible: { transition: { staggerChildren: 0.025 } },
+            }}
+          >
             {[{ href: '/', ko: '홈', en: 'Home' }, ...navItems].map((item) => (
-              <li key={item.href}>
+              <motion.li
+                key={item.href}
+                variants={{
+                  hidden: { opacity: 0, y: 6 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+              >
                 <Link
                   href={item.href}
                   onClick={() => setPendingHref(item.href)}
@@ -150,11 +177,12 @@ export function Header() {
                   )}
                   {label(item)}
                 </Link>
-              </li>
+              </motion.li>
             ))}
-          </ul>
-        </nav>
+          </motion.ul>
+        </motion.nav>
       )}
+      </AnimatePresence>
     </header>
   );
 }

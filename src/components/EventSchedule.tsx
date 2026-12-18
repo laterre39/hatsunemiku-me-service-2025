@@ -7,6 +7,8 @@ import { format } from "date-fns";
 import { getTodayInKST } from "@/lib/dateUtils";
 import type { VocaEvent } from "@/types/event";
 import { useModalFocusTrap } from "@/hooks/useModalFocusTrap";
+import { AnimatePresence } from "motion/react";
+import { AnimatedOverlay } from "./motion";
 
 export interface NormalizedEvent {
   id: number;
@@ -142,10 +144,14 @@ export function EventModal({
       ? '-rotate-6 border-miku-ink bg-miku-pink text-miku-pink-ink'
       : '-rotate-6 border-miku-ink bg-miku-pink text-miku-pink-ink';
   return (
-    <div ref={trapRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={event.name}
-        className={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[var(--ink-strong)] drop-shadow-[10px_12px_0_var(--shadow-accent)] ${isPast?'saturate-[.3]':''}`}
-        onClick={(e)=>e.stopPropagation()}>
+    <AnimatedOverlay
+      backdropRef={trapRef}
+      onBackdropClick={onClose}
+      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
+      panelRole="dialog"
+      panelAriaLabel={event.name}
+      panelClassName={`max-h-[92vh] w-full max-w-[47rem] overflow-y-auto text-[var(--ink-strong)] drop-shadow-[10px_12px_0_var(--shadow-accent)] ${isPast?'saturate-[.3]':''}`}
+    >
         <div className="grid grid-cols-1 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
           <div className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-[0.1875rem] [grid-template-areas:'eyebrow_stamp'_'bigdate_period'_'year_period'] sm:flex sm:flex-col sm:justify-center sm:gap-1.5 overflow-hidden border-[1.5px] border-[var(--ink-strong)] px-5 py-5 sm:rounded-tl-[18px] sm:[mask-image:radial-gradient(circle_12px_at_100%_0,transparent_11px,#000_12px),radial-gradient(circle_12px_at_100%_100%,transparent_11px,#000_12px),radial-gradient(circle_12px_at_0_100%,transparent_11px,#000_12px)] sm:[mask-composite:intersect] sm:border-b-2 sm:border-r-2 sm:border-dashed sm:px-[1.125rem] sm:py-[1.625rem] ${isPast?'bg-[var(--ticket-past-head)] text-neutral-500 dark:text-neutral-400':'bg-[var(--mint-head)] text-[var(--mint-head-ink)]'}`}>
             <p className="text-[11px] font-black tracking-[.22em] opacity-70 [grid-area:eyebrow]">EVENT TICKET</p>
@@ -196,8 +202,7 @@ export function EventModal({
             </a>
           )}
         </div>
-      </div>
-    </div>
+    </AnimatedOverlay>
   );
 }
 
@@ -254,9 +259,16 @@ export function EventSchedule({ events: initialEvents }: EventScheduleProps) {
         </Link>
       </div>
 
-      {selected && (
-        <EventModal event={selected} today={today} onClose={() => setSelected(null)} />
-      )}
+      <AnimatePresence>
+        {selected && (
+          <EventModal
+            key="event-modal"
+            event={selected}
+            today={today}
+            onClose={() => setSelected(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

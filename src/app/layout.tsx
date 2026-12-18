@@ -7,6 +7,7 @@ import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { getVocaBirthdays } from "@/services/birthdayService";
 import { getVocaSites } from "@/services/siteService";
 import AuthProvider from "@/components/AuthProvider";
+import { MotionProvider } from "@/components/motion";
 import { PageShell } from "@/components/PageShell";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
@@ -132,6 +133,7 @@ export default async function RootLayout({
       </head>
       <body>
         <AuthProvider>
+          <MotionProvider>
           <div className="relative flex min-h-screen flex-col">
             <SiteChrome><Header /></SiteChrome>
             <main className="flex-1">
@@ -141,6 +143,7 @@ export default async function RootLayout({
             <SiteChrome><ScrollToTopButton /></SiteChrome>
             <Analytics />
           </div>
+          </MotionProvider>
         </AuthProvider>
       </body>
     </html>

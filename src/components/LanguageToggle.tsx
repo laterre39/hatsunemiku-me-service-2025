@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { EASE_OUT } from './motion';
 
 export type SiteLanguage = 'ko' | 'en';
 
@@ -30,11 +32,19 @@ export function LanguageToggle({
           aria-pressed={language === value}
           className={`relative rounded-full px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide transition-colors before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] sm:px-3 ${
             language === value
-              ? 'bg-miku-400 text-miku-ink'
+              ? 'text-miku-ink'
               : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
           }`}
         >
-          {value.toUpperCase()}
+          {language === value && (
+            <motion.span
+              aria-hidden
+              layoutId="language-toggle-pill"
+              transition={{ duration: 0.28, ease: EASE_OUT }}
+              className="absolute inset-0 rounded-full bg-miku-400"
+            />
+          )}
+          <span className="relative">{value.toUpperCase()}</span>
         </button>
       ))}
     </div>
