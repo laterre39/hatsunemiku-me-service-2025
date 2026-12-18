@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata, SITE_TITLE_NAME } from '@/lib/seo';
 
 // VocaDB Cloudflare가 미국 리전 함수 IP에 403 챌린지를 걸어 앨범이 비는 문제 방지 (랭킹 API와 동일).
 export const preferredRegion = 'icn1';
 
 export const metadata: Metadata = createPageMetadata({
   path: '/',
-  title: '메인 페이지',
+  // 루트 레이아웃과 같은 세그먼트라 title template이 적용되지 않아 전체 제목을 직접 쓴다.
+  title: `메인 | ${SITE_TITLE_NAME}`,
+  absoluteTitle: true,
   description:
     '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 오늘의 추천곡, 신곡·명곡 랭킹, 추천 앨범과 플레이리스트, 이벤트 일정을 확인하세요.',
   keywords: ['보컬로이드 추천곡', '보컬로이드 랭킹', '신곡 랭킹', '명곡 랭킹', '하츠네 미쿠', '보컬로이드'],

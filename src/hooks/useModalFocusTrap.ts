@@ -14,7 +14,7 @@ const FOCUSABLE_SELECTOR = [
 /**
  * 모달 포커스 트랩 공용 훅.
  * 오버레이 루트에 ref를 붙이면:
- * - 열릴 때 첫 포커스 가능 요소로 포커스 이동
+ * - 열릴 때 다이얼로그 패널 자체로 포커스 이동 (버튼 포커스 링이 처음부터 보이지 않게)
  * - Tab/Shift+Tab이 모달 안에서만 순환
  * - 배경 요소에 inert 적용 (모달 조상의 형제들)
  * - 닫힐 때 열기 전 포커스 위치로 복귀
@@ -55,8 +55,17 @@ export function useModalFocusTrap<T extends HTMLElement>() {
         (el) => el.offsetParent !== null || el === document.activeElement,
       );
 
-    const first = getFocusable()[0];
-    (first ?? root).focus();
+    // 첫 버튼으로 포커스를 보내면 포커스 링이 열린 직후부터 보인다.
+    // 패널(tabIndex=-1)로 보내고, Tab을 눌렀을 때 첫 요소로 이동한다.
+    const panel =
+      root.getAttribute('role') === 'dialog'
+        ? root
+        : root.querySelector<HTMLElement>('[role="dialog"]');
+    const initialTarget = panel ?? root;
+    if (!initialTarget.hasAttribute('tabindex')) {
+      initialTarget.setAttribute('tabindex', '-1');
+    }
+    initialTarget.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
@@ -67,10 +76,15 @@ export function useModalFocusTrap<T extends HTMLElement>() {
       }
       const firstEl = focusable[0];
       const lastEl = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === firstEl) {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement) || !focusable.includes(active)) {
+        // 패널 자체에 포커스가 있는 상태: Tab은 첫 요소, Shift+Tab은 마지막 요소로.
+        e.preventDefault();
+        (e.shiftKey ? lastEl : firstEl).focus();
+      } else if (e.shiftKey && active === firstEl) {
         e.preventDefault();
         lastEl.focus();
-      } else if (!e.shiftKey && document.activeElement === lastEl) {
+      } else if (!e.shiftKey && active === lastEl) {
         e.preventDefault();
         firstEl.focus();
       }

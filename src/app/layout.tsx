@@ -16,7 +16,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { OG_IMAGE, SITE_NAME, SITE_TITLE_NAME, SITE_URL } from "@/lib/seo";
 
 // FOUC 방지: 렌더 전에 저장된 테마(localStorage) 또는 시스템 설정을 적용한다.
-const themeInitScript = `(function(){try{var t=localStorage.getItem('vocaloid-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
+// 배경색까지 인라인으로 칠해야 CSS 로드 전 흰 화면이 순간 보이지 않는다.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('vocaloid-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';document.documentElement.style.backgroundColor=d?'#0f0f0f':'#ffffff';}catch(e){}})();`;
 
 const siteConfig = {
   title: SITE_NAME,

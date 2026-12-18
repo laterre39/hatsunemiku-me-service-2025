@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://vocaloid.me';
 export const SITE_NAME = 'Vocaloid.me';
-// 브라우저 탭 제목 접미사는 대문자로 표기한다 (예: 메인 페이지 | VOCALOID.ME).
+// 브라우저 탭 제목 접미사는 대문자로 표기한다 (예: 메인 | VOCALOID.ME, 소개 | VOCALOID.ME).
 // OG·Twitter 공유 제목은 페이지 제목이 아니라 사이트 제목(SITE_NAME)을 쓴다.
 export const SITE_TITLE_NAME = 'VOCALOID.ME';
 
@@ -47,7 +47,7 @@ export function createPageMetadata({
       type: 'website',
       locale: 'ko_KR',
       url,
-      // 공유 제목은 페이지 타이틀(예: 메인 페이지 | VOCALOID.ME)이 아니라 사이트 제목으로 고정한다.
+      // 공유 제목은 페이지 타이틀(예: 메인 | VOCALOID.ME)이 아니라 사이트 제목으로 고정한다.
       title: SITE_NAME,
       description,
       siteName: SITE_NAME,

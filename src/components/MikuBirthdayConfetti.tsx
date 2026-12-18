@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -98,7 +98,6 @@ export function MikuBirthdayConfetti({
   const [birthdayVocaloids, setBirthdayVocaloids] = useState<BirthdayVocaloid[]>([]);
   const [showBirthdayPopup, setShowBirthdayPopup] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const preview =
@@ -268,7 +267,6 @@ export function MikuBirthdayConfetti({
 
   useEffect(() => {
     if (!showBirthdayPopup) return;
-    closeButtonRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setShowBirthdayPopup(false);
     };
@@ -393,7 +391,6 @@ export function MikuBirthdayConfetti({
               오늘 하루 그만보기
             </button>
             <button
-              ref={closeButtonRef}
               type="button"
               onClick={() => setShowBirthdayPopup(false)}
               className="min-h-11 flex-1 rounded-full bg-miku-400 px-4 py-2.5 text-sm font-extrabold text-miku-ink transition-colors hover:bg-miku-300"

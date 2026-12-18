@@ -153,6 +153,11 @@
     border-radius: 4px;
   }
 
+  /* 모달 패널 자체(tabIndex=-1) 포커스에는 링을 그리지 않는다. */
+  [role="dialog"]:focus {
+    outline: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

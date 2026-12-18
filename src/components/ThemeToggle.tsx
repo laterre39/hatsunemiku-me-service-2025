@@ -7,6 +7,17 @@ import { Moon, Sun } from 'lucide-react';
 
 export const THEME_STORAGE_KEY = 'vocaloid-theme';
 
+// globals.css의 --bg와 같은 값. 인라인으로 칠해 CSS 로드 전 흰 화면 깜빡임을 막는다.
+const THEME_BACKGROUND = { dark: '#0f0f0f', light: '#ffffff' } as const;
+
+function applyTheme(next: boolean) {
+  document.documentElement.classList.toggle('dark', next);
+  document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+  document.documentElement.style.backgroundColor = next
+    ? THEME_BACKGROUND.dark
+    : THEME_BACKGROUND.light;
+}
+
 /**
  * 다크모드 토글. 초기값은 layout의 인라인 스크립트가
  * localStorage > 시스템 설정 순으로 <html class="dark">에 반영한다.
@@ -36,8 +47,7 @@ export function ThemeToggle() {
         stored === 'dark' ||
         (stored !== 'light' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.classList.toggle('dark', next);
-      document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+      applyTheme(next);
       setIsDark(next);
     };
     applyStoredTheme();
@@ -54,8 +64,7 @@ export function ThemeToggle() {
 
   const toggle = () => {
     const next = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', next);
-    document.documentElement.style.colorScheme = next ? 'dark' : 'light';
+    applyTheme(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
     } catch {
