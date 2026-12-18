@@ -15,12 +15,12 @@ import { Analytics } from "@vercel/analytics/next";
 const themeInitScript = `(function(){try{var t=localStorage.getItem('hatsunemiku-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
 
 const siteConfig = {
-  title: "Hatsunemiku.me",
+  title: "Vocaloid.me",
   description: "하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 최신 인기곡, 이벤트, 커뮤니티 정보를 확인하세요.",
-  url: "https://hatsunemiku.me",
+  url: "https://vocaloid.me",
   keywords: ["하츠네 미쿠", "보컬로이드", "Hatsune Miku", "Vocaloid"],
   author: "39AREA",
-  ogImage: "https://hatsunemiku.me/og_image.png",
+  ogImage: "https://vocaloid.me/og_image.png",
 };
 
 export const metadata: Metadata = {

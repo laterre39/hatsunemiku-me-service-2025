@@ -14,12 +14,13 @@ import { LogoMark } from '@/components/LogoMark';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About',
-  description: 'Hatsunemiku.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
+  description: 'Vocaloid.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
   openGraph: {
-    title: 'About | Hatsunemiku.me',
-    description: 'Hatsunemiku.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
-    url: 'https://hatsunemiku.me/about',
+    title: 'About | Vocaloid.me',
+    description: 'Vocaloid.me 프로젝트와 팀 39AREA, 그리고 기술 스택을 소개합니다.',
+    url: 'https://vocaloid.me/about',
   },
 };
 
@@ -59,7 +60,7 @@ const teamMembers = [
     role: 'Project Lead & Developer',
     description: '하츠네 미쿠를 사랑하는 마음으로 프로젝트를 시작했습니다. 모두가 즐길 수 있는 공간이 되길 바랍니다.',
     tags: ['프로젝트 리드', '개발'],
-    socials: [{ type: 'link', url: 'https://hatsunemiku.me/' }],
+    socials: [{ type: 'link', url: 'https://vocaloid.me/' }],
   },
 ];
 
@@ -140,7 +141,7 @@ export default function AboutPage() {
         word="ABOUT"
         title={
           <>
-            About <span className="text-miku-400">Hatsunemiku.me</span>
+            About <span className="text-miku-400">Vocaloid.me</span>
           </>
         }
         description="이곳은 하츠네 미쿠와 보컬로이드 문화를 사랑하는 모든 팬들을 위한 공간입니다."
@@ -156,7 +157,7 @@ export default function AboutPage() {
         </div>
         <div className="mt-7">
           <p className="max-w-[54rem] text-[19px] leading-[1.65] font-extrabold tracking-[-0.015em] break-keep text-balance text-[var(--ink-strong)] md:text-[22px]">
-            <strong className="text-[var(--accent)]">Hatsunemiku.me</strong>는 하츠네 미쿠와
+            <strong className="text-[var(--accent)]">Vocaloid.me</strong>는 하츠네 미쿠와
             보컬로이드 음악을 사랑하는 팬들을 위한 비영리 팬 프로젝트입니다.
           </p>
           <div className="mt-5 grid gap-4 text-[15px] leading-[1.85] break-keep text-pretty text-[var(--ink-body)] min-[900px]:grid-cols-2 min-[900px]:gap-x-12">

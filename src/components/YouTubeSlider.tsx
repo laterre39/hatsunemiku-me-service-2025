@@ -319,7 +319,7 @@ export function YouTubeSlider({ picks }: { picks: VocaPick[] }) {
       modestbranding: 1,
       rel: 0,
       iv_load_policy: 3,
-      origin: typeof window !== 'undefined' ? window.location.origin : 'https://hatsunemiku.me',
+      origin: typeof window !== 'undefined' ? window.location.origin : 'https://vocaloid.me',
     },
   };
 

@@ -3,12 +3,13 @@ import { Metadata } from "next";
 import { getVocaPlaylists } from "@/services/playlistService";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/playlists' },
   title: 'Playlist',
   description: '취향 저격 보카로 플리, 지금 바로 들어보세요.',
   openGraph: {
-    title: 'Playlist | Hatsunemiku.me',
+    title: 'Playlist | Vocaloid.me',
     description: '취향 저격 보카로 플리, 지금 바로 들어보세요.',
-    url: 'https://hatsunemiku.me/playlists',
+    url: 'https://vocaloid.me/playlists',
   },
 };
 

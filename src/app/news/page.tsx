@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/news' },
   title: '뉴스 서비스 점검 안내',
   description: '보컬로이드 뉴스 서비스 점검 및 시스템 최적화 작업 중입니다.',
 };

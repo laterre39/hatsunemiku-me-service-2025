@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** PWA manifest: 홈 화면에 앱처럼 추가할 수 있게 한다. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Hatsunemiku.me',
-    short_name: 'Hatsunemiku.me',
+    name: 'Vocaloid.me',
+    short_name: 'Vocaloid.me',
     description:
       '하츠네 미쿠와 보컬로이드 팬들을 위한 비공식 팬 사이트입니다. 최신 인기곡, 이벤트, 커뮤니티 정보를 확인하세요.',
     start_url: '/',

@@ -8,12 +8,13 @@ import { AlbumListClient } from '@/components/AlbumListClient';
 export const preferredRegion = 'icn1';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/albums' },
   title: 'Albums',
   description: '엄선한 보컬로이드 앨범을 소개합니다.',
   openGraph: {
-    title: 'Albums | Hatsunemiku.me',
+    title: 'Albums | Vocaloid.me',
     description: '엄선한 보컬로이드 앨범을 소개합니다.',
-    url: 'https://hatsunemiku.me/albums',
+    url: 'https://vocaloid.me/albums',
   },
 };
 

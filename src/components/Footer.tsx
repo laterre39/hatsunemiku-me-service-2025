@@ -169,8 +169,8 @@ export function Footer({ birthdays, sites }: FooterProps) {
           <div>
             <h3 className="flex items-center gap-2.5 text-lg leading-none tracking-tight text-[var(--ink-strong)]">
               <LogoMark className="h-8 w-8 shrink-0" />
-              <span><span className="font-extrabold">Hatsune</span>
-              <span className="font-light">miku</span>
+              <span><span className="font-extrabold">Voca</span>
+              <span className="font-light">loid</span>
               <span className="font-extrabold text-miku-400">.me</span>
               </span>
             </h3>
@@ -275,7 +275,7 @@ export function Footer({ birthdays, sites }: FooterProps) {
 
         <div className="border-t border-[var(--line)] pb-7 pt-5 text-xs leading-[1.7] text-[var(--muted-strong)]">
           <p className="font-bold text-[var(--ink-body)]">
-            &copy; {currentYear} Hatsunemiku.me
+            &copy; {currentYear} Vocaloid.me
           </p>
           <p>
             This is a non-commercial fan-made website. All characters, music,

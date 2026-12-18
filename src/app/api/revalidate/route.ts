@@ -7,7 +7,7 @@ import { timingSafeEqual } from 'crypto';
  * 시크릿은 쿼리스트링이 아닌 Authorization: Bearer 헤더로만 받는다.
  * (쿼리스트링은 서버 로그·브라우저 히스토리·리퍼러에 남는다.)
  * 예) curl -H "Authorization: Bearer <REVALIDATE_SECRET>" \
- *       "https://hatsunemiku.me/api/revalidate?tag=voca-events"
+ *       "https://vocaloid.me/api/revalidate?tag=voca-events"
  */
 export async function GET(request: NextRequest) {
   const tag = request.nextUrl.searchParams.get('tag');

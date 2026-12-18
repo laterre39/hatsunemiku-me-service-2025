@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/admin', '/api', '/auth'],
     },
-    sitemap: 'https://hatsunemiku.me/sitemap.xml',
+    sitemap: 'https://vocaloid.me/sitemap.xml',
   };
 }

@@ -29,7 +29,7 @@ interface VocaDbArtist {
 
 const VOCADB_HEADERS = {
   Accept: 'application/json',
-  'User-Agent': 'hatsunemiku.me/1.0 (+https://hatsunemiku.me)',
+  'User-Agent': 'vocaloid.me/1.0 (+https://vocaloid.me)',
 };
 
 // DB가 비어 있을 때 쓰는 프리뷰 샘플 등 한국어 이름의 검색어.

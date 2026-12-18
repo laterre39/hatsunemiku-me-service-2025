@@ -44,7 +44,7 @@ export async function fetchVocaDbRanking(
   // 403/429/5xx·네트워크 오류 시 캐시를 우회해 한 번 재시도한다.
   const headers = {
     Accept: 'application/json',
-    'User-Agent': 'hatsunemiku.me/1.0 (+https://hatsunemiku.me)',
+    'User-Agent': 'vocaloid.me/1.0 (+https://vocaloid.me)',
   };
 
   const fetchPage = async (start: number): Promise<VocaDbRankingSong[]> => {
