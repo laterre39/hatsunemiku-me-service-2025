@@ -58,7 +58,7 @@ export default function OpenGraphImage() {
           {note(37, 23, 9, 10, '#ff7bac')}
         </div>
 
-        {/* 사이트명: 헤더 워드마크와 동일하게 Vocaloid 전체 볼드 + .me 민트.
+        {/* 사이트명: VOCALOID 전체 볼드 + .ME 민트.
             기본 폰트에 볼드가 없어(Pretendard woff2는 OG 렌더러 미지원)
             같은 색 그림자로 굵기를 보강한다. */}
         <div
@@ -71,8 +71,8 @@ export default function OpenGraphImage() {
             lineHeight: 1,
           }}
         >
-          <span style={{ color: '#ffffff', textShadow: '2px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff' }}>Vocaloid</span>
-          <span style={{ color: '#39C5BB', textShadow: '2px 0 #39C5BB, -1px 0 #39C5BB, 0 1px #39C5BB' }}>.me</span>
+          <span style={{ color: '#ffffff', textShadow: '2px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff' }}>VOCALOID</span>
+          <span style={{ color: '#39C5BB', textShadow: '2px 0 #39C5BB, -1px 0 #39C5BB, 0 1px #39C5BB' }}>.ME</span>
         </div>
 
       </div>
