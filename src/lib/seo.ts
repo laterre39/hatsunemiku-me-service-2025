@@ -56,7 +56,7 @@ export function createPageMetadata({
       url,
       title: shareTitle,
       description,
-      siteName: SITE_NAME,
+      siteName: SITE_TITLE_NAME,
       images: [OG_IMAGE],
     },
     twitter: {

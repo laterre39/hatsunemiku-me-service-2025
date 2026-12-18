@@ -20,7 +20,10 @@ const FOCUSABLE_SELECTOR = [
  * - 닫힐 때 열기 전 포커스 위치로 복귀
  * Escape 닫기는 각 모달의 기존 핸들러를 유지한다.
  */
-export function useModalFocusTrap<T extends HTMLElement>() {
+export function useModalFocusTrap<T extends HTMLElement>(options?: {
+  /** 'firstField'면 첫 입력란으로 포커스 (어드민 폼 모달용). 기본은 패널. */
+  initialFocus?: 'panel' | 'firstField';
+}) {
   const ref = useRef<T>(null);
 
   useEffect(() => {
@@ -65,7 +68,14 @@ export function useModalFocusTrap<T extends HTMLElement>() {
     if (!initialTarget.hasAttribute('tabindex')) {
       initialTarget.setAttribute('tabindex', '-1');
     }
-    initialTarget.focus();
+    // 어드민 폼 모달은 열자마자 바로 타이핑할 수 있게 첫 입력란으로 보낸다.
+    const firstField =
+      options?.initialFocus === 'firstField'
+        ? root.querySelector<HTMLElement>(
+            'input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])',
+          )
+        : null;
+    (firstField ?? initialTarget).focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
@@ -96,7 +106,7 @@ export function useModalFocusTrap<T extends HTMLElement>() {
       for (const el of inerted) el.removeAttribute('inert');
       previouslyFocused?.focus();
     };
-  }, []);
+  }, [options?.initialFocus]);
 
   return ref;
 }

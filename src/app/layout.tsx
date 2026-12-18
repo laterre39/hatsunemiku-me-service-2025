@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     title: siteConfig.title,
     description: siteConfig.description,
-    siteName: siteConfig.title,
+    siteName: SITE_TITLE_NAME,
     images: [OG_IMAGE],
   },
 

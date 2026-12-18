@@ -77,7 +77,7 @@ function PromoPopupPanel({
           <img
             src={popup.imageUrl}
             alt=""
-            className="mx-auto mt-3 block h-auto max-h-[50dvh] w-full object-contain sm:mt-0"
+            className="mx-auto mt-3 block h-auto max-h-[50dvh] min-h-40 w-full object-contain sm:mt-0"
             onError={() => setImageFailed(true)}
           />
         )}
