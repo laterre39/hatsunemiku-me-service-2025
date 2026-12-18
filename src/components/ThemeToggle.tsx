@@ -7,6 +7,13 @@ import { Moon, Sun } from 'lucide-react';
 
 export const THEME_STORAGE_KEY = 'vocaloid-theme';
 
+// 서버(layout)가 읽어 SSR 테마를 맞추는 쿠키. 이름은 localStorage 키와 동일, 1년 유지.
+const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+function saveThemeCookie(next: boolean) {
+  document.cookie = `${THEME_STORAGE_KEY}=${next ? 'dark' : 'light'}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax`;
+}
+
 // globals.css의 --bg와 같은 값. 인라인으로 칠해 CSS 로드 전 흰 화면 깜빡임을 막는다.
 const THEME_BACKGROUND = { dark: '#0f0f0f', light: '#ffffff' } as const;
 
@@ -48,6 +55,9 @@ export function ThemeToggle() {
         (stored !== 'light' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
       applyTheme(next);
+      // 저장된 선택이 있으면 쿠키에도 맞춰 다음 접속 SSR 테마를 일치시킨다.
+      // 선택이 없을 때(기기 설정 따름)는 쿠키를 쓰지 않아 기기 변경을 계속 따른다.
+      if (stored === 'dark' || stored === 'light') saveThemeCookie(next);
       setIsDark(next);
     };
     applyStoredTheme();
@@ -65,6 +75,7 @@ export function ThemeToggle() {
   const toggle = () => {
     const next = !document.documentElement.classList.contains('dark');
     applyTheme(next);
+    saveThemeCookie(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
     } catch {
