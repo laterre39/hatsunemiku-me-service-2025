@@ -14,6 +14,8 @@ import {
   normalizeEvent,
   type NormalizedEvent,
 } from "@/components/EventSchedule";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE_OUT, ListTransition } from "@/components/motion";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -238,15 +240,23 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
                 setFilter(key);
                 setCurrentPage(1);
               }}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${
+              className={`relative inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-400 ${
                 isActive
-                  ? "border-miku-400 bg-miku-400 text-miku-ink"
+                  ? "border-miku-400 text-miku-ink"
                   : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-miku-400 hover:bg-[var(--mint-band)]"
               }`}
             >
-              {label}
+              {isActive && (
+                <motion.span
+                  aria-hidden
+                  layoutId="event-filter-chip"
+                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                  className="absolute inset-0 rounded-full bg-miku-400"
+                />
+              )}
+              <span className="relative">{label}</span>
               <span
-                className={`text-xs tabular-nums ${isActive ? "opacity-70" : "text-[var(--muted)]"}`}
+                className={`relative text-xs tabular-nums ${isActive ? "opacity-70" : "text-[var(--muted)]"}`}
               >
                 {count}
               </span>
@@ -255,6 +265,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
         })}
       </div>
 
+      <ListTransition transitionKey={`${filter}-${currentPage}`}>
       {displayedEvents.length === 0 ? (
         <p className="mt-8 rounded-2xl border-[1.5px] border-dashed border-neutral-300 px-4 py-16 text-center text-sm text-neutral-500 dark:border-[var(--line)] dark:text-neutral-400">
           {filter === "all"
@@ -284,6 +295,7 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
           </section>
         ))
       )}
+      </ListTransition>
 
       {totalPages > 1 && (
         <Pagination
@@ -293,9 +305,16 @@ export function EventPageClient({ initialEvents }: EventPageClientProps) {
         />
       )}
 
-      {selected && (
-        <EventModal event={selected} today={today} onClose={() => setSelected(null)} />
-      )}
+      <AnimatePresence>
+        {selected && (
+          <EventModal
+            key="event-modal"
+            event={selected}
+            today={today}
+            onClose={() => setSelected(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/PageHeader';
 import type { Song, Pv, WebLink } from '@/types/song';
 import { buildArtistLine } from '@/lib/artistLine';
 import { fetchRankingWithRetry } from '@/lib/rankingFetch';
+import { ListTransition } from '@/components/motion';
 
 interface VocaDbPv {
     id: number;
@@ -313,11 +314,11 @@ export default function MusicPage() {
                 </p>
             ) : (
                 <>
-                    <div className="music-song-grid">
+                    <ListTransition transitionKey={currentPage} className="music-song-grid">
                         {paginatedSongs.map((song) => (
                             <SongCard key={song.rank} song={song} />
                         ))}
-                    </div>
+                    </ListTransition>
                     <Pagination
                         currentPage={currentPage}
                         totalPages={totalPages}

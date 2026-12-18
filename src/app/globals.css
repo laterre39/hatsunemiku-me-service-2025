@@ -209,20 +209,23 @@
     to { transform: translateX(-50%); }
   }
 
-  /* 생일 팝업 등장 모션 */
-  .birthday-popup-enter {
-    animation: birthday-popup-in 0.35s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  /* 갤러리 라이트박스 등장 모션 (네이티브 dialog라 CSS로 처리, 퇴장은 즉시 닫힘) */
+  .gallery-dialog[open] {
+    animation: gallery-dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  @keyframes birthday-popup-in {
-    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  .gallery-dialog[open]::backdrop {
+    animation: gallery-backdrop-in 0.2s ease-out both;
+  }
+
+  @keyframes gallery-dialog-in {
+    from { opacity: 0; transform: scale(0.97) translateY(12px); }
     to { opacity: 1; transform: none; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .birthday-popup-enter {
-      animation: none;
-    }
+  @keyframes gallery-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   /* 스크롤 진입 모션 */

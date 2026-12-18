@@ -24,6 +24,7 @@
     "date-fns-tz": "^3.2.0",
     "googleapis": "^169.0.0",
     "lucide-react": "^0.536.0",
+    "motion": "^15.0.3",
     "next": "^15.5.9",
     "next-auth": "^4.24.13",
     "pg": "^8.16.3",

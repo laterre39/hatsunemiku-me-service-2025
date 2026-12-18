@@ -5,6 +5,7 @@ import PlaylistCard from '@/components/PlaylistCard';
 import FeaturedPlaylists from '@/components/FeaturedPlaylists';
 import Pagination from '@/components/Pagination';
 import { PageHeader } from '@/components/PageHeader';
+import { ListTransition } from '@/components/motion';
 import { VocaPlaylist } from '@/services/playlistService';
 
 const ITEMS_PER_PAGE = 5;
@@ -130,7 +131,10 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
           </p>
         ) : (
           <>
-            <div className="flex flex-col gap-6 sm:gap-8">
+            <ListTransition
+              transitionKey={currentPage}
+              className="flex flex-col gap-6 sm:gap-8"
+            >
               {paginatedPlaylists.map((playlist, index) => (
                 <PlaylistCard
                   key={`${playlist.platform}-${playlist.id}`}
@@ -142,7 +146,7 @@ export default function PlaylistsClient({ playlists }: PlaylistsClientProps) {
                   index={(currentPage - 1) * ITEMS_PER_PAGE + index}
                 />
               ))}
-            </div>
+            </ListTransition>
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
