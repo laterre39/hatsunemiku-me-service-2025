@@ -5,12 +5,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import type { PromoPopup as PromoPopupData } from '@/services/promoPopupService';
-import type { VocaBirthday } from '@/services/birthdayService';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
 /**
  * 자체 홍보·공지 팝업.
- * - 여러 개면 우선순위 가장 높은 하나만, 생일 팝업이 뜨는 날(메인)에는 양보한다.
+ * - 여러 개면 우선순위 가장 높은 하나만. 생일 팝업과는 별개로 독립 동작한다.
  * - "오늘 하루 그만보기"는 한국 시간 자정까지 쿠키, X·배경·ESC 닫기는 이번 방문(sessionStorage)만 숨긴다.
  * - 모바일 바텀시트, 데스크톱 중앙 모달. 0.8초 뒤 등장.
  */
@@ -31,27 +30,10 @@ function nextKstMidnight(): Date {
   return new Date(Date.now() + (kstMidnight.getTime() - kstNow.getTime()));
 }
 
-/** 오늘 생일 팝업이 메인에 뜰 조건인지 (생일 팝업 우선 판정용). */
-function birthdayPopupWillShow(birthdays: VocaBirthday[]): boolean {
-  if (hasCookie('hideBirthdayPopup')) return false;
-  const kstDateString = new Date().toLocaleDateString('en-CA', {
-    timeZone: 'Asia/Seoul',
-  });
-  const today = new Date(`${kstDateString}T00:00:00Z`);
-  const month = today.getUTCMonth() + 1;
-  const day = today.getUTCDate();
-  return birthdays.some((v) => {
-    const birthDate = new Date(v.date);
-    return birthDate.getMonth() + 1 === month && birthDate.getDate() === day;
-  });
-}
-
 export function PromoPopup({
   popups,
-  birthdays,
 }: {
   popups: PromoPopupData[];
-  birthdays: VocaBirthday[];
 }) {
   const pathname = usePathname();
   const [active, setActive] = useState<PromoPopupData | null>(null);
@@ -63,14 +45,6 @@ export function PromoPopup({
     setActive(null);
     setImageFailed(false);
     if (pathname.startsWith('/admin') || pathname.startsWith('/auth')) return;
-
-    // 생일 팝업 우선: 메인에서 생일 팝업(또는 프리뷰)이 뜨면 홍보 팝업은 양보
-    if (pathname === '/') {
-      const birthdayPreview =
-        new URLSearchParams(window.location.search).get('birthday-preview') ===
-        '1';
-      if (birthdayPreview || birthdayPopupWillShow(birthdays)) return;
-    }
 
     const now = Date.now();
     const candidate = popups.find((popup) => {
@@ -89,7 +63,7 @@ export function PromoPopup({
 
     const timer = window.setTimeout(() => setActive(candidate), 800);
     return () => window.clearTimeout(timer);
-  }, [pathname, popups, birthdays]);
+  }, [pathname, popups]);
 
   useEffect(() => {
     if (!active) return;

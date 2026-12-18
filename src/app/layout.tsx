@@ -143,7 +143,7 @@ export default async function RootLayout({
             <SiteChrome><Footer birthdays={birthdays} sites={sites} /></SiteChrome>
             <SiteChrome><ScrollToTopButton /></SiteChrome>
             <SiteChrome>
-              <PromoPopup popups={promoPopups} birthdays={birthdays} />
+              <PromoPopup popups={promoPopups} />
             </SiteChrome>
             <Analytics />
           </div>
